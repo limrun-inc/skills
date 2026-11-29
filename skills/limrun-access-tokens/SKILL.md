@@ -40,10 +40,55 @@ where supported. Give a device or build client the token and `status.apiUrl`.
 Have the trusted backend supply the endpoint URL alongside either token; access
 tokens are not a replacement for an API key across all SDK methods.
 
-Instance grants require a concrete ID. They do not grant organization-wide
-listing, instance creation, deletion, or role updates. Access-token create
-rejects instance `read`, `work`, and `tunnel` actions; the latter two belong to
-specialized build and private-tunnel flows.
+An ID grant covers only that instance. It does not grant organization-wide
+listing, instance creation, deletion, or role updates.
+
+## Grant instances by name or folder
+
+Instances carry an immutable name that works like a folder path, such as
+`ci/checkout`. To cover instances that do not exist yet, or every instance a
+workload recreates, target the name instead of the ID:
+
+- `android:name/ci/checkout:all` covers every Android instance named exactly
+  `ci/checkout`.
+- `android:name/ci/*:all` covers every Android instance inside `ci/`, at any
+  depth. It does not cover `ci` itself or `cid/checkout`.
+
+No other wildcards are accepted. A name target takes `read` or `all`, and also
+`stream` or `watch` for iOS and Android. Names are not unique: a name grant
+covers every instance with that name, and it does not limit how many instances
+the holder creates. Pass `reuseIfExists` to return a running instance instead.
+
+Name targets work only on the instance management API. `read` lists and reads
+the covered instances; others return `404`. `all` also creates, updates, and
+deletes them, and responses include each instance's `status.token`. A create
+must set a `metadata.name` the grant covers, or omit it when the token holds
+exactly one folder, which then names the instance `<folder>/<instance-id>`.
+
+The instance's own endpoints (`status.apiUrl`, streaming URLs) reject a token
+that holds the instance only by name. Give those clients the instance's
+`status.token` or `status.streamToken`, or mint an ID-targeted token from a
+credential that holds the name and `accesstoken:*:all`:
+
+```bash
+lim access-token create \
+  --permission "android:$INSTANCE_ID:all" \
+  --ttl-seconds 900 \
+  --json
+```
+
+To hand a coding agent its own folder, mint the folder target itself:
+
+```bash
+lim access-token create \
+  --permission 'android:name/ci/*:all' \
+  --ttl-seconds 900 \
+  --json
+```
+
+Delegating a name target requires holding `*`, the same name, or a folder
+containing it. See
+[Instance name targets](https://docs.limrun.com/docs/access/permissions#instance-name-targets).
 
 Other accepted grants include:
 
