@@ -1,6 +1,6 @@
 ---
 name: limrun-ios-simulator
-description: "Drive an app running on a Limrun cloud iOS simulator: launch, tap, type, read the accessibility element tree, read app logs and simulator syslog, screenshot, record video, connect the app to local services or a private tunnel, play a video file as the camera, send all traffic through the user's proxy and trust its CA, set the clipboard, read and write user defaults, post notifications, and run timed action chains. Use after a build (from any builder) when the user wants to see, test, or interact with their app on a simulator, or says 'show me a screenshot', 'tap', 'run the UI test', 'record a video', 'read the logs', 'connect localhost', 'reach my local server from the simulator', 'route all traffic through my proxy', 'trust my CA', 'mock the camera', 'paste into the app', 'change the language', 'simulate Face ID', or 'launch on simulator'. To build the app first, use limrun-xcode-bazel (Bazel workspaces) or limrun-xcode (xcodebuild projects)."
+description: "Drive an app running on a Limrun cloud iOS simulator: launch, tap, type, read the accessibility element tree, read app logs and simulator syslog, check the app's CPU and memory, screenshot, record video, connect the app to local services or a private tunnel, access a server inside the simulator through localhost, play a video file as the camera, send all traffic through the user's proxy and trust its CA, block domains, set the clipboard, read and write user defaults, post notifications, grant privacy permissions without prompts, wipe the keychain, rotate the device, and run timed action chains. Use after a build (from any builder) when the user wants to see, test, or interact with their app on a simulator, or says 'show me a screenshot', 'tap', 'run the UI test', 'record a video', 'read the logs', 'how much memory does it use', 'is it using too much CPU', 'connect localhost', 'reach my local server from the simulator', 'route all traffic through my proxy', 'trust my CA', 'block this site', 'mock the camera', 'paste into the app', 'change the language', 'simulate Face ID', 'grant camera access', 'skip the permission prompt', 'log out by clearing the keychain', 'rotate to landscape', or 'launch on simulator'. To build the app first, use limrun-xcode-bazel (Bazel workspaces) or limrun-xcode (xcodebuild projects)."
 user-invocable: true
 effort: high
 ---
@@ -15,6 +15,11 @@ concerns in those skills; this one is about driving the running simulator.
 
 Never use local Xcode, local simulators, or local macOS tools.
 
+To disconnect the simulator from its build sandbox and stop automatic installation, run
+`lim xcode detach-simulator --id <xcode-instance-id>`. Both instances,
+installed apps, and retained builds remain available. Repeated detach requests succeed.
+
+
 ## Auth and CLI
 
 Install if needed: `npm install --global lim`. Auth is `lim login` or
@@ -24,9 +29,12 @@ not shown here, check `lim ios <subcommand> --help` instead of guessing.
 
 ## Choose the device model and iOS version
 
-`lim ios create` takes `--model iphone|iphone-duo|ipad|watch` (default
-`iphone`) and `--os-version 26|27`. iPhone and iPad run both versions, iPhone
-Duo runs 27, and Apple Watch runs 26; the default is 26, or 27 on iPhone Duo.
+`lim ios create` takes `--model iphone|iphone-se|iphone-17e|iphone-duo|ipad|watch`
+(default `iphone`, an iPhone 16 Pro) and `--os-version 18|26|27`. For smaller
+screens, `iphone-se` is an iPhone SE (3rd generation) and `iphone-17e` an
+iPhone 17e. iPhone runs all three versions; iPad runs 26 and 27; iPhone SE,
+iPhone 17e and iPhone Duo run 27; Apple Watch runs 26. The default is 26, or 27
+on the models that run only 27.
 
 ```bash
 lim ios create --model ipad --os-version 27
@@ -40,6 +48,11 @@ file or `.app` folder to the simulator. The main requirement is that it must be
 built for simulator.
 
 ### Build and install
+
+Prefer attaching the simulator to its build sandbox for repeated builds. After
+the first transfer, rebuilds skip unchanged files and send binary patches when
+smaller. Small rebuilds can be much faster than uploading the full app to Asset
+Storage and downloading it to the simulator each time.
 
 A build skill usually attaches the simulator for you (`lim xcode rbe --ios`, or
 `lim xcode build .` then attach). Check what's already there:
@@ -129,14 +142,49 @@ await client.tapDisplay('inner', inner.width / 2, inner.height / 2);
 ```
 
 `setDuoOrientation` accepts `portrait`, `landscape-left`, `landscape-right`,
-and `pud` (upside down). Display screenshots are upright and report dimensions
-in points; `tapDisplay` uses those coordinates. Use `outer` for the cover or
-`inner` for the unfolding display. A display that iOS has turned off returns a
-black image.
+and `pud` (upside down). Use `outer` for the cover or `inner` for the unfolding
+display. Display screenshots are upright and use point dimensions by default;
+`tapDisplay` uses points. With `{ size: 'full' }`, screenshot dimensions are
+native pixels instead. See "Screenshots and video" for format and resolution
+options. An explicit display target does not activate that display; a display
+that iOS has turned off returns a black image.
 
-Use these display-specific methods for Duo automation. Existing screenshot,
-recording, and accessibility commands do not automatically follow the inner
-display. The 3D viewer supports single-finger touch and drag. Rotating the view
+For gestures, use `client.performActions(actions, { display: 'inner' })` with
+`touchDown`, `touchMove`, and `touchUp` in upright screenshot points. Insert a
+`wait` to hold a touch. For two fingers, supply `x2` and `y2` together on
+each down, move, and up action. `client.scroll('down', 300, { display: 'inner' })` uses
+the same display. Omitting `display` follows the active panel for taps, scrolls,
+and raw gestures. The CLI follows the same default: `lim ios tap`, `scroll`,
+`swipe`, and `perform` accept `--display inner|outer` as an override. Each new action resolves
+the active panel. A held raw touch keeps its original panel until touch-up.
+
+Default screenshots capture the active display. Default recordings follow the
+active display across folds, keeping the initial canvas size and letterboxing
+other aspect ratios. Use `screenshotDisplay('inner')` or CLI
+`screenshot --display inner` to select one panel. Use `startRecording({ display: 'inner' })`
+or CLI `record start --display inner` to keep recording that panel. These
+overrides also accept `outer`.
+
+`tapElement`, its scroll search, and batched element taps follow the active
+display. `elementTree()` reads the frontmost app, including on the active inner
+display, and preserves Apple's reported accessibility frames. On Duo, the
+application root can stay at 669 × 951 points while its window and descendants
+use the upright inner display's 951 × 669 point coordinates. Use the `width`
+and `height` from a default, point-sized `screenshot()` or `screenshotDisplay()`
+for the canvas. Do not clip, scale, or rotate descendants using the root's size.
+If a renderer needs a root that fills the canvas, resize a presentation copy
+and preserve the original tree. Apps in iPhone compatibility mode can report
+app-local frames inside a centered window, so check their window placement
+before mapping coordinates.
+
+Read `(await client.getFoldState())?.displays.filter(display => display.active)`
+to identify active panels. The hinge angle alone does not identify the active
+panel. Automatic input, selector actions, and screenshots require exactly one
+active panel; retry after the fold settles if none or both report active.
+If the activity query fails, `getFoldState()` still returns geometry but omits
+`active`. Hinge, orientation, and unsolicited fold-state responses also omit it.
+
+The 3D viewer supports single-finger touch and drag. Rotating the view
 changes the camera; **Rotate device** changes native orientation. **Laptop view**
 sets the hinge and orientation; it does not enable Apple's separate Table Mode.
 
@@ -161,6 +209,13 @@ lim ios element-tree --id <that-id>    # pass --id to EVERY lim ios command
 all `lim ios` calls for the rest of the session (screenshot, tap, type,
 element-tree, record). Alternatively, `git init` the project so the workspace
 resolves on its own. When controlling multiple instances, always pass `--id`.
+
+## Accessing HTTP servers inside the simulator
+
+To connect a local tool to an HTTP server running inside the simulator, use
+`lim ios forward <local-port>:<remote-port>` and keep it running. The tool connects to `http://127.0.0.1:<local-port>`; the CLI handles
+Limrun authentication. See [port forwarding](https://docs.limrun.com/docs/ios/run-simulator#access-a-server-inside-the-simulator)
+for server requirements and examples.
 
 ## Reaching services on the local machine
 
@@ -238,6 +293,18 @@ The app reaches the tunnel's selectors, such as `localhost:3000` or
 machine, not on yours. The tunnel takes the instance's one destination
 tunnel, so do not start or stop `lim ios tunnel` on it.
 
+Every HTTP and HTTPS request the tunnel inspects carries
+`Limrun-Instance-Id: <ios-instance-id>`, so the service behind a shared tunnel
+can tell your instances apart. To tag requests with your own values, such as a
+test run ID, add `--tunnel-header` (repeatable):
+
+```bash
+lim ios create --tunnel <tunnel-name> --tunnel-header 'X-Run-Id: <run-id>'
+```
+
+The headers are fixed at create time and replace any value the app sends for
+the same name. They show in the network capture, so never put secrets in them.
+
 Creation checks the tunnel and fails when it is not usable:
 
 - `tunnel <name> does not exist`: the name is wrong or the tunnel was not
@@ -289,6 +356,35 @@ rejected. Apps that pin certificates, and the simulator's Apple services,
 still reject it. To look at the app's traffic without a proxy of the user's
 own, use tunnel inspection (above) instead.
 
+## Block domains
+
+Keep the simulator's browser and apps away from sites, for example so an agent
+driving the app cannot wander off to social networks. A blocked name does not
+resolve on the device. Each entry is an exact name or a `*.` wildcard that
+covers subdomains but not the name itself, so a whole site takes both entries.
+Quote wildcards. Blocking needs `lim` 0.53.0 or later. Block from creation, so
+the first page is already blocked:
+
+```bash
+lim ios create --blocked-domain facebook.com --blocked-domain '*.facebook.com'
+```
+
+On a running instance, edit the blocklist one change at a time:
+
+```bash
+lim ios blocklist add instagram.com '*.instagram.com' --id <ios-instance-id>
+lim ios blocklist remove instagram.com --id <ios-instance-id>   # '*.instagram.com' stays
+lim ios blocklist list --id <ios-instance-id>
+lim ios blocklist clear --id <ios-instance-id>                  # unblock everything
+```
+
+URLs, IP addresses, ports, and international names are refused with the name
+to send instead; paths cannot be blocked. Safari and apps that already hold a
+connection keep it until relaunched. Apps that resolve names over HTTPS
+themselves, or connect to IP addresses, are not blocked. A blocked name wins
+over a tunnel selector for the same name. Apple Watch simulators cannot block
+domains.
+
 ## Launching the app
 
 The build skills reinstall and relaunch the app after every successful build,
@@ -303,6 +399,9 @@ lim ios terminate-app <bundle-id>                         # stop it, e.g. to res
 ```
 
 If you don't know the bundle ID, run `lim ios list-apps`.
+The PID column identifies apps running at query time. `lim ios list-apps --json`
+and TypeScript `listApps()` include `pid` only for running apps, including
+background apps. A PID does not indicate that the app is responsive.
 
 `--env KEY=VALUE` is repeatable and restarts the app so the variables take effect.
 An explicit `--mode ForegroundIfRunning` with variables is rejected. Use `KEY=`
@@ -362,6 +461,68 @@ dyld's reason. An app opened by a tap or `lim ios open-url` cannot report it.
 Syslog snapshots read the buffer filled by the current or an earlier syslog
 stream. An empty buffer returns no lines. Snapshot reads need a runtime with
 `syslogTail` support.
+
+## App performance
+
+`lim ios perf` reads the CPU and memory of the apps you installed, the figures
+Xcode's debug gauges show, and exits. The instance samples every running app
+once a second and keeps the last ten minutes, so the command answers at once
+and lists an app that stopped in that time as stopped. System apps are not
+measured. CPU counts one busy core as 100%, and memory is the app's physical
+footprint.
+
+```bash
+lim ios perf                                 # each app now: CPU, memory, peak, threads, busiest threads
+lim ios perf --app <bundle-id> --since 2m    # average and highest CPU, highest memory over 2 minutes
+lim ios perf --since 5m --json               # the summary plus every sample, for scripts
+lim ios perf --follow                        # stream one line per app per second
+```
+
+Check performance after a change that might slow the app down or hold on to
+memory: run the flow, then compare a `--since` summary with one from before the
+change. The figures come from the Mac that runs the simulator, which has no iOS
+memory limit, so compare the app with its own earlier numbers rather than with
+a device's budget.
+
+To keep the samples of a whole test run, create the instance with
+`lim ios create --perf` and list the saved files with `lim ios perf-captures`.
+
+## Debugging with LLDB
+
+`lim ios lldb` attaches LLDB to a running app. LLDB runs next to the simulator,
+so it works from Linux, and the arguments after `--` go to `lldb` unchanged.
+The app must be a debug build, because LLDB needs the `get-task-allow`
+entitlement that Xcode adds to those, and it must already be running.
+
+```bash
+# One-shot: run the commands, print the output, exit
+lim ios lldb --bundle-id <bundle-id> -- --batch -o "bt all" -o "frame variable"
+
+# Symbols in a separate .dSYM: upload and load them first
+lim ios lldb --bundle-id <bundle-id> --dsym ./MyApp.app.dSYM -- --batch \
+  -o "breakpoint set -f ContentView.swift -l 42" -o "continue" -o "frame variable"
+
+# A script on standard input, for when a failing command must not end the run
+printf 'bt\nframe variable\n' | lim ios lldb --bundle-id <bundle-id>
+```
+
+An app that `lim xcode build` installed on an attached simulator needs no
+`--dsym`: the Xcode instance sends the build's debug symbols to the simulator
+when the session starts, so file and line breakpoints and `frame variable`
+work right after the build. This covers the latest successful build of the
+workspace's Xcode instance. If a later build failed, build again first. Use
+`--dsym` for an app built anywhere else, and for Bazel builds.
+
+Always pass `--batch` unless you feed standard input: without it the session
+waits for input until the input ends. In batch mode LLDB stops at the first
+failing command, and `continue` waits until the app stops again, so trigger
+the code path from another command (`lim ios tap`, `lim ios open-url`) while
+the session waits. The app keeps running after LLDB detaches.
+
+A simulator runs one LLDB session at a time. Backtraces, breakpoints,
+stepping, `frame variable`, Objective-C expressions and Python scripting work.
+Swift expression evaluation (`expr`, and `po` on Swift values) is not
+available yet; read Swift values with `frame variable`.
 
 ## Testing changes
 
@@ -541,6 +702,13 @@ lim ios defaults -- read -g AppleLanguages
 `lim ios simctl -- spawn booted defaults ...` does the same. Only `read`,
 `write`, and `delete` are available.
 
+System prompts, such as permission and location alerts, keep the old language
+until their services restart. Restarting SpringBoard closes every running app:
+
+```bash
+lim ios restart-services com.apple.SpringBoard com.apple.locationd com.apple.tccd com.apple.akd
+```
+
 ## Darwin notifications
 
 Post a notification, or set and read a notification's state, inside the
@@ -564,6 +732,54 @@ lim ios notify post com.apple.BiometricKit_Sim.pearl.nomatch    # the next scan 
 ```
 
 `lim ios simctl -- spawn booted notifyutil -p|-s|-g ...` does the same.
+
+## Privacy permissions
+
+Grant or deny a permission before the app asks, so the system prompt never
+appears, or read what the app was given:
+
+```bash
+lim ios permission set com.example.app camera granted
+lim ios permission set com.example.app photos limited          # selected photos only
+lim ios permission set com.example.app notifications critical  # critical alerts too
+lim ios permission set com.example.app contacts denied
+lim ios permission set com.example.app faceid unset            # the app asks again
+lim ios permission get com.example.app camera                  # granted, denied, limited or unset
+```
+
+Services: `calendar`, `camera`, `contacts`, `faceid`, `health`, `homekit`,
+`medialibrary`, `microphone`, `motion`, `notifications`, `photos`, `reminders`,
+`siri`, `speech`, and `usertracking`. Setting `notifications` restarts
+SpringBoard, which closes every running app, so set it before launching the
+app. Notifications cannot be read back. For location, use
+`lim ios simctl -- privacy booted grant location <bundle-id>`.
+
+## Keychain
+
+Wipe every keychain item, for example to sign the app out of an account it
+remembers across reinstalls. CA certificates added with `lim ios ca add` stay
+trusted:
+
+```bash
+lim ios keychain reset
+```
+
+To keep a logged-in state for later instances instead, save the keychain with
+`lim ios keychain save` and apply it with `lim ios keychain restore`.
+
+## Orientation and hardware keys
+
+```bash
+lim ios set-orientation landscape-right   # or portrait, portrait-upside-down, landscape-left
+```
+
+`lim ios info` reports the current orientation. Press any HID usage, such as a
+media or brightness key, with `perform`. Page 12 usage 111 is Brightness
+Increment:
+
+```bash
+lim ios perform --action type=usageDown,usagePage=12,usage=111 --action type=usageUp,usagePage=12,usage=111
+```
 
 ## Preview URL for humans
 

@@ -1,6 +1,6 @@
 ---
 name: limrun-android-emulator
-description: "Drive an app running on a Limrun cloud Android emulator: install an APK, launch and terminate apps with crash reports, tap, type, read the UI element tree, screenshot, record video, inject microphone audio, shape network bandwidth, read app logs, run shell commands, transfer files, tunnel the app's network destinations through your machine with HTTP inspection and HAR capture, reach a private network through a private tunnel, send all traffic through the user's proxy, trust a custom CA certificate, and use adb over the CLI's tunnel for full logcat and interactive tools. Use after a build (from limrun-gradle or any builder) when the user wants to see, test, or interact with their app on an emulator, or says 'show me a screenshot', 'tap', 'run it on the emulator', 'check logcat', 'record a video', 'inspect network traffic', 'route all traffic through my proxy', or 'reach my local server from the emulator'. To build the APK or AAB first, use limrun-gradle."
+description: "Drive an app running on a Limrun cloud Android emulator: install an APK, launch and terminate apps with crash reports, tap, type, read the UI element tree, screenshot, record video, inject microphone audio, shape network bandwidth, read app logs, run shell commands, transfer files, tunnel the app's network destinations through your machine with HTTP inspection and HAR capture, reach a private network through a private tunnel, send all traffic through the user's proxy, trust a custom CA certificate, block domains, and use adb over the CLI's tunnel for full logcat and interactive tools. Use after a build (from limrun-gradle or any builder) when the user wants to see, test, or interact with their app on an emulator, or says 'show me a screenshot', 'tap', 'run it on the emulator', 'check logcat', 'record a video', 'inspect network traffic', 'route all traffic through my proxy', 'block this site', or 'reach my local server from the emulator'. To build the APK or AAB first, use limrun-gradle."
 user-invocable: true
 effort: high
 ---
@@ -14,6 +14,11 @@ build-agnostic: it assumes the APK was already built, usually by
 driving the running emulator.
 
 Never use a local emulator, a local Android SDK, or Android Studio.
+
+To disconnect the emulator from its build sandbox and stop automatic installation, run
+`lim gradle detach-emulator --id <gradle-instance-id>`. Both instances,
+installed apps, and retained builds remain available. Repeated detach requests succeed.
+
 
 ## Auth and CLI
 
@@ -33,13 +38,22 @@ need adb right away.
 
 ### Build and install
 
-Upload the APK built by **limrun-gradle** as a named asset, then create an
-emulator with it pre-installed:
+For APKs built with **limrun-gradle**, prefer attaching the emulator to the
+Gradle sandbox. After the first transfer, rebuilds reuse the previous APK and
+send a binary patch when smaller. Small rebuilds can be much faster than uploading
+the full APK to Asset Storage and downloading it to the emulator each time.
+
+Build once, create an emulator if needed, then attach it. Attachment installs the
+latest retained APK, and later successful APK builds install automatically:
 
 ```bash
-lim gradle build . --upload myapp.apk
-lim android create --install-asset myapp.apk --no-open --no-connect
+lim gradle build .
+lim android create --no-open --no-connect
+lim gradle attach-emulator <android-instance-id> --id <gradle-instance-id>
 ```
+
+Reuse an existing emulator when one is already running. Use Asset Storage when
+you need a reusable APK for other instances.
 
 Create blocks until the instance is ready to drive; no boot wait is needed.
 The create output includes a signed stream URL; share it with the user as a
@@ -374,6 +388,18 @@ connector's machine, not on yours. Android instances attach only when every
 exact selector uses port 1024 or higher. The tunnel takes the instance's one
 destination tunnel, so do not start or stop `lim android tunnel` on it.
 
+Every HTTP and HTTPS request the tunnel inspects carries
+`Limrun-Instance-Id: <android-instance-id>`, so the service behind a shared
+tunnel can tell your instances apart. To tag requests with your own values,
+such as a test run ID, add `--tunnel-header` (repeatable):
+
+```bash
+lim android create --tunnel <tunnel-name> --tunnel-header 'X-Run-Id: <run-id>'
+```
+
+The headers are fixed at create time and replace any value the app sends for
+the same name. They show in the network capture, so never put secrets in them.
+
 Creation checks the tunnel and fails when it is not usable:
 
 - `tunnel <name> does not exist`: the name is wrong or the tunnel was not
@@ -426,6 +452,34 @@ restart, for the life of the instance. Only one CA certificate per file;
 leaf certificates are rejected. Apps that pin certificates still reject it.
 To look at the app's HTTP and HTTPS traffic, use tunnel inspection (above)
 instead: it needs no CA of the user's own.
+
+## Block domains
+
+Keep the emulator's browser and apps away from sites, for example so an agent
+driving the app cannot wander off to social networks. A blocked name does not
+resolve on the device. Each entry is an exact name or a `*.` wildcard that
+covers subdomains but not the name itself, so a whole site takes both entries.
+Quote wildcards. Blocking needs `lim` 0.53.0 or later. Block from creation, so
+the first page is already blocked:
+
+```bash
+lim android create --blocked-domain facebook.com --blocked-domain '*.facebook.com'
+```
+
+On a running instance, edit the blocklist one change at a time:
+
+```bash
+lim android blocklist add instagram.com '*.instagram.com' --id <android-instance-id>
+lim android blocklist remove instagram.com --id <android-instance-id>   # '*.instagram.com' stays
+lim android blocklist list --id <android-instance-id>
+lim android blocklist clear --id <android-instance-id>                  # unblock everything
+```
+
+URLs, IP addresses, ports, and international names are refused with the name
+to send instead; paths cannot be blocked. Chrome and apps that already hold a
+connection keep it until relaunched. Apps that resolve names over HTTPS
+themselves, or connect to IP addresses, are not blocked. A blocked name wins
+over a tunnel selector for the same name.
 
 ## Preview URL for humans
 

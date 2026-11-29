@@ -282,8 +282,11 @@ also match the directory path itself, as above.
 
 ## Run on a simulator
 
-`lim xcode build` is build-and-install. Don't attach a simulator until the user
-needs to see or interact with the app. Check / attach:
+When the user needs to run or interact with the app, prefer attaching a simulator
+to the Xcode sandbox for rebuilds. After the first transfer, rebuilds skip unchanged
+files and send binary patches when smaller. Small rebuilds can be much faster than
+uploading the full app to Asset Storage and downloading it to the simulator each time.
+Check the existing attachment before creating a simulator:
 
 ```bash
 lim xcode get             # is a simulator already attached?
@@ -299,6 +302,15 @@ Markdown link, such as `[Live simulator](<signed-stream-url>)`.
 When a simulator is attached, every successful `lim xcode build` automatically
 reinstalls and relaunches the app, no separate install step. To tap, type, read
 the element tree, screenshot, or record, switch to **`limrun-ios-simulator`**.
+
+To debug the installed build, run `lim ios lldb --bundle-id <bundle-id> -- --batch -o "<command>"`.
+Its debug symbols load automatically, so breakpoints by file and line and
+`frame variable` work without a `.dSYM`. See **`limrun-ios-simulator`** for the
+LLDB workflow.
+
+To disconnect the simulator from its build sandbox and stop automatic installation, run
+`lim xcode detach-simulator --id <xcode-instance-id>`. Both instances,
+installed apps, and retained builds remain available. Repeated detach requests succeed.
 
 ## Run tests (XCTest)
 
@@ -319,9 +331,9 @@ project has test targets). `--xcode-version 27` builds the tests with that
 major's GA (`27.1` selects the beta); the simulator keeps the fleet default
 runtime, so the run warns and proceeds (runtime-dependent failures are possible).
 
-`--model` (`iphone`, `iphone-duo`, `ipad`) and `--os-version` (`26`, `27`)
-choose the simulator the run creates; iPhone and iPad run both versions,
-iPhone Duo runs 27. Either flag creates a fresh sandbox and simulator instead
+`--model` (`iphone`, `iphone-se`, `iphone-17e`, `iphone-duo`, `ipad`) and
+`--os-version` (`18`, `26`, `27`) choose the simulator the run creates; iPhone
+runs all three versions, iPad runs 26 and 27, the others run 27. Either flag creates a fresh sandbox and simulator instead
 of reusing the last ones, and neither combines with `--id` or `--build-only`:
 
 ```bash
@@ -360,6 +372,65 @@ lim xcode test . --json > results.ndjson
 
 `--build-only` compiles the test targets without acquiring a simulator; the
 products stay on the sandbox for a later run.
+
+`--result-bundle <path>` runs the tests through Apple's `xcodebuild` and
+downloads the run's `.xcresult` to a local path that must not exist yet, also
+when tests fail. `--coverage` builds with code coverage and collects it into
+the bundle, so a test run with `--coverage` needs `--result-bundle` too. These
+flags and `--without-building` need `lim` 0.53.0 or later. With `--json`, the exit record carries
+`resultBundle`, the absolute local path:
+
+```bash
+lim xcode test . --result-bundle Tests.xcresult --coverage
+```
+
+The bundle holds each test's result, the attachments tests add, and for a
+failed UI test the app's UI hierarchy; it has no screen recording of a failed
+test. Reading it needs the tools of Xcode 16.3 or later
+(`xcrun xcresulttool get test-results summary --path <bundle>`,
+`xcrun xccov view --report --json <bundle>`), which exist only on macOS.
+
+Without a Mac, run those tools on the Xcode sandbox. Save the bundle inside the
+project directory, so the sync of `lim xcode run` uploads it, and run the tool
+on the same relative path:
+
+```bash
+lim xcode run --quiet --include '\.xcresult' -- xcrun xcresulttool get test-results summary --path Tests.xcresult > summary.json
+lim xcode run --quiet --include '\.xcresult' -- xcrun xccov view --report --json Tests.xcresult > coverage.json
+```
+
+`--quiet` keeps the CLI's progress lines out of stdout, and the command exits
+with the tool's exit code. `--include '\.xcresult'` syncs a bundle that
+`.gitignore` excludes. Pass it on every call, because a sync without it removes
+the bundle from the sandbox again, and match an ignored parent directory too
+(`--include '^out(/|$)'` for `out/Tests.xcresult`). Ignore the
+`CoreSimulatorService connection became invalid` line that `xccov` prints to
+stderr on the sandbox. To keep a directory a tool wrote there, such as exported
+attachments or a merged bundle, zip it with
+`lim xcode run --quiet --no-sync -- ditto -c -k <dir> <dir>.zip`, download it
+with `lim xcode pull-file <dir>.zip`, and unpack it with
+`unzip -q <dir>.zip -d <dir>`.
+
+`--without-building` reruns the tests the sandbox last built for testing,
+without syncing or building. It takes no project path and rejects the build,
+sync and simulator flags; it accepts the selection, `--result-bundle` and
+`--coverage` (which needs products built with `--coverage`). Use it to rerun a
+failed test, or to split a suite into one run and one bundle per class. A
+rerun never creates a sandbox: it uses the last one, or the one `--id` names,
+which must then have a simulator attached:
+
+```bash
+lim xcode test . --only-testing MyAppUITests/LoginTests --result-bundle Login.xcresult --coverage
+lim xcode test --without-building --only-testing MyAppUITests/CartTests --result-bundle Cart.xcresult --coverage
+```
+
+One run, build included, can take up to one hour, so split a longer suite into
+several reruns; `xcrun xcresulttool merge A.xcresult B.xcresult --output-path
+All.xcresult` combines their bundles, on a Mac or through `lim xcode run` on
+the sandbox as above. A rerun fails with `no test
+products to rerun` when nothing is built for testing yet, or after a later
+build, another synced project or an Xcode switch; run `lim xcode test` without
+the flag again.
 
 If UI tests fail at the very first interaction on an instance that has run
 many suites back to back, prefer fresh instances with

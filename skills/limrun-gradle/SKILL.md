@@ -1,6 +1,6 @@
 ---
 name: limrun-gradle
-description: "Build an Android app on a remote Gradle sandbox with `lim gradle build` instead of local Gradle or Android Studio, from any environment (Linux, Windows, macOS, VM, container). Use when the user wants to build an APK or AAB, sign a release with an upload key, prepare a Play Store publish, inspect build logs, or select sandbox tools and run shell commands, for native Android projects, React Native, and Expo. To run, tap, screenshot, or otherwise interact with the built APK on an emulator, use limrun-android-emulator. For iOS builds, use limrun-xcode or limrun-expo-development."
+description: "Build an Android app on a remote Gradle sandbox with `lim gradle build` instead of local Gradle or Android Studio, from any environment (Linux, Windows, macOS, VM, container). Use when the user wants to build an APK or AAB, sign a release with an upload key, prepare a Play Store publish, inspect build logs, reuse Gradle caches across sandboxes with disk snapshots, or select sandbox tools and run shell commands, for native Android projects, React Native, and Expo. To run, tap, screenshot, or otherwise interact with the built APK on an emulator, use limrun-android-emulator. For iOS builds, use limrun-xcode or limrun-expo-development."
 user-invocable: true
 effort: high
 ---
@@ -30,6 +30,10 @@ not shown here, check `--help` instead of guessing:
 lim gradle --help
 lim gradle build --help
 ```
+
+To disconnect the emulator from its build sandbox and stop automatic installation, run
+`lim gradle detach-emulator --id <gradle-instance-id>`. Both instances,
+installed apps, and retained builds remain available. Repeated detach requests succeed.
 
 ## Build an APK
 
@@ -71,6 +75,42 @@ Omitting the flag keeps the installed Expo CLI's default.
 
 For iterating on an Expo app with Metro and hot reload rather than plain
 builds, use **`limrun-expo-development`**.
+
+## Disk snapshots
+
+Reuse the synced project, Gradle caches, ccache, and installed SDK packages
+across Gradle sandboxes. Snapshots are opt-in: without a snapshot key, a new
+sandbox starts from the image. Requires CLI 0.59.0 or later.
+
+From the project directory, create with a snapshot key, build, then delete:
+
+```bash
+GRADLE_ID=$(lim gradle create --snapshot-key myapp-main --json | jq -r .metadata.id)
+lim gradle build . --id "$GRADLE_ID"
+lim gradle delete "$GRADLE_ID" --wait-snapshot
+```
+
+The first run starts cold; later runs restore the saved snapshot. Deletion
+saves it after a successful `lim gradle build` with no later sync, replacing
+the previous snapshot under that key. `--wait-snapshot` waits for the save and
+reports its result. In CI, run deletion in a cleanup step even if the build fails.
+
+For branch fallbacks, add `--snapshot-restore-keys "myapp-pr51,myapp-main"`
+at creation. Each entry tries an exact match, then the newest matching literal
+prefix, before moving to the next entry. Without this flag, the save key is
+also the restore key. Pass only restore keys to reuse a snapshot without saving.
+Use a separate save key per concurrent CI job.
+
+Restores happen only at creation. On an existing sandbox, `build` or `sync`
+with `--snapshot-key` sets the key it saves under at deletion; it does not
+restore. A sandbox saves under one key, and a different key is rejected.
+
+Keys use letters, digits, and `. _ - + / : @ #`, up to 248 characters, and
+can't start with `users/` or `shared/`. Manage saved snapshots with
+`lim gradle snapshot list --prefix <prefix>`, `get <key>`, and `delete <key>`.
+
+See the [Gradle disk snapshot guide](https://docs.limrun.com/docs/android/snapshots)
+for cold builds, skipped saves, and SDK usage.
 
 ## Private dependency credentials
 
@@ -125,25 +165,30 @@ and download before deleting the instance.
 
 ## Run it on an emulator
 
-Upload the built APK as a named asset, then install it on an Android instance:
+Prefer attaching the emulator to the Gradle sandbox for repeated builds. After
+the first transfer, rebuilds reuse the previous APK and send a binary patch when
+smaller. Small rebuilds can be much faster than uploading the full APK to Asset
+Storage and downloading it to the emulator each time.
+
+Build once, create an emulator if needed, then attach it to the sandbox. Attachment
+installs the latest retained APK, and later successful APK builds install automatically:
 
 ```bash
-lim gradle build . --upload myapp.apk
-lim android create --install-asset=myapp.apk
+lim gradle build .
+lim android create --no-open --no-connect
+lim gradle attach-emulator <android-instance-id> --id <gradle-instance-id>
 ```
 
+Reuse an existing emulator when one is already running. Share its signed stream
+URL as a Markdown link, such as `[Live emulator](<signed-stream-url>)`.
+
+Use `lim gradle build . --upload myapp.apk` when you also need a reusable asset.
 Build uploads default to a 14-day TTL: each build pushes the asset's expiry
 to 14 days from that upload. Pass `--upload-ttl` with a Go duration (e.g.
 `720h`; `1d` is invalid) to change it.
 
-Share the signed stream URL from the create output with the user as a
-Markdown link, such as `[Live emulator](<signed-stream-url>)`. For rebuild
-iterations, patch the installed APK in place instead of recreating the
-instance:
-
-```bash
-lim android sync ./path/to/app-debug.apk
-```
+For an APK built outside the sandbox, patch the running emulator with
+`lim android sync ./path/to/app-debug.apk`.
 
 For everything else on the device (tapping, typing, element tree, screenshots,
 video, logcat over adb), use **limrun-android-emulator**.
