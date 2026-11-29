@@ -1,41 +1,63 @@
 ---
 name: limrun-store-auth
-description: "Manage Apple Developer and Google Play accounts with lim ios apple and lim android play: authenticate, manage store and signing resources, and publish existing assets. Use for store login, bundle IDs, provisioning, App Store Connect app records, or publishing credentials, not simulator account login or ordinary lim login."
+description: "Manage Apple Developer and Google Play accounts with lim ios apple and lim android play: check saved credentials, authenticate, manage store and signing resources, and publish existing assets. Use for store login, signing credentials, bundle IDs, provisioning, App Store Connect app records, or publishing credentials, not simulator account login or ordinary lim login."
 ---
 
 # Manage store accounts with Limrun
 
-Use `lim ios apple auth` and `lim android play auth` to save publishing credentials
-on the user's computer. Other actions in the same groups manage store resources.
-An authentication request alone does not authorize resource changes, a build, or
-a store upload.
+`lim ios apple auth` and `lim android play auth` save publishing credentials as
+secrets in the user's Limrun organization. Builds read those secrets themselves,
+so any build the organization starts can sign and publish without key files,
+including builds an agent starts from a remote sandbox. Other actions in the same
+groups manage store resources. An authentication request alone does not
+authorize resource changes, a build, or a store upload.
 
-For bundle IDs, profiles, certificates, app records, Play signing, keystores, or
-publishing an existing asset, read [Resource actions](references/actions.md).
+For bundle IDs, profiles, certificates, app records, Play signing, upload keys,
+or publishing an existing asset, read [Resource actions](references/actions.md).
 Use `lim ios apple --help` or `lim android play --help` to discover the actions,
 and an action's `--help` for its flags.
 
-## Choose where to run
+## Check what is saved first
 
-Check `lim ios apple auth --help` or `lim android play auth --help` when the
-installed CLI's capabilities are unclear. Install the CLI with
-`npm install --global lim` if needed. Apple authentication and later builds need
-`lim login` or an existing `LIM_API_KEY`.
+Before asking the user to sign in, check what the organization already has:
+
+```bash
+lim ios apple secrets --json
+lim android play secrets --json
+```
+
+Narrow with `--team-id` and `--bundle-id` (Apple) or `--application-id`
+(Android). Both read secret metadata only and need no Apple or Google sign-in.
+The result is `{ "secrets": [...], "missing": [...] }`:
+
+- Each secret has `name`, `kind`, `expirationDate`, `expired`, and `usage`, the
+  build flag or behavior that uses it, for example
+  `--certificate-secret TEAM/DISTRIBUTION`.
+- Each `missing` entry has `need`, `reason`, and the exact `command` that saves
+  it. An empty `missing` list means a release can run.
+
+Do not guess secret types or names for `lim secret` commands; these listings
+already filter to the store credentials.
+
+## Choose where to sign in
+
+Install the CLI with `npm install --global lim` if needed. The CLI needs
+`LIM_API_KEY` or `lim login`, with secret write permission to save a credential
+and secret read permission for builds that use it.
 
 Apple sign-in requires an interactive terminal. Google sign-in requires the
 CLI and browser on the same computer because the browser redirects to a local
 callback. If the agent runs in a remote sandbox or cannot let the user enter
-credentials privately, give the user the command to run on their own computer.
-Credentials saved there are available to builds launched from that computer,
-not automatically to a remote agent.
+credentials privately, give the user the command from `missing` to run on their
+own computer. Once it completes, the credential is in the organization's secret
+storage and the agent's builds can use it; run the listing again to confirm.
 
 Never ask for passwords, verification codes, OAuth client secrets, or tokens
-in chat. Use file paths supplied by the user and command completion messages;
-do not print credential files to inspect them.
+in chat. Never read store secrets with `lim secret read`; builds read them.
 
 ## Apple
 
-The user must be an administrator of the Apple Developer team. Run:
+The user must be an administrator of the Apple Developer team. The user runs:
 
 ```bash
 lim ios apple auth
@@ -44,28 +66,31 @@ lim ios apple auth --account you@example.com --team-id YOUR_TEAM_ID
 ```
 
 The user enters the password and verification code in the terminal and chooses
-a team if necessary. The CLI creates or reuses an App Store Connect API key;
-new keys have the `ADMIN` role. It saves the key in `~/.lim/secrets`, never the
-Apple password. Completion reports the team and credential directory.
+a team if necessary. The CLI creates or reuses an App Store Connect API key with
+the `ADMIN` role and saves it as the secret `YOUR_TEAM_ID/APP_STORE_CONNECT_API_KEY`,
+never the Apple password. Completion reports the team and the secret name.
 
-For a subsequent authorized build, saved credentials support cloud signing
-and upload:
+For a subsequent authorized build, one command signs with Apple cloud signing
+and uploads:
 
 ```bash
-lim xcode build . --sdk iphoneos \
-  --signing-method app-store-connect --upload-to-appstore
+lim xcode build . --upload-to-appstore
 ```
 
-If several teams are saved, pass `--team-id` on the build. Any explicit ASC
-credential flag selects explicit credentials as a group: supply `--asc-key`
-and `--asc-key-id`, plus `--asc-issuer-id` for a team key. The CLI does not
-fill a partial group from the saved login. The App Store Connect app record
-must already exist. Use `limrun-xcode` when available for the build workflow.
+Without signing flags, `--upload-to-appstore` uses cloud signing with the
+`app-store-connect` method. If keys for several teams are saved, pass
+`--team-id` or `--asc-key-secret NAME`. Explicit `--asc-key` and `--asc-key-id`
+flags select explicit credentials as a group, plus `--asc-issuer-id` for a team
+key; the CLI does not fill a partial group from the saved key. Stored
+certificates and profiles sign a build only when named with
+`--certificate-secret` and `--provisioning-profile-secret`. The App Store
+Connect app record must already exist. Use `limrun-xcode` when available for
+the build workflow.
 
 ## Google Play
 
 Use the bundled Limrun Desktop OAuth client by default. The Google account
-must have publishing access to the target app in Play Console.
+must have publishing access to the target app in Play Console. The user runs:
 
 ```bash
 lim android play auth
@@ -79,13 +104,16 @@ keys cannot be used with `play auth`.
 
 The user signs in and grants access in the browser. If automatic opening fails,
 they can open the URL printed by the command on the same computer. Wait for
-the CLI to report saved credentials before treating sign-in as complete.
+the CLI to report the saved login before treating sign-in as complete.
 
-The CLI saves one Google login, including the client configuration and refresh
-token. A new successful login replaces it. Later publishing refreshes an access
-token locally; the refresh token stays on the computer. Explicit
-`--playstore-service-account` or `--playstore-access-token` credentials take
-precedence, including `LIM_PLAYSTORE_ACCESS_TOKEN`.
+The CLI saves the client configuration and refresh token as the secret
+`GOOGLE_PLAY_OAUTH`; a new login replaces it. Anyone who can read that secret
+can publish as the user, so in a shared organization suggest `--secret-name`
+and restricted read permission. Builds read the login and refresh the access
+token themselves. `--playstore-secret NAME` selects another saved login or a
+service account saved in the console. Explicit `--playstore-service-account`
+or `--playstore-access-token` credentials take precedence, including
+`LIM_PLAYSTORE_ACCESS_TOKEN`.
 
 For a subsequent authorized build:
 
@@ -94,23 +122,20 @@ lim gradle build . --sign --upload-to-playstore
 ```
 
 The Play listing must already exist, and the AAB must use the registered upload
-key. `--sign` uses the separate upload key stored for the Limrun organization.
-Use `limrun-gradle` when available for signing and publishing details. If token
-refresh fails, have the user repeat `play auth`; do not request their token.
+key. `--sign` uses the secret `<application-id>/ANDROID_UPLOAD_KEY`, creating it
+on the app's first signed build. Use `limrun-gradle` when available for signing
+and publishing details. If token refresh fails, have the user repeat
+`play auth`; do not request their token.
 
 ## Remove saved access
 
-Credentials are unencrypted JSON under `~/.lim/secrets`. Unix permissions are
-`0700` for the directory and `0600` for files. Keep them out of source control.
-The Apple API key is sent to the build sandbox when signing or uploading;
-Google publishing sends only a refreshed access token.
+`lim logout` clears only the Limrun login. When the user asks to remove a saved
+store credential, delete its secret by the name the listing shows:
 
-`lim logout` clears only the Limrun login. When the user requests local removal,
-delete the relevant file, preserving other saved accounts:
+```bash
+lim secret delete YOUR_TEAM_ID/APP_STORE_CONNECT_API_KEY
+```
 
-- Apple: `~/.lim/secrets/appStoreConnectApiKey__YOUR_TEAM_ID%2FAPP_STORE_CONNECT_API_KEY.json`
-- Google: `~/.lim/secrets/googlePlayOAuth__default.json`
-
-Local deletion does not revoke access at the provider. For provider revocation,
-the user revokes the API key in App Store Connect or removes the OAuth grant in
-their Google Account.
+Deleting a secret does not revoke access at the provider. For provider
+revocation, the user revokes the API key in App Store Connect or removes the
+OAuth grant in their Google Account.

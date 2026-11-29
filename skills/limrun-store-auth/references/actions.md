@@ -39,7 +39,10 @@ team's provider before operating.
 | Local signing material | `generate-signing-key`, `export-certificate-p12` |
 
 `ensure-app` and `ensure-app-group` reuse an existing matching resource. The
-certificate/API-key ensure actions save secrets locally and return only metadata.
+certificate and API-key ensure actions, and `save-profile`, save the credential in
+the organization's secret storage and return only the secret name. List what is
+saved with `lim ios apple secrets`; its `usage` field gives the build flag, such as
+`--certificate-secret TEAM/DISTRIBUTION` or `--provisioning-profile-secret TEAM/UUID`.
 For creation after a timeout or uncertain error, inspect the account before
 repeating a mutation. Do not repeat creation merely because a later step failed.
 
@@ -72,8 +75,9 @@ those local files and reads the password from `--password-file`. `inspect-profil
 
 ## Play resources
 
-API actions refresh the saved Play login, or accept `--access-token-file` as an
-explicit override. `refresh-auth --output` writes a short-lived access token to
+API actions run on the user's computer: they read the saved Play login from secret
+storage and refresh it there, or accept `--access-token-file` as an explicit
+override. `--secret-name` selects a login saved under another name. `refresh-auth --output` writes a short-lived access token to
 a new private file when another tool needs one. Never expose that token in chat.
 
 `publish --asset-name NAME --package-name PACKAGE` uploads an already signed AAB
@@ -96,11 +100,13 @@ numeric `--developer-id` and `--app-id`, not its package name. If an outcome is
 unknown, inspect Play Console before repeating the mutation. Enrollment does
 not publish a release.
 
-`generate-keystore --application-id PACKAGE` saves an upload keystore locally and
+`generate-keystore --application-id PACKAGE` saves the app's upload key as the
+secret `PACKAGE/ANDROID_UPLOAD_KEY`, the key `lim gradle build --sign` uses, and
 refuses to replace an existing one. `export-keystore --application-id PACKAGE
---output upload.p12 --credentials-output credentials.json` exports the PKCS12
-and its passwords/alias to new private files. This does not register or reset
-Google's upload key, nor does it replace the organization's Limrun signing key.
-For an existing app, use its registered upload key. For an authorized build with
-the exported key, use the explicit Gradle keystore flags described by
-`limrun-gradle` or the [signing guide](https://docs.limrun.com/docs/android/sign-and-publish).
+--output upload.p12 --credentials-output credentials.json` exports that key and
+its passwords/alias to new private files, for example to enroll it in Play App
+Signing. This does not register or reset Google's upload key. For an existing app,
+keep its registered upload key: save it once with the Gradle `--keystore` flags
+and `--save-key`, as described by `limrun-gradle` or the
+[signing guide](https://docs.limrun.com/docs/android/sign-and-publish).
+`lim android play secrets --application-id PACKAGE` shows whether the key exists.

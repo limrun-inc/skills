@@ -251,18 +251,21 @@ Failure strings to recognize on the bring-your-own path:
   (`-storepasswd`, `-keypasswd`, or `-changealias`) to a Latin-1 value. Never
   regenerate the key itself: that changes the upload key.
 
-## Authenticate Google Play locally
+## Authenticate Google Play
 
-Use `lim android play auth` for persistent Google Play login on the user's computer. Follow `limrun-store-auth` when available, or the [store authentication guide](https://docs.limrun.com/docs/guides/store-authentication#connect-a-google-account), for sign-in and credential handling. Publishing uses the saved login when explicit Play credentials are absent.
+Use `lim android play auth` to save a Google Play login in the organization's secret storage. Follow `limrun-store-auth` when available, or the [store authentication guide](https://docs.limrun.com/docs/guides/store-authentication#connect-a-google-account), for sign-in and credential handling. Check what is saved with `lim android play secrets --application-id PACKAGE --json`. Publishing reads the saved login itself when explicit Play credentials are absent; `--playstore-secret NAME` selects another saved login or a service account.
 
 ## Publish to Play Store
 
-When the user has a saved `play auth` login, a service-account JSON file, or
-an access token on their own machine, the build
-publishes the signed release AAB directly, no browser involved. Never ask for
-these credentials in the conversation:
+When the organization has a saved Play credential (`lim android play secrets`
+shows one), or the user has a service-account JSON file or an access token on
+their own machine, the build publishes the signed release AAB directly, no
+browser involved. Never ask for these credentials in the conversation:
 
 ```bash
+# With the saved login, from any machine in the organization
+lim gradle build . --sign --upload-to-playstore --auto-version-code
+# With a service-account file on the user's machine
 lim gradle build . --sign --upload-to-playstore --playstore-service-account sa.json --auto-version-code
 ```
 
