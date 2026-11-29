@@ -30,11 +30,11 @@ not shown here, check `lim ios <subcommand> --help` instead of guessing.
 ## Choose the device model and iOS version
 
 `lim ios create` takes `--model iphone|iphone-se|iphone-17e|iphone-duo|ipad|watch`
-(default `iphone`, an iPhone 16 Pro) and `--os-version 26|27`. For smaller
+(default `iphone`, an iPhone 16 Pro) and `--os-version 18|26|27`. For smaller
 screens, `iphone-se` is an iPhone SE (3rd generation) and `iphone-17e` an
-iPhone 17e. iPhone and iPad run both versions; iPhone SE, iPhone 17e and iPhone
-Duo run 27; Apple Watch runs 26. The default is 26, or 27 on the models that run
-only 27.
+iPhone 17e. iPhone runs all three versions; iPad runs 26 and 27; iPhone SE,
+iPhone 17e and iPhone Duo run 27; Apple Watch runs 26. The default is 26, or 27
+on the models that run only 27.
 
 ```bash
 lim ios create --model ipad --os-version 27
@@ -292,6 +292,18 @@ The app reaches the tunnel's selectors, such as `localhost:3000` or
 `*.internal.example`, at those addresses. They resolve on the connector's
 machine, not on yours. The tunnel takes the instance's one destination
 tunnel, so do not start or stop `lim ios tunnel` on it.
+
+Every HTTP and HTTPS request the tunnel inspects carries
+`Limrun-Instance-Id: <ios-instance-id>`, so the service behind a shared tunnel
+can tell your instances apart. To tag requests with your own values, such as a
+test run ID, add `--tunnel-header` (repeatable):
+
+```bash
+lim ios create --tunnel <tunnel-name> --tunnel-header 'X-Run-Id: <run-id>'
+```
+
+The headers are fixed at create time and replace any value the app sends for
+the same name. They show in the network capture, so never put secrets in them.
 
 Creation checks the tunnel and fails when it is not usable:
 
