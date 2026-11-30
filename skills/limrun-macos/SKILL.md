@@ -37,7 +37,8 @@ others take `--id <ID>`.
 lim macos create --inactivity-timeout 30m
 ```
 
-Create waits until the instance is ready, then prints the instance ID, the
+Create waits until the instance is ready, opens the console URL in a browser
+when one is available (`--no-open` skips it), then prints the instance ID, the
 console URL (`<console>/stream/<id>`), and the region. Share the console URL
 with the user as a Markdown link, such as `[macOS desktop](<console-url>)`;
 that page shows the desktop and lets them control it.
