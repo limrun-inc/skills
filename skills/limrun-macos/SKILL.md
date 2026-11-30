@@ -1,6 +1,6 @@
 ---
 name: limrun-macos
-description: "Create and drive Limrun macOS instances (full macOS virtual machines in the cloud) with `lim macos` or the SDKs: run shell commands, open SSH, launch and stop apps, read app logs, check app CPU and memory, screenshot, click, type and scroll on the desktop, record the screen or speaker, forward ports into the VM, reach local services through a tunnel, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Mac, a macOS VM or desktop, to run something on a remote Mac, test a Mac app's UI, or embed a macOS desktop stream in their own web app. To build an iOS or Mac app, use limrun-xcode (it installs Mac builds on an attached macOS instance); to run an iOS app, use limrun-ios-simulator."
+description: "Create and drive Limrun macOS instances (full macOS virtual machines in the cloud) with `lim macos` or the SDKs: run shell commands, sync folders and push or pull files, open SSH, list, launch and stop apps, read app logs, check app CPU and memory, screenshot, click, type and scroll on the desktop, record the screen or speaker, forward ports into the VM, reach local services through a tunnel, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Mac, a macOS VM or desktop, to run something on a remote Mac, test a Mac app's UI, or embed a macOS desktop stream in their own web app. To build an iOS or Mac app, use limrun-xcode (it installs Mac builds on an attached macOS instance); to run an iOS app, use limrun-ios-simulator."
 user-invocable: true
 ---
 
@@ -12,16 +12,15 @@ desktop, record it, and keep its disk between instances, and the user can see
 and control the desktop in a browser.
 
 Never use the local Mac or local macOS tools for this; work on the instance.
-There is no file push or pull command and no app install command: copy files
-over `lim macos ssh` (`scp`, `rsync`) or fetch them from inside with
-`lim macos run`, and install the user's own Mac app by building it on an
+Move files with `lim macos sync`, `push-file` and `pull` ("Files" below). There
+is no app install command: install the user's own Mac app by building it on an
 attached Xcode instance ("Run your Mac app" below). To build iOS apps, use
 **limrun-xcode**; to run them, use **limrun-ios-simulator**.
 
 ## Auth and CLI
 
 Install if needed: `npm install --global lim`. These commands need `lim`
-0.64.0 or later (speaker recording and `record --no-audio` need 0.65.5); run
+0.66.0 or later; run
 `npm install --global lim@latest` if a `lim macos` subcommand is unknown. Auth
 is `lim login` or `LIM_API_KEY` (it may already be set in the user's
 environment even when `.env` and the shell do not show it; check before asking
@@ -84,17 +83,35 @@ is 3600 seconds (max 21600). `exec` is an alias. Don't use `Desktop`,
 `Documents` or `Downloads` as `--cwd`: macOS shows a permission prompt and the
 command hangs on it.
 
-For an interactive shell or file copies:
+For an interactive shell:
 
 ```bash
 lim macos ssh 2222        # backgrounds a forward and prints its PID
 ssh -p 2222 limrun@localhost
-scp -P 2222 ./file limrun@localhost:~/
 ```
 
 It uses the first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
 (or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
 forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
+
+## Files
+
+```bash
+lim macos sync ./MyApp                          # -> ~/MyApp; later syncs send only changes
+lim macos sync ./MyApp --watch                  # keep syncing each change
+lim macos sync ./MyApp --destination Projects/MyApp
+lim macos run --cwd MyApp -- swift build
+lim macos push-file ./fixture.json Desktop/fixture.json
+lim macos ls MyApp
+lim macos pull MyApp/.build/release ./release   # folders unpack locally
+lim macos delete-file Desktop/fixture.json
+```
+
+Guest paths are absolute or relative to the guest user's home. `sync` honors
+the folder's `.gitignore` files and removes guest files the local folder no
+longer has, but leaves files created in the guest folder (build output) alone.
+Synced files belong to `limrun` and a disk snapshot keeps them. Use `sync` for
+folders and `push-file` for single files.
 
 ## Drive the desktop
 
@@ -119,6 +136,7 @@ locate things from screenshots.
 ## Apps and logs
 
 ```bash
+lim macos list-apps                              # bundle IDs, names, PIDs of running apps
 lim macos launch-app com.apple.TextEdit          # bundle ID, name or .app path
 lim macos launch-app com.example.app --env API_URL=https://staging.example.com --arg -v --mode RelaunchIfRunning
 lim macos terminate-app com.example.app          # SIGTERM, then SIGKILL after 5s
@@ -129,8 +147,7 @@ lim macos app-log com.example.app --follow
 `launch-app` on a running app only brings it to the front and ignores
 `--arg`/`--env`; pass `--mode RelaunchIfRunning` to apply them. `app-log`
 prints the app's unified-log messages and, only for apps started with
-`launch-app`, its stdout and stderr. To find a bundle ID, run
-`lim macos run -- defaults read /Applications/<App>.app/Contents/Info CFBundleIdentifier`.
+`launch-app`, its stdout and stderr. Find a bundle ID with `list-apps`.
 
 ```bash
 lim macos perf                                   # latest CPU, memory, threads per app
@@ -237,7 +254,7 @@ The build workflow, its options, and its limits are covered by
 
 ## SDKs
 
-TypeScript (`@limrun/api` 0.77.3+) uses `client.macosInstances` with `create`,
+TypeScript (`@limrun/api` 0.80.0+) uses `client.macosInstances` with `create`,
 `list`, `get`, `update`, and `delete`, and `createClient({ instance })` for a
 guest client:
 
@@ -255,18 +272,19 @@ guest.disconnect();
 await client.macosInstances.delete(mac.metadata.id);
 ```
 
-The guest client also has `enableSsh`, `startPortForward`, `pressKey`,
+The guest client also has `sync`, `pushFile`, `pull`, `listFiles`,
+`deleteFile`, `listApps`, `enableSsh`, `startPortForward`, `pressKey`,
 `scroll`, `drag`, `launchApp`, `terminateApp`, `appLogTail`, `streamAppLog`,
 `streamPerformance`, `startRecording`/`stopRecording`,
-`startSpeakerRecording`/`stopSpeakerRecording` (0.79.6+), `startTunnel`,
+`startSpeakerRecording`/`stopSpeakerRecording`, `startTunnel`,
 `addCaCertificate`, and `restoreSnapshot` (the instance's role then needs
 `asset:name/<key>*:read` and create, upload and update on `asset:name/<key>`).
 
-Go (v0.13.1+) uses `client.MacosInstances` with `New`, `List`, `Get`,
+Go (v0.15.0+) uses `client.MacosInstances` with `New`, `List`, `Get`,
 `Update`, `Delete`, and `CreateClient(instance)`, which returns a
-`macos.Client` with the same calls in Go style (`Run`, `Tap`, `TypeText`,
-`Screenshot`, `LaunchApp`, `RestoreSnapshot`, and so on), except speaker
-recording. Python has no macOS client; use the CLI.
+`macos.Client` with the same calls in Go style (`Run`, `Sync`, `PushFile`,
+`Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `RestoreSnapshot`, and so
+on), except speaker recording and listing apps. Call `Close()` when done. Python has no macOS client; use the CLI.
 
 ## Show the desktop in a web app
 

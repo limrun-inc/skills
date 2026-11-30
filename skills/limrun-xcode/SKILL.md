@@ -321,8 +321,9 @@ that changed since the previous build. Attaching installs nothing by itself; the
 next build is the first one installed. **`limrun-macos`** covers the `lim macos`
 commands.
 
-This needs `lim` 0.65.3 or later (`@limrun/api` 0.79.4 for `attachMacOS`);
-run `npm install --global lim@latest` if `attach-macos` is unknown.
+This needs `lim` 0.65.3 or later (`@limrun/api` 0.79.4 for `attachMacOS`;
+hot reload needs `lim` 0.66.0 or `@limrun/api` 0.80.0); run
+`npm install --global lim@latest` if `attach-macos` is unknown.
 
 ```bash
 lim macos create --inactivity-timeout 30m   # a macOS instance to run the app on
@@ -336,6 +337,17 @@ the user can use the app. While a macOS instance is attached and no simulator
 is, `macosx` is the default SDK. Follow the app's log with
 `lim macos app-log <bundle-id> --follow`, and screenshot or click it with the
 `lim macos` desktop commands.
+
+To show Swift edits in the running Mac app without losing its state, build
+with `--hot-reload` every time (Debug only):
+
+```bash
+lim xcode build . --sdk macosx --hot-reload
+```
+
+When a later hot reload build changed only Swift code, the running app shows
+the edit as the build ends; any other change reinstalls and relaunches it, and
+the build output says which.
 
 A `macosx` build is signed to run locally, which sets these limits:
 
