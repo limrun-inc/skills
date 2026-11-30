@@ -1,6 +1,6 @@
 ---
 name: limrun-xcode
-description: "Build an iOS / Apple app on remote Xcode with `lim xcode build` instead of local xcodebuild, run project commands with `lim xcode run`, or run its XCTest suites with `lim xcode test`, from any environment (Linux, Windows, macOS, VM, container). Use for non-Bazel projects (an `.xcodeproj` / `.xcworkspace`, an XcodeGen `project.yml` with a gitignored project, React Native / Expo native build) when the user wants to build, compile, run code generation or Make targets, test, inspect build logs, reload, produce a preview build, or ship a signed device IPA. To run, tap, screenshot, or otherwise interact with the result on a simulator, use limrun-ios-simulator. For Bazel workspaces, use limrun-xcode-bazel."
+description: "Build an iOS / Apple app on remote Xcode with `lim xcode build` instead of local xcodebuild, run project commands with `lim xcode run`, or run its XCTest suites with `lim xcode test`, from any environment (Linux, Windows, macOS, VM, container). Use for non-Bazel projects (an `.xcodeproj` / `.xcworkspace`, an XcodeGen `project.yml` with a gitignored project, React Native / Expo native build) when the user wants to build, compile, run code generation or Make targets, test, inspect build logs, reload, produce a preview build, or ship a signed device IPA, or to build a Mac app and run it on a Limrun macOS instance. To run, tap, screenshot, or otherwise interact with the result on a simulator, use limrun-ios-simulator. For Bazel workspaces, use limrun-xcode-bazel."
 user-invocable: true
 effort: high
 ---
@@ -311,6 +311,54 @@ LLDB workflow.
 To disconnect the simulator from its build sandbox and stop automatic installation, run
 `lim xcode detach-simulator --id <xcode-instance-id>`. Both instances,
 installed apps, and retained builds remain available. Repeated detach requests succeed.
+
+## Run a Mac app on a macOS instance
+
+For a Mac app (a macOS target), attach a macOS instance instead of a simulator
+and build with `--sdk macosx`. Every successful build then installs the app in
+the macOS instance's `~/Applications` and launches it, sending only the files
+that changed since the previous build. Attaching installs nothing by itself; the
+next build is the first one installed. **`limrun-macos`** covers the `lim macos`
+commands.
+
+This needs `lim` 0.65.3 or later (`@limrun/api` 0.79.4 for `attachMacOS`;
+hot reload needs `lim` 0.66.0 or `@limrun/api` 0.80.0); run
+`npm install --global lim@latest` if `attach-macos` is unknown.
+
+```bash
+lim macos create --inactivity-timeout 30m   # a macOS instance to run the app on
+lim xcode create                            # if there is no Xcode sandbox yet
+lim xcode attach-macos [macos-instance-id]  # defaults to the last one created here
+lim xcode build . --sdk macosx
+```
+
+Share the macOS instance's console URL (`lim macos get`) as a Markdown link so
+the user can use the app. While a macOS instance is attached and no simulator
+is, `macosx` is the default SDK. Follow the app's log with
+`lim macos app-log <bundle-id> --follow`, and screenshot or click it with the
+`lim macos` desktop commands.
+
+To show Swift edits in the running Mac app without losing its state, build
+with `--hot-reload` every time (Debug only):
+
+```bash
+lim xcode build . --sdk macosx --hot-reload
+```
+
+When a later hot reload build changed only Swift code, the running app shows
+the edit as the build ends; any other change reinstalls and relaunches it, and
+the build output says which.
+
+A `macosx` build is signed to run locally, which sets these limits:
+
+- Capabilities that need a provisioning profile, such as iCloud and push, are
+  unavailable to the app.
+- Signing flags, `--upload-to-appstore` and `--ios` are rejected with it.
+- `lim xcode test` runs on simulators only.
+
+To stop installing on the macOS instance, run
+`lim xcode detach-macos --id <xcode-instance-id>`. Both instances and the
+installed app remain.
 
 ## Run tests (XCTest)
 
