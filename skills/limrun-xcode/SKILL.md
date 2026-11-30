@@ -174,6 +174,12 @@ Configure snapshots at creation. Restore keys and paths stay fixed.
 On an existing instance, `build --snapshot-key` can only bind an unassigned
 save key if snapshots were already enabled; it does not restore or enable them.
 
+When `lim ios create --xcode` creates the sandbox, its snapshot flags are
+`--xcode-snapshot-key`, `--xcode-snapshot-restore-keys`, `--xcode-snapshot-ttl`,
+`--xcode-snapshot-paths` and `--no-xcode-snapshot`. There, `--snapshot-key`
+names the simulator snapshot (installed apps and their data), not the build
+workspace.
+
 See the [disk snapshot guide](https://docs.limrun.com/docs/ios/snapshots) for skipped
 saves, cold builds, and SDK usage.
 
