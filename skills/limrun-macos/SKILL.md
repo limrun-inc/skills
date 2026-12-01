@@ -60,6 +60,18 @@ Other flags:
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
   the instance becomes ready; headers go on every inspected request.
+- `--egress-domain <domain>`, `--egress-header 'Name: value'`: add headers
+  (plus `Limrun-Instance-Id`) to the VM's HTTP(S) requests to these domains,
+  with no tunnel, before the instance becomes ready. Both repeatable, up to 64
+  domains and 16 headers; header rules match `--tunnel-header`. Domains are
+  exact names or `*.example.com` (subdomains only, not `example.com`; bare `*`
+  is rejected). Apps that pin certificates or ship their own trust store can't
+  reach these domains, servers with a private CA fail TLS, a tunnel covering
+  the same domain wins, and network captures don't record this traffic. SDK:
+  `spec.egressHeaders: { domains, headers }`.
+  ```bash
+  lim macos create --egress-domain api.example.com --egress-header 'X-Run-Id: run-4812'
+  ```
 - `--record`, `--events`, `--app-logs <bundle-id>`, `--perf`, `--persist-ttl 24h`:
   start persisted captures when ready; see [Record](#record-and-capture).
 - `--json`: print the instance record plus `consoleUrl`.
