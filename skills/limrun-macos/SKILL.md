@@ -60,10 +60,12 @@ Other flags:
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
   the instance becomes ready; headers go on every inspected request.
-- `--egress-domain <domain>`, `--egress-header 'Name: value'`: add headers
-  (plus `Limrun-Instance-Id`) to the VM's HTTP(S) requests to these domains,
-  with no tunnel, before the instance becomes ready. Both repeatable, up to 64
-  domains and 16 headers; header rules match `--tunnel-header`. Domains are
+- `--egress-domain <domain>`, `--egress-header 'Name: value'`: inject headers
+  (plus `Limrun-Instance-Id`) into the VM's outbound HTTP(S) requests to these
+  domains, with no tunnel, before the instance becomes ready. Both repeatable,
+  up to 64 domains and 16 headers; header rules match `--tunnel-header`. Values
+  are stored with the instance's settings, so use identifiers such as a run ID,
+  not secrets or API keys. Domains are
   exact names or `*.example.com` (subdomains only, not `example.com`; bare `*`
   is rejected). Apps that pin certificates or ship their own trust store can't
   reach these domains, a tunnel covering the same domain wins, and network
