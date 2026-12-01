@@ -62,17 +62,17 @@ Other flags:
   the instance becomes ready; headers go on every inspected request.
 - `--egress-domain <domain>`, `--egress-header 'Name: value'`: inject headers
   (plus `Limrun-Instance-Id`) into the VM's outbound HTTP(S) requests to these
-  domains, with no tunnel, before the instance becomes ready. Both repeatable,
-  up to 64 domains and 16 headers; header rules match `--tunnel-header`. Values
-  are stored with the instance's settings, so use identifiers such as a run ID,
-  not secrets or API keys. Domains are
-  exact names or `*.example.com` (subdomains only, not `example.com`; bare `*`
-  is rejected). Apps that pin certificates or ship their own trust store can't
-  reach these domains, a tunnel covering the same domain wins, and network
-  captures don't record this traffic. Server certificates must chain to a
-  public root. For a private CA, run `lim macos ca add ./private-ca.pem`
-  before the app connects; the CA then counts for the guest and these domains. SDK:
-  `spec.egressHeaders: { domains, headers }`.
+  domains, with no tunnel, before the instance becomes ready. Repeat each flag,
+  up to 64 domains and 16 headers. Header rules match `--tunnel-header`.
+  Limrun stores the values with the instance's settings, so use identifiers
+  such as a run ID, not secrets or API keys. A domain is an exact name or
+  `*.example.com`, which covers subdomains but not `example.com`. A bare `*`
+  isn't supported. Apps that pin certificates or ship their own trust store
+  can't reach these domains. A tunnel covering the same domain takes
+  precedence, and network captures don't record this traffic. Server
+  certificates must chain to a public root. For a private CA, run
+  `lim macos ca add ./private-ca.pem` before the app connects, and both the
+  guest and header injection trust it. SDK: `spec.egressHeaders: { domains, headers }`.
   ```bash
   lim macos create --egress-domain api.example.com --egress-header 'X-Run-Id: run-4812'
   ```
