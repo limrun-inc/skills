@@ -66,8 +66,10 @@ Other flags:
   domains and 16 headers; header rules match `--tunnel-header`. Domains are
   exact names or `*.example.com` (subdomains only, not `example.com`; bare `*`
   is rejected). Apps that pin certificates or ship their own trust store can't
-  reach these domains, servers with a private CA fail TLS, a tunnel covering
-  the same domain wins, and network captures don't record this traffic. SDK:
+  reach these domains, a tunnel covering the same domain wins, and network
+  captures don't record this traffic. Server certificates must chain to a
+  public root. For a private CA, run `lim macos ca add ./private-ca.pem`
+  before the app connects; the CA then counts for the guest and these domains. SDK:
   `spec.egressHeaders: { domains, headers }`.
   ```bash
   lim macos create --egress-domain api.example.com --egress-header 'X-Run-Id: run-4812'
