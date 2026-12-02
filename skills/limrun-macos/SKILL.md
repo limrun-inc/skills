@@ -60,9 +60,11 @@ Other flags:
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
   the instance becomes ready; headers go on every inspected request.
-  `--tunnel-header-from-secret 'Name=name/<secret>'` reads a header's value
-  from an organization secret instead; use it for credentials. The CLI grants
-  the instance read on the secret, and captures show the value as `[redacted]`.
+  Limrun stores `--tunnel-header` values with the instance, and captures show
+  every added header's value as `[redacted]`. For a credential, use
+  `--tunnel-header-from-secret 'Name=name/<secret>'`, which reads the value
+  from an organization secret so Limrun doesn't store it. The CLI grants the
+  instance read on the secret.
 - `--egress-domain <domain>`, `--egress-header 'Name: value'`,
   `--egress-header-from-secret 'Name=name/<secret>'`: inject headers (plus
   `Limrun-Instance-Id`) into the VM's outbound HTTP(S) requests to these
