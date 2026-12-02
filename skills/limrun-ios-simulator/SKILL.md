@@ -304,6 +304,15 @@ lim ios create --tunnel <tunnel-name> --tunnel-header 'X-Run-Id: <run-id>'
 
 The headers are fixed at create time and replace any value the app sends for
 the same name. They show in the network capture, so never put secrets in them.
+For a credential, read the value from an organization secret with
+`--tunnel-header-from-secret 'Name=name/<secret>'` (repeatable). The CLI
+grants the instance read on the secret, and the capture shows the value as
+`[redacted]`. SDK: `tunnelHeadersFromSecret`, with `secret:<ref>:read` in
+`spec.role.permissions`.
+
+```bash
+lim ios create --tunnel <tunnel-name> --tunnel-header-from-secret 'Authorization=name/<secret>'
+```
 
 Creation checks the tunnel and fails when it is not usable:
 
