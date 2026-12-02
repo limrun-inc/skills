@@ -27,7 +27,7 @@ If you prefer your agent's own plugin or skills mechanism:
 | Claude Code | `/plugin marketplace add limrun-inc/skills` then `/plugin install limrun@limrun` |
 | Codex CLI | `codex plugin marketplace add limrun-inc/skills` then `codex plugin install limrun` |
 | Gemini CLI | `gemini extensions install https://github.com/limrun-inc/skills` |
-| Cursor | Cursor Marketplace, or copy this repo to `~/.cursor/plugins/local/limrun` |
+| Cursor | Copy this repo to `~/.cursor/plugins/local/limrun` |
 
 The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.com/mcp`
 (OAuth sign-in on first use, or set an org API key as a bearer token).
@@ -36,7 +36,7 @@ The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.
 
 `distribution.json` is the single source of truth for publishing metadata. Every manifest
 (`plugin.json`, `mcp.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/`,
-`gemini-extension.json`, `.mcp.json`) is generated:
+`.devin-plugin/`, `gemini-extension.json`, `.mcp.json`) is generated:
 
 ```bash
 npm run generate   # regenerate manifests after editing distribution.json or skills
