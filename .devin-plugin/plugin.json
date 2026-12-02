@@ -1,0 +1,27 @@
+{
+  "name": "limrun",
+  "displayName": "Limrun",
+  "version": "0.4.34",
+  "description": "Build and test mobile apps on cloud iOS simulators and Android emulators",
+  "shortDescription": "Cloud iOS simulators and Android emulators",
+  "homepage": "https://limrun.com",
+  "repository": "https://github.com/limrun-inc/skills",
+  "logo": "assets/icon.png",
+  "keywords": [
+    "ios",
+    "android",
+    "simulator",
+    "emulator",
+    "mobile",
+    "testing",
+    "xcode",
+    "gradle",
+    "expo",
+    "mcp"
+  ],
+  "mcpServers": {
+    "limrun": {
+      "url": "https://mcp.limrun.com/mcp"
+    }
+  }
+}

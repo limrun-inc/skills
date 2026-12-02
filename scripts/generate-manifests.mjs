@@ -125,6 +125,21 @@ function buildManifests() {
         screenshots: [],
       },
     },
+    // Devin's marketplace pins this repo by commit and reads this manifest.
+    '.devin-plugin/plugin.json': {
+      name: dist.name,
+      displayName: dist.displayName,
+      version: dist.version,
+      description: dist.interface.shortDescription,
+      shortDescription: dist.interface.tagline,
+      homepage: dist.homepage,
+      repository: dist.repository,
+      logo: dist.icon.replace(/^\.\//, ''),
+      keywords: dist.keywords,
+      mcpServers: {
+        [dist.mcpServerName]: { url: dist.mcpUrl },
+      },
+    },
     '.agents/plugins/marketplace.json': {
       name: dist.name,
       interface: { displayName: dist.displayName },
