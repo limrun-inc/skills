@@ -414,6 +414,10 @@ counts. A bare target name selects or skips that whole target. An `--only-testin
 entry naming a target the build did not produce fails the run instead of
 silently running everything.
 
+Every enabled test plan configuration runs, and the plan's test timeouts and
+repetitions apply. As in Xcode, a scheme launch argument splits at its spaces;
+quote it in the scheme (`"value with spaces"`) to pass it as one argument.
+
 A failed case prints its first failure as `file:line: message`, with the file
 relative to the synced project; a failure without a location (a crash) shows
 only the message. For machine consumption, `--json` streams the raw per-case
@@ -427,12 +431,12 @@ lim xcode test . --json > results.ndjson
 `--build-only` compiles the test targets without acquiring a simulator; the
 products stay on the sandbox for a later run.
 
-`--result-bundle <path>` runs the tests through Apple's `xcodebuild` and
-downloads the run's `.xcresult` to a local path that must not exist yet, also
-when tests fail. `--coverage` builds with code coverage and collects it into
-the bundle, so a test run with `--coverage` needs `--result-bundle` too. These
-flags and `--without-building` need `lim` 0.53.0 or later. With `--json`, the exit record carries
-`resultBundle`, the absolute local path:
+`--result-bundle <path>` downloads the run's `.xcresult` to a local path that
+must not exist yet, also when tests fail. `--coverage` builds with code coverage
+and collects it into the bundle, so a test run with `--coverage` needs
+`--result-bundle` too. These flags and `--without-building` need `lim` 0.53.0 or
+later. With `--json`, the exit record carries `resultBundle`, the absolute local
+path:
 
 ```bash
 lim xcode test . --result-bundle Tests.xcresult --coverage
