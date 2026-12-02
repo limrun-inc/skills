@@ -68,8 +68,9 @@ Other flags:
   `Limrun-Instance-Id`) into the VM's outbound HTTP(S) requests to these
   domains, with no tunnel. Limrun never stores the values. The instance reads
   secret headers itself before it becomes ready, so use them for API keys and
-  credentials. `--egress-header` values go to the running instance right after
-  create, so requests sent before then lack them. Repeat each flag, up to 64
+  credentials. `--egress-header` values go to the instance once it is ready,
+  so requests sent before then lack them. If sending fails, create exits with
+  an error and leaves the instance running; delete it or retry. Repeat each flag, up to 64
   domains and 16 secret headers. Header rules match `--tunnel-header`. A
   domain is an exact name or `*.example.com`, which covers subdomains but not
   `example.com`. A bare `*` isn't supported. Apps that pin certificates or
