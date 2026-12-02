@@ -60,21 +60,31 @@ Other flags:
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
   the instance becomes ready; headers go on every inspected request.
-- `--egress-domain <domain>`, `--egress-header 'Name: value'`: inject headers
-  (plus `Limrun-Instance-Id`) into the VM's outbound HTTP(S) requests to these
-  domains, with no tunnel, before the instance becomes ready. Repeat each flag,
-  up to 64 domains and 16 headers. Header rules match `--tunnel-header`.
-  Limrun stores the values with the instance's settings, so use identifiers
-  such as a run ID, not secrets or API keys. A domain is an exact name or
-  `*.example.com`, which covers subdomains but not `example.com`. A bare `*`
-  isn't supported. Apps that pin certificates or ship their own trust store
-  can't reach these domains. A tunnel covering the same domain takes
-  precedence, and network captures don't record this traffic. Server
-  certificates must chain to a public root. For a private CA, run
-  `lim macos ca add ./private-ca.pem` before the app connects, and both the
-  guest and header injection trust it. SDK: `spec.egressHeaders: { domains, headers }`.
+  `--tunnel-header-from-secret 'Name=name/<secret>'` reads a header's value
+  from an organization secret instead; use it for credentials. The CLI grants
+  the instance read on the secret, and captures show the value as `[redacted]`.
+- `--egress-domain <domain>`, `--egress-header 'Name: value'`,
+  `--egress-header-from-secret 'Name=name/<secret>'`: inject headers (plus
+  `Limrun-Instance-Id`) into the VM's outbound HTTP(S) requests to these
+  domains, with no tunnel. Limrun never stores the values. The instance reads
+  secret headers itself before it becomes ready, so use them for API keys and
+  credentials. `--egress-header` values go to the running instance right after
+  create, so requests sent before then lack them. Repeat each flag, up to 64
+  domains and 16 secret headers. Header rules match `--tunnel-header`. A
+  domain is an exact name or `*.example.com`, which covers subdomains but not
+  `example.com`. A bare `*` isn't supported. Apps that pin certificates or
+  ship their own trust store can't reach these domains. A tunnel covering the
+  same domain takes precedence, and network captures don't record this
+  traffic. Server certificates must chain to a public root. For a private CA,
+  run `lim macos ca add ./private-ca.pem` before the app connects, and both the
+  guest and header injection trust it. SDK: `spec.egressHeaders: { domains,
+  headersFromSecret }` (the role needs `secret:<ref>:read`), then
+  `guest.setEgressHeaders({ ... })` on the macOS client for plain values; each
+  call replaces the previous values.
   ```bash
-  lim macos create --egress-domain api.example.com --egress-header 'X-Run-Id: run-4812'
+  lim macos create --egress-domain api.example.com \
+    --egress-header-from-secret 'Authorization=name/api-key' \
+    --egress-header 'X-Run-Id: run-4812'
   ```
 - `--record`, `--events`, `--app-logs <bundle-id>`, `--perf`, `--persist-ttl 24h`:
   start persisted captures when ready; see [Record](#record-and-capture).
