@@ -70,6 +70,7 @@ function buildManifests() {
       name: dist.name,
       displayName: dist.displayName,
       ...shared,
+      privacyPolicyUrl: dist.interface.privacyPolicyURL,
       mcpServers: './.mcp.json',
     },
     '.claude-plugin/marketplace.json': {

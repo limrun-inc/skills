@@ -104,6 +104,13 @@ function main() {
     const frontmatter = readSkillFrontmatter(skillMdPath);
     assertString(frontmatter.name, `skills/${dir}/SKILL.md frontmatter name`);
     assertString(frontmatter.description, `skills/${dir}/SKILL.md frontmatter description`);
+    // The Agent Skills spec caps descriptions at 1,024 characters, and hosts
+    // such as Codex enforce a maximum length when loading a skill.
+    if (frontmatter.description.length > 1024) {
+      fail(
+        `skills/${dir}/SKILL.md description is ${frontmatter.description.length} characters; the limit is 1024`,
+      );
+    }
     if (frontmatter.name !== dir) {
       fail(`skills/${dir}/SKILL.md frontmatter name must match directory name`);
     }

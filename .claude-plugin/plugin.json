@@ -22,5 +22,6 @@
     "expo",
     "mcp"
   ],
+  "privacyPolicyUrl": "https://limrun.com/privacy",
   "mcpServers": "./.mcp.json"
 }
