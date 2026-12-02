@@ -170,6 +170,10 @@ memory: run the flow, then compare a `--since` summary with one from before the
 change. An instance created before app performance shipped reports that its
 runtime predates it; create a new instance to measure.
 
+To keep the samples of a whole test run, create the instance with
+`lim android create --perf` and list the saved files with
+`lim android perf-captures`.
+
 ## Shell and files
 
 One-shot shell commands and file transfer need no tunnel either:
