@@ -59,6 +59,10 @@ Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from \`LI
 
 ${skillNames.map((name) => `- \`${name}\``).join('\n')}
 
+## Agent
+
+- \`limrun-device-tester\` runs an app flow on a cloud device and reports pass or fail, so screenshots stay out of the main conversation.
+
 The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at \`${dist.mcpUrl}\`, which signs in with OAuth on first use.
 
 Generated from [limrun-inc/skills](${dist.repository}); edit the skills there.
@@ -67,7 +71,7 @@ Generated from [limrun-inc/skills](${dist.repository}); edit the skills there.
 
 // The Claude directory accepts a plugin only from a folder of Markdown, JSON and
 // images, so the npm tooling at the root cannot ship with it. This folder holds
-// copies of the skills, the icon and the remote MCP server.
+// copies of the skills, the agents, the icon and the remote MCP server.
 function buildDirectoryPlugin(dist, skillNames) {
   const files = {
     [`${directoryPluginDir}/.claude-plugin/plugin.json`]: `${JSON.stringify(
@@ -98,8 +102,10 @@ function buildDirectoryPlugin(dist, skillNames) {
     [`${directoryPluginDir}/.claude-plugin/icon.png`]: fs.readFileSync(path.join(repoRoot, dist.icon)),
     [`${directoryPluginDir}/LICENSE`]: fs.readFileSync(path.join(repoRoot, 'LICENSE')),
   };
-  for (const rel of listFiles(path.join(repoRoot, 'skills'))) {
-    files[`${directoryPluginDir}/skills/${rel}`] = fs.readFileSync(path.join(repoRoot, 'skills', rel));
+  for (const dir of ['skills', 'agents']) {
+    for (const rel of listFiles(path.join(repoRoot, dir))) {
+      files[`${directoryPluginDir}/${dir}/${rel}`] = fs.readFileSync(path.join(repoRoot, dir, rel));
+    }
   }
   return files;
 }
