@@ -18,6 +18,10 @@ Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from `LIM
 - `limrun-access-tokens`
 - `limrun-macos`
 
-The skills drive Limrun through the [`lim` CLI](https://docs.limrun.com). For tool calls without the CLI, add the [Limrun MCP connector](https://docs.limrun.com/agents/remote-mcp).
+## Agent
+
+- `limrun-device-tester` runs an app flow on a cloud device and reports pass or fail, so screenshots stay out of the main conversation.
+
+The skills drive Limrun through the [`lim` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at `https://mcp.limrun.com/mcp`, which signs in with OAuth on first use.
 
 Generated from [limrun-inc/skills](https://github.com/limrun-inc/skills); edit the skills there.
