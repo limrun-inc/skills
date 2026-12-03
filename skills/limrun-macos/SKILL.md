@@ -68,23 +68,24 @@ Other flags:
 - `--egress-domain <domain>`, `--egress-header 'Name: value'`,
   `--egress-header-from-secret 'Name=name/<secret>'`: inject headers (plus
   `Limrun-Instance-Id`) into the VM's outbound HTTP(S) requests to these
-  domains, with no tunnel. Limrun never stores the values. The instance reads
-  secret headers itself before it becomes ready, so use them for API keys and
-  credentials. `--egress-header` values go to the instance once it is ready,
-  so requests sent before then lack them. If sending fails, create exits with
-  an error and leaves the instance running; delete it or retry. Repeat each flag, up to 64
-  domains and 16 secret headers. Header rules match `--tunnel-header`. A
+  domains, with no tunnel. Limrun never stores the values: secret headers are
+  read by the instance itself (use them for API keys), and plain values stay
+  in its memory. Create sends the set once the instance is ready, before it
+  installs or launches anything; requests sent earlier lack the headers. It
+  retries passing failures; if the set still fails, it deletes the instance
+  (unless `--reuse-if-exists` returned an existing one). Repeat each flag, up
+  to 64 domains and 16 headers in all. Header rules match `--tunnel-header`. A
   domain is an exact name or `*.example.com`, which covers subdomains but not
   `example.com`. A bare `*` isn't supported. Apps that pin certificates or
   ship their own trust store can't reach these domains. A tunnel covering the
   same domain takes precedence, and network captures don't record this
   traffic. Server certificates must chain to a public root. For a private CA,
   run `lim macos ca add ./private-ca.pem` before the app connects, and both the
-  guest and header injection trust it. SDK: `spec.egressHeaders: { domains,
-  headersFromSecret }` (the role needs `secret:<ref>:read`). Send plain values
-  with `PUT {status.apiUrl}/egress-headers`, using `status.token` as the bearer
-  token. The body is the whole set: the same `domains` and `headersFromSecret`
-  plus `headers`. Each request replaces the last.
+  guest and header injection trust it. SDK and REST: create the instance with
+  `secret:<ref>:read` in `spec.role.permissions` for each secret, then
+  `guest.setEgressHeaders({ domains, headersFromSecret, headers })`, which is
+  `PUT {status.apiUrl}/egress-headers` with `status.token` as the bearer token.
+  Each call replaces the whole set. The first call can take over a minute.
   ```bash
   lim macos create --egress-domain api.example.com \
     --egress-header-from-secret 'Authorization=name/api-key' \
