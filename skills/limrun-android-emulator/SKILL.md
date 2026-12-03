@@ -27,6 +27,21 @@ Install if needed: `npm install --global lim`. Auth is `lim login` or
 the commands in this skill are verified, but if a flag errors or you need one
 not shown here, check `lim android <subcommand> --help` instead of guessing.
 
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
+
 ## Installing an app
 
 You can build with Limrun's remote Gradle service and have the APK installed

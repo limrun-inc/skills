@@ -24,6 +24,21 @@ asking). The helper reads only `lim login` or `LIM_API_KEY`, never a key
 passed with `--api-key`. The CLI is the source of truth: if a flag errors,
 check `lim bazel setup --help` instead of guessing.
 
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
+
 ## Set up
 
 Run inside the workspace (it walks up to the directory with `MODULE.bazel`):

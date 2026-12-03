@@ -35,6 +35,21 @@ To disconnect the emulator from its build sandbox and stop automatic installatio
 `lim gradle detach-emulator --id <gradle-instance-id>`. Both instances,
 installed apps, and retained builds remain available. Repeated detach requests succeed.
 
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
+
 ## Build an APK
 
 Instead of `./gradlew`, build with:
