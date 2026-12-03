@@ -75,7 +75,7 @@ Build actions run remotely and Bazel downloads only the top-level outputs
 Own flags for the limrun path go in `user.limrun.bazelrc` at the workspace
 root; the generated config imports it last and it survives re-running setup.
 
-In CI: install `lim` from npm, set `LIM_API_KEY` as a secret, run
+In CI: store `LIM_API_KEY` as a secret, run `npm install --global lim`, run
 `lim bazel setup --yes`, then build with `--config=limrun`.
 
 ## Run the app
