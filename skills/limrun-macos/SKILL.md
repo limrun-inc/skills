@@ -81,9 +81,10 @@ Other flags:
   traffic. Server certificates must chain to a public root. For a private CA,
   run `lim macos ca add ./private-ca.pem` before the app connects, and both the
   guest and header injection trust it. SDK: `spec.egressHeaders: { domains,
-  headersFromSecret }` (the role needs `secret:<ref>:read`), then
-  `guest.setEgressHeaders({ ... })` on the macOS client for plain values; each
-  call replaces the previous values.
+  headersFromSecret }` (the role needs `secret:<ref>:read`). Send plain values
+  with `PUT {status.apiUrl}/egress-headers`, using `status.token` as the bearer
+  token. The body is the whole set: the same `domains` and `headersFromSecret`
+  plus `headers`. Each request replaces the last.
   ```bash
   lim macos create --egress-domain api.example.com \
     --egress-header-from-secret 'Authorization=name/api-key' \
