@@ -47,11 +47,29 @@ function listFiles(dir) {
     .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)));
 }
 
+// The directory shows this README on the plugin's listing page.
+function directoryPluginReadme(dist, skillNames) {
+  return `# ${dist.displayName}
+
+${dist.interface.longDescription}
+
+Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from \`LIM_API_KEY\`, or run \`lim login\`.
+
+## Skills
+
+${skillNames.map((name) => `- \`${name}\``).join('\n')}
+
+The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). For tool calls without the CLI, add the [Limrun MCP connector](https://docs.limrun.com/agents/remote-mcp).
+
+Generated from [limrun-inc/skills](${dist.repository}); edit the skills there.
+`;
+}
+
 // The Claude directory accepts a plugin only from a folder of Markdown, JSON and
 // images, so the npm tooling at the root cannot ship with it. This folder holds
 // copies of the skills and the icon. The listing links to the published MCP
 // connector instead of declaring the server again.
-function buildDirectoryPlugin(dist) {
+function buildDirectoryPlugin(dist, skillNames) {
   const files = {
     [`${directoryPluginDir}/.claude-plugin/plugin.json`]: `${JSON.stringify(
       {
@@ -64,10 +82,14 @@ function buildDirectoryPlugin(dist) {
         repository: dist.repository,
         license: dist.license,
         keywords: dist.keywords,
+        privacyPolicyUrl: dist.interface.privacyPolicyURL,
+        termsOfServiceUrl: dist.interface.termsOfServiceURL,
+        supportUrl: dist.interface.supportURL,
       },
       null,
       2,
     )}\n`,
+    [`${directoryPluginDir}/README.md`]: directoryPluginReadme(dist, skillNames),
     [`${directoryPluginDir}/.claude-plugin/icon.png`]: fs.readFileSync(path.join(repoRoot, dist.icon)),
     [`${directoryPluginDir}/LICENSE`]: fs.readFileSync(path.join(repoRoot, 'LICENSE')),
   };
@@ -198,7 +220,8 @@ function buildManifests() {
 function main() {
   const check = process.argv.includes('--check');
   const dist = readJson(path.join(repoRoot, 'distribution.json'));
-  const files = buildDirectoryPlugin(dist);
+  const skillNames = readJson(path.join(repoRoot, 'catalog.json')).skills.map((skill) => skill.name);
+  const files = buildDirectoryPlugin(dist, skillNames);
   for (const [relPath, contents] of Object.entries(buildManifests())) {
     files[relPath] = `${JSON.stringify(contents, null, 2)}\n`;
   }
