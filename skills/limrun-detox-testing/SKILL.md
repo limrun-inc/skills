@@ -11,10 +11,18 @@ unless the user explicitly asks for a native build.
 
 ## Report Limrun problems
 
-When a Limrun MCP tool or `lim` command fails, lacks what the task needs, or gets
-in the way, report it with the Limrun MCP server's `submit-feedback` tool if that
-server is connected, then continue the task. Skip it when the task went fine or the
-problem is in the user's own app or code.
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
 
 ## Components
 
