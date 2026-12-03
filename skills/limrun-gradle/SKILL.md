@@ -124,7 +124,7 @@ Keys use letters, digits, and `. _ - + / : @ #`, up to 248 characters, and
 can't start with `users/` or `shared/`. Manage saved snapshots with
 `lim gradle snapshot list --prefix <prefix>`, `get <key>`, and `delete <key>`.
 
-See the [Gradle disk snapshot guide](https://docs.limrun.com/docs/android/snapshots)
+See the [Gradle disk snapshot guide](https://docs.limrun.com/android/snapshots)
 for cold builds, skipped saves, and SDK usage.
 
 ## Private dependency credentials
@@ -156,7 +156,7 @@ lim gradle logs --follow
 ## Tool versions and shell commands
 
 After syncing, `lim gradle use` selects tools in the sandbox and installs missing versions.
-Run `lim gradle tools install` for synced project tool selections ([details](https://docs.limrun.com/docs/android/build-with-gradle)). Builds keep the project's `gradlew`; Android SDK/NDK/CMake use `sdkmanager`.
+Run `lim gradle tools install` for synced project tool selections ([details](https://docs.limrun.com/android/build-with-gradle)). Builds keep the project's `gradlew`; Android SDK/NDK/CMake use `sdkmanager`.
 
 ```bash
 lim gradle tools

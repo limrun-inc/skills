@@ -71,7 +71,7 @@ Other accepted grants include:
 | `remoteexecution:*:all` | Execute actions through the organization's Bazel service. |
 
 For asset pattern delegation, organization roles, or workload-role permissions,
-consult [Permissions and access tokens](https://docs.limrun.com/docs/reference/permissions).
+consult [Permissions and access tokens](https://docs.limrun.com/access/permissions).
 Workload roles grant asset access from inside an instance; they do not grant
 another client control of it.
 

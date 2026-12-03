@@ -195,7 +195,7 @@ When `lim ios create --xcode` creates the sandbox, its snapshot flags are
 names the simulator snapshot (installed apps and their data), not the build
 workspace.
 
-See the [disk snapshot guide](https://docs.limrun.com/docs/ios/snapshots) for skipped
+See the [disk snapshot guide](https://docs.limrun.com/ios/snapshots) for skipped
 saves, cold builds, and SDK usage.
 
 ## Private dependency credentials
@@ -215,7 +215,7 @@ variables referenced by the configuration.
 ## Developer tool versions
 
 After syncing, `lim xcode use` selects tools in the sandbox and installs missing versions.
-Run `lim xcode tools install` for synced project tool selections ([details](https://docs.limrun.com/docs/ios/build-with-xcode)). Use major versions, or major.minor for Ruby, Flutter, and pre-1.0 tools such as Mint.
+Run `lim xcode tools install` for synced project tool selections ([details](https://docs.limrun.com/ios/build-with-xcode)). Use major versions, or major.minor for Ruby, Flutter, and pre-1.0 tools such as Mint.
 
 ```bash
 lim xcode tools
@@ -746,7 +746,7 @@ https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios
   simulator; in the SDK, `xcodeInstances.create` then `attachNewSimulator()` or
   `attachSimulator(iosInstance)` on its client. Pass the `sandbox_` ID to
   `lim xcode` commands and the `ios_` ID to `lim ios` commands. Details:
-  https://docs.limrun.com/docs/ios/build-with-xcode#move-off-the-embedded-xcode-sandbox
+  https://docs.limrun.com/ios/build-with-xcode#move-off-the-embedded-xcode-sandbox
 - **Instance ID for `lim ios` commands.** They resolve the current instance
   from the git worktree of your cwd and can fail with `No instance ID provided
   and no recent ios instance found`. Get the ID from `lim xcode get` and pass
