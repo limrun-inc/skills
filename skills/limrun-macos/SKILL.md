@@ -73,7 +73,9 @@ Other flags:
   in its memory. Create sends the set once the instance is ready, before it
   installs or launches anything; requests sent earlier lack the headers. It
   retries passing failures; if the set still fails, it deletes the instance
-  (unless `--reuse-if-exists` returned an existing one). Repeat each flag, up
+  (unless `--reuse-if-exists` returned an existing one). The instance is
+  labeled `egress-headers=<digest>`, so `--reuse-if-exists` only returns one
+  with the same egress settings. Repeat each flag, up
   to 64 domains and 16 headers in all. Header rules match `--tunnel-header`. A
   domain is an exact name or `*.example.com`, which covers subdomains but not
   `example.com`. A bare `*` isn't supported. Apps that pin certificates or
@@ -81,11 +83,16 @@ Other flags:
   same domain takes precedence, and network captures don't record this
   traffic. Server certificates must chain to a public root. For a private CA,
   run `lim macos ca add ./private-ca.pem` before the app connects, and both the
-  guest and header injection trust it. SDK and REST: create the instance with
-  `secret:<ref>:read` in `spec.role.permissions` for each secret, then
-  `guest.setEgressHeaders({ domains, headersFromSecret, headers })`, which is
-  `PUT {status.apiUrl}/egress-headers` with `status.token` as the bearer token.
-  Each call replaces the whole set. The first call can take over a minute.
+  guest and header injection trust it. SDK: put `secret:<ref>:read` in
+  `spec.role.permissions` for each secret and pass
+  `spec.egress.headers: { domains, values, fromSecret }` to create, which sets
+  them on the instance before it returns, with the same retry and delete rules
+  (Go: `Spec.Egress.Headers` with `Domains`, `Values`, `FromSecret`). To change
+  them later, call `guest.setEgressHeaders({ domains, values, fromSecret })`
+  (Go: `SetEgressHeaders`); each call replaces the whole set. Raw API: create
+  without them, then `PUT {status.apiUrl}/egress-headers` with `status.token`
+  as the bearer token and `{ domains, headers, headersFromSecret }`. The first
+  set can take over a minute.
   ```bash
   lim macos create --egress-domain api.example.com \
     --egress-header-from-secret 'Authorization=name/api-key' \
