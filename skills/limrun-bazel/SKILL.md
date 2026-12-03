@@ -15,7 +15,7 @@ remote actions.
 
 ## Auth and CLI
 
-Install with npm: `npm install --global lim` (0.44.0 or later). The npm
+Install with npm: `npm install --global lim` (0.44.0 or later). That
 package also installs `lim-bazel-credentials`, the credential helper Bazel
 calls; the standalone tarball and DotSlash builds do not put it on `PATH`,
 so Bazel cannot authenticate with them. Auth is `lim login` or `LIM_API_KEY`
@@ -100,7 +100,7 @@ and the remote cache hit rate per build.
 ## When a build fails
 
 - **Bazel cannot authenticate** or reports a credential helper error: check
-  that `lim-bazel-credentials` is on `PATH` (npm install) and that
+  that `lim-bazel-credentials` is on `PATH` (it comes with the npm package) and that
   `lim login` or `LIM_API_KEY` is set where Bazel runs.
 - **"the build plane could not start a worker"** or **"no linux worker is
   free"**: transient capacity; retry the build.
