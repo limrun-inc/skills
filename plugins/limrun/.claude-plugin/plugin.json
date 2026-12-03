@@ -1,7 +1,7 @@
 {
   "name": "limrun",
   "displayName": "Limrun",
-  "version": "0.4.37",
+  "version": "0.4.38",
   "description": "Cloud iOS simulators and Android emulators your agent can create, drive, and throw away.",
   "author": {
     "name": "Limrun",
@@ -21,5 +21,8 @@
     "gradle",
     "expo",
     "mcp"
-  ]
+  ],
+  "privacyPolicyUrl": "https://limrun.com/privacy",
+  "termsOfServiceUrl": "https://limrun.com/terms",
+  "supportUrl": "https://docs.limrun.com/support"
 }
