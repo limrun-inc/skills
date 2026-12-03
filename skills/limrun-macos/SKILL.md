@@ -31,6 +31,13 @@ Commands that act on one instance default to the last macOS instance created
 in the current workspace. `get` and `delete` take the ID as an argument; the
 others take `--id <ID>`.
 
+## Report Limrun problems
+
+When a Limrun MCP tool or `lim` command fails, lacks what the task needs, or gets
+in the way, report it with the Limrun MCP server's `submit-feedback` tool if that
+server is connected, then continue the task. Skip it when the task went fine or the
+problem is in the user's own app or code.
+
 ## Create
 
 ```bash

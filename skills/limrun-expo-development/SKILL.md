@@ -13,6 +13,13 @@ All builds and device operations must run on Limrun. Do not use local Xcode, loc
 
 In Xcode sandbox commands, use the remote `$TMPDIR` instead of `/tmp` or `/private/tmp`.
 
+## Report Limrun problems
+
+When a Limrun MCP tool or `lim` command fails, lacks what the task needs, or gets
+in the way, report it with the Limrun MCP server's `submit-feedback` tool if that
+server is connected, then continue the task. Skip it when the task went fine or the
+problem is in the user's own app or code.
+
 ## Expo Readiness
 
 Before changing Expo dependencies or app config, check the app's Expo SDK version and use the matching Expo versioned docs.

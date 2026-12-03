@@ -27,6 +27,13 @@ Install if needed: `npm install --global lim`. Auth is `lim login` or
 the commands in this skill are verified, but if a flag errors or you need one
 not shown here, check `lim android <subcommand> --help` instead of guessing.
 
+## Report Limrun problems
+
+When a Limrun MCP tool or `lim` command fails, lacks what the task needs, or gets
+in the way, report it with the Limrun MCP server's `submit-feedback` tool if that
+server is connected, then continue the task. Skip it when the task went fine or the
+problem is in the user's own app or code.
+
 ## Installing an app
 
 You can build with Limrun's remote Gradle service and have the APK installed

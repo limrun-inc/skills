@@ -9,6 +9,13 @@ user-invocable: true
 Use this for Detox runtime work on Limrun iOS. Keep build concerns separate
 unless the user explicitly asks for a native build.
 
+## Report Limrun problems
+
+When a Limrun MCP tool or `lim` command fails, lacks what the task needs, or gets
+in the way, report it with the Limrun MCP server's `submit-feedback` tool if that
+server is connected, then continue the task. Skip it when the task went fine or the
+problem is in the user's own app or code.
+
 ## Components
 
 - Tester: local Node/Jest/Detox process.

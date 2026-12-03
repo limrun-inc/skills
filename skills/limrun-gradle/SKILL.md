@@ -35,6 +35,13 @@ To disconnect the emulator from its build sandbox and stop automatic installatio
 `lim gradle detach-emulator --id <gradle-instance-id>`. Both instances,
 installed apps, and retained builds remain available. Repeated detach requests succeed.
 
+## Report Limrun problems
+
+When a Limrun MCP tool or `lim` command fails, lacks what the task needs, or gets
+in the way, report it with the Limrun MCP server's `submit-feedback` tool if that
+server is connected, then continue the task. Skip it when the task went fine or the
+problem is in the user's own app or code.
+
 ## Build an APK
 
 Instead of `./gradlew`, build with:

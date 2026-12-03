@@ -26,6 +26,13 @@ shell does not show it; check before asking for it). The CLI is the source of tr
 verified, but if a flag errors or you need one not shown here, check
 `lim xcode rbe --help` instead of guessing.
 
+## Report Limrun problems
+
+When a Limrun MCP tool or `lim` command fails, lacks what the task needs, or gets
+in the way, report it with the Limrun MCP server's `submit-feedback` tool if that
+server is connected, then continue the task. Skip it when the task went fine or the
+problem is in the user's own app or code.
+
 ## Build
 
 1. From the **Bazel workspace root** (has `MODULE.bazel` / `WORKSPACE`), run
