@@ -38,8 +38,7 @@ The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.
 (`plugin.json`, `mcp.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/`,
 `.devin-plugin/`, `gemini-extension.json`, `.mcp.json`) is generated, and so is
 `plugins/limrun/`. That folder is what the Claude plugin directory tracks: a copy of the
-skills with no npm files, since the directory refuses them. Its listing links to the
-published Limrun MCP connector, so the folder declares no MCP server.
+skills and the remote MCP server with no npm files, since the directory refuses them.
 
 ```bash
 npm run generate   # regenerate manifests after editing distribution.json or skills

@@ -59,7 +59,7 @@ Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from \`LI
 
 ${skillNames.map((name) => `- \`${name}\``).join('\n')}
 
-The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). For tool calls without the CLI, add the [Limrun MCP connector](https://docs.limrun.com/agents/remote-mcp).
+The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at \`${dist.mcpUrl}\`, which signs in with OAuth on first use.
 
 Generated from [limrun-inc/skills](${dist.repository}); edit the skills there.
 `;
@@ -67,8 +67,7 @@ Generated from [limrun-inc/skills](${dist.repository}); edit the skills there.
 
 // The Claude directory accepts a plugin only from a folder of Markdown, JSON and
 // images, so the npm tooling at the root cannot ship with it. This folder holds
-// copies of the skills and the icon. The listing links to the published MCP
-// connector instead of declaring the server again.
+// copies of the skills, the icon and the remote MCP server.
 function buildDirectoryPlugin(dist, skillNames) {
   const files = {
     [`${directoryPluginDir}/.claude-plugin/plugin.json`]: `${JSON.stringify(
@@ -85,7 +84,13 @@ function buildDirectoryPlugin(dist, skillNames) {
         privacyPolicyUrl: dist.interface.privacyPolicyURL,
         termsOfServiceUrl: dist.interface.termsOfServiceURL,
         supportUrl: dist.interface.supportURL,
+        mcpServers: './.mcp.json',
       },
+      null,
+      2,
+    )}\n`,
+    [`${directoryPluginDir}/.mcp.json`]: `${JSON.stringify(
+      { mcpServers: { [dist.mcpServerName]: { type: 'http', url: dist.mcpUrl } } },
       null,
       2,
     )}\n`,
