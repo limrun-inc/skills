@@ -214,7 +214,7 @@ resolves on its own. When controlling multiple instances, always pass `--id`.
 
 To connect a local tool to an HTTP server running inside the simulator, use
 `lim ios forward <local-port>:<remote-port>` and keep it running. The tool connects to `http://127.0.0.1:<local-port>`; the CLI handles
-Limrun authentication. See [port forwarding](https://docs.limrun.com/docs/ios/run-simulator#access-a-server-inside-the-simulator)
+Limrun authentication. See [port forwarding](https://docs.limrun.com/ios/run-simulator#access-a-server-inside-the-simulator)
 for server requirements and examples.
 
 ## Reaching services on the local machine
