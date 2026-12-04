@@ -71,7 +71,7 @@ Other flags:
 - `--reuse-if-exists`: return an existing instance with matching labels
   instead of creating a new one. Its permissions stay unchanged.
 - `--permission <permission>`: repeatable asset permission for the instance.
-- `--snapshot-key`, `--snapshot-restore-keys`: see [Keep the disk](#keep-the-disk-between-instances).
+- `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
   the instance becomes ready; headers go on every inspected request.
@@ -241,6 +241,7 @@ lim macos ca add ./proxy-ca.pem
 ```bash
 lim macos create --snapshot-key my-mac                     # restore my-mac if saved, save on exit
 lim macos create --snapshot-key mac/feature --snapshot-restore-keys "mac/feature,mac/main"
+lim macos create --snapshot-key my-mac --snapshot-exclude-paths "~/**/node_modules,~/MyApp/.env"
 lim macos delete --wait-snapshot                           # wait until the save publishes
 lim macos snapshot list --prefix mac/
 lim macos snapshot get my-mac
@@ -251,7 +252,10 @@ A snapshot keeps every file the VM changed (home directory, installed apps and
 tools). Restore keys are tried in order, exact name first, then the newest name
 with that prefix; a snapshot from another macOS build is skipped. If nothing
 restores, the instance starts clean and `create` prints why. The CLI grants
-the instance the asset permissions it needs.
+the instance the asset permissions it needs. `--snapshot-exclude-paths` leaves
+files or folders out of the save (absolute or home-relative; `*`, `?`, `[...]`
+within a segment, `**` for any depth; case-insensitive); a restore leaves those
+paths as the new instance has them.
 
 ## List, get, and delete
 
