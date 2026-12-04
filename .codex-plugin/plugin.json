@@ -41,7 +41,7 @@
     "defaultPrompt": [
       "Create a cloud iOS simulator or Android emulator, build my app for it, install it, and drive it through a test flow"
     ],
-    "brandColor": "#0A84FF",
+    "brandColor": "#FF5D22",
     "logo": "./assets/icon.png",
     "screenshots": []
   }
