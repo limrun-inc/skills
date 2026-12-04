@@ -45,7 +45,10 @@ Install the CLI with `npm install --global lim` if needed. The CLI needs
 `LIM_API_KEY` or `lim login`, with secret write permission to save a credential
 and secret read permission for builds that use it.
 
-Apple sign-in requires an interactive terminal. Google sign-in requires the
+Apple sign-in requires an interactive terminal. After the user signs in, other
+`lim ios apple` actions on the same computer reuse the session for 15 minutes
+without prompting, even from a non-interactive shell; the session is never
+saved. Google sign-in requires the
 CLI and browser on the same computer because the browser redirects to a local
 callback. If the agent runs in a remote sandbox or cannot let the user enter
 credentials privately, give the user the command from `missing` to run on their

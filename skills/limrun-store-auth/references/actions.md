@@ -7,12 +7,20 @@ Results are JSON. Never print credential files into the conversation.
 
 ## Apple sessions and IDs
 
-Every portal or App Store Connect action uses a fresh interactive Apple login
-and closes the session on completion. A saved API key cannot authorize these
-session-only operations. Reuse `--account` and `--team-id` to select the intended
-account and team; the user still enters their password and verification code.
-Read-only actions do not mint API keys. Local signing and profile inspection do
-not require login.
+Portal and App Store Connect actions need an Apple session; a saved API key
+cannot authorize them. The first action, or `lim ios apple auth`, asks the user
+for the password and verification code in a terminal. The session then stays
+open for 15 minutes on that computer, so later `lim ios apple` actions there run
+without prompting, including from a non-interactive shell. After 15 minutes the
+next action asks again. If an action fails because Apple sign-in requires an
+interactive terminal, ask the user to run `lim ios apple auth` in their own
+terminal on the same computer, then retry. A session on the user's computer
+does not reach a remote sandbox.
+
+Pass `--team-id` when the account has several teams, since a non-interactive
+shell cannot show the team prompt. `--account` with a different Apple Account
+signs in again as that account. Read-only actions do not mint API keys. Local
+signing and profile inspection do not require login.
 
 Use opaque record IDs returned by list/create actions for `--id` and assignments.
 A bundle string such as `com.example.app` belongs in `--bundle-id`, not `--id`.
