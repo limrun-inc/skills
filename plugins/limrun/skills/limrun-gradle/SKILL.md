@@ -266,21 +266,15 @@ Failure strings to recognize on the bring-your-own path:
   (`-storepasswd`, `-keypasswd`, or `-changealias`) to a Latin-1 value. Never
   regenerate the key itself: that changes the upload key.
 
-## Authenticate Google Play
-
-Use `lim android play auth` to save a Google Play login in the organization's secret storage. Follow `limrun-store-auth` when available, or the [store authentication guide](https://docs.limrun.com/docs/guides/store-authentication#connect-a-google-account), for sign-in and credential handling. Check what is saved with `lim android play secrets --application-id PACKAGE --json`. Publishing reads the saved login itself when explicit Play credentials are absent; `--playstore-secret NAME` selects another saved login or a service account.
-
 ## Publish to Play Store
 
-When the organization has a saved Play credential (`lim android play secrets`
-shows one), or the user has a service-account JSON file or an access token on
-their own machine, the build publishes the signed release AAB directly, no
-browser involved. Never ask for these credentials in the conversation:
+When the user has Play credentials configured on their own machine (a
+service-account JSON file or an access token, passed through the
+`--playstore-service-account` or `--playstore-access-token` flag), the build
+publishes the signed release AAB directly, no browser involved. Never ask for
+these credentials in the conversation:
 
 ```bash
-# With the saved login, from any machine in the organization
-lim gradle build . --sign --upload-to-playstore --auto-version-code
-# With a service-account file on the user's machine
 lim gradle build . --sign --upload-to-playstore --playstore-service-account sa.json --auto-version-code
 ```
 
@@ -290,10 +284,9 @@ Google Play before the build and stamp it into the workspace copy
 `versionCode` in the conventional `app/` module build script for native
 Gradle projects), so repeat publishes never collide. Without it, or on
 projects with computed or flavor-split versionCodes (which it rejects at
-request time), manage the versionCode yourself as below.
-
-If the user prefers to publish from the console without saving CLI credentials,
-prepare the artifact, upload it as an asset, and hand off:
+request time), manage the versionCode yourself as below. Without Play
+credentials you cannot run the publish itself: it is a browser flow with a
+Google sign-in. Prepare the artifact, upload it as an asset, and hand off:
 
 ```bash
 lim gradle build . --sign --upload <app>-v<versionCode>.aab
