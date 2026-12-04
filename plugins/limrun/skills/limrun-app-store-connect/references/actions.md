@@ -1,6 +1,6 @@
 # App Store Connect resource actions
 
-`lim ios apple auth` is the login action. Resource actions are siblings, for
+`lim ios apple auth` signs in and changes nothing. Resource actions are siblings, for
 example `lim ios apple list-bundle-ids`. Use the action's `--help` for required
 flags. Results are JSON. Never print credential files into the conversation.
 
@@ -11,15 +11,15 @@ cannot authorize them. The first action, or `lim ios apple auth`, asks the user
 for the password and verification code in a terminal. The session then stays
 open for 15 minutes on that computer, so later `lim ios apple` actions there run
 without prompting from any shell of the same user, including the agent's
-non-interactive shell. After 15 minutes the
-next action asks again. If an action fails because Apple sign-in requires an
+non-interactive shell. After 15 minutes the next action asks again. If an action fails because Apple sign-in requires an
 interactive terminal, ask the user to run `lim ios apple auth` in their own
 terminal on the same computer, then retry. A session on the user's computer
 does not reach a remote sandbox.
 
 Pass `--team-id` when the account has several teams, since a non-interactive
 shell cannot show the team prompt. `--account` with a different Apple Account
-signs in again as that account. Read-only actions do not mint API keys. Local
+signs in again as that account. Only `create-api-key` and `ensure-api-key`
+create API keys; signing in and read-only actions do not. Local
 signing and profile inspection do not require login.
 
 Use opaque record IDs returned by list/create actions for `--id` and assignments.
