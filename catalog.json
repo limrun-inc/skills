@@ -46,7 +46,11 @@
       "defaultSelected": false
     },
     {
-      "name": "limrun-store-auth",
+      "name": "limrun-app-store-connect",
+      "defaultSelected": false
+    },
+    {
+      "name": "limrun-play-console",
       "defaultSelected": false
     }
   ]
