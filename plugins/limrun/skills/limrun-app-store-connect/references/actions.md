@@ -1,6 +1,6 @@
 # App Store Connect resource actions
 
-`lim ios apple auth` is the login action. Resource actions are siblings, for
+`lim ios apple auth` signs in and changes nothing. Resource actions are siblings, for
 example `lim ios apple list-bundle-ids`. Use the action's `--help` for required
 flags. Results are JSON. Never print credential files into the conversation.
 
@@ -10,15 +10,15 @@ Portal and App Store Connect actions need an Apple session; a saved API key
 cannot authorize them. The first action, or `lim ios apple auth`, asks the user
 for the password and verification code in a terminal. The session then stays
 open for 15 minutes on that computer, so later `lim ios apple` actions there run
-without prompting, including from a non-interactive shell. After 15 minutes the
-next action asks again. If an action fails because Apple sign-in requires an
+without prompting from any shell of the same user, including the agent's
+non-interactive shell. After 15 minutes the next action asks again. If an action fails because Apple sign-in requires an
 interactive terminal, ask the user to run `lim ios apple auth` in their own
 terminal on the same computer, then retry. A session on the user's computer
 does not reach a remote sandbox.
 
 Pass `--team-id` when the account has several teams, since a non-interactive
 shell cannot show the team prompt. `--account` with a different Apple Account
-signs in again as that account. Read-only actions do not mint API keys. Local
+signs in again as that account. Only `create-api-key` creates API keys; signing in and read-only actions do not. Local
 signing and profile inspection do not require login.
 
 Use opaque record IDs returned by list/create actions for `--id` and assignments.
@@ -41,12 +41,12 @@ team's provider before operating.
 | Certificates | `list-certificates`, `create-certificate`, `download-certificate`, `delete-certificate`, `ensure-certificate` |
 | Provisioning profiles | `list-profiles`, `create-profile`, `get-profile`, `regenerate-profile`, `download-profile`, `delete-profile`, `save-profile`, `inspect-profile` |
 | Developer service keys | `list-developer-keys`, `create-developer-key`, `get-developer-key`, `download-developer-key`, `revoke-developer-key` |
-| App Store Connect API keys | `list-api-keys`, `create-api-key`, `download-api-key`, `ensure-api-key` |
+| App Store Connect API keys | `list-api-keys`, `create-api-key` |
 | App Store Connect accounts and apps | `get-issuer-id`, `get-provider-id`, `list-vendor-numbers`, `find-app`, `create-app`, `ensure-app` |
 | Local signing material | `generate-signing-key`, `export-certificate-p12` |
 
 `ensure-app` and `ensure-app-group` reuse an existing matching resource. The
-certificate and API-key ensure actions, and `save-profile`, save the credential in
+`ensure-certificate`, `create-api-key` and `save-profile` save the credential in
 the organization's secret storage and return only the secret name. List what is
 saved with `lim ios apple secrets`; its `usage` field gives the build flag, such as
 `--certificate-secret TEAM/DISTRIBUTION` or `--provisioning-profile-secret TEAM/UUID`.
@@ -72,7 +72,8 @@ with repeated `--device-id` flags. These operations do not infer desired devices
 Private downloads require `--output`, create files with mode `0600` on Unix,
 and refuse existing destinations. Apple private keys may be downloadable only
 once. Keep the resulting file; do not delete it to retry a completed download.
-`download-developer-key` and `download-api-key` refer to different Apple key types.
+`download-developer-key` is for developer service keys such as APNs; App Store
+Connect API keys go straight to secret storage with `create-api-key`.
 
 `generate-signing-key` writes a PKCS8 DER key with `--private-key-output` and a
 PEM CSR with `--csr-output`. Pass the CSR to `create-certificate --csr`, then use
