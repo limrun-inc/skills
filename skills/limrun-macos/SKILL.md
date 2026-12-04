@@ -164,6 +164,14 @@ lim macos drag --from 200,300 --to 600,300 --duration 500   # alias: swipe
 text field before `type`. There is no accessibility element tree on macOS;
 locate things from screenshots.
 
+When macOS asks for a password (an administrator's to install a package, run a
+script with administrator privileges or change a privacy setting, or the
+keychain's to read a saved item), drive the guest up to the prompt and run
+`lim macos accept-auth-dialog`. The instance types `limrun`/`limrun` into the
+prompt in front, presses Return and waits for the prompt to close. It fails
+when no prompt is on the screen or the prompt refuses the password. Take a
+screenshot afterwards and carry on.
+
 ## Apps and logs
 
 ```bash
