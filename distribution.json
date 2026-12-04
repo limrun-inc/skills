@@ -1,7 +1,7 @@
 {
   "name": "limrun",
   "displayName": "Limrun",
-  "version": "0.4.39",
+  "version": "0.4.40",
   "description": "Cloud iOS simulators and Android emulators your agent can create, drive, and throw away.",
   "author": {
     "name": "Limrun",
@@ -23,7 +23,7 @@
     "mcp"
   ],
   "category": "Coding",
-  "brandColor": "#0A84FF",
+  "brandColor": "#FF5D22",
   "icon": "./assets/icon.png",
   "mcpServerName": "limrun",
   "mcpUrl": "https://mcp.limrun.com/mcp",
