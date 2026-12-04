@@ -44,6 +44,14 @@
     {
       "name": "limrun-macos",
       "defaultSelected": false
+    },
+    {
+      "name": "limrun-app-store-connect",
+      "defaultSelected": false
+    },
+    {
+      "name": "limrun-play-console",
+      "defaultSelected": false
     }
   ]
 }
