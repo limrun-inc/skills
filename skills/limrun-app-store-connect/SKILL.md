@@ -5,12 +5,14 @@ description: "Manage Apple Developer and App Store Connect accounts with lim ios
 
 # Manage App Store Connect with Limrun
 
-`lim ios apple auth` saves an App Store Connect API key as a secret in the
-user's Limrun organization. Builds read that secret themselves, so any build the
-organization starts can sign and upload without key files, including builds an
-agent starts from a remote sandbox. Other `lim ios apple` actions manage Apple
-Developer and App Store Connect resources. An authentication request alone does
-not authorize resource changes, a build, or a store upload.
+`lim ios apple auth` signs in to the user's Apple Account for 15 minutes and
+changes nothing. `lim ios apple ensure-api-key` saves an App Store Connect API
+key as a secret in the user's Limrun organization. Builds read that secret
+themselves, so any build the organization starts can sign and upload without key
+files, including builds an agent starts from a remote sandbox. Other
+`lim ios apple` actions manage Apple Developer and App Store Connect resources.
+A sign-in request alone does not authorize saving a key, resource changes, a
+build, or a store upload.
 
 For bundle IDs, capabilities, certificates, profiles, API keys, or app records,
 read [Resource actions](references/actions.md). Use `lim ios apple --help` to
@@ -44,31 +46,43 @@ Install the CLI with `npm install --global lim` if needed. The CLI needs
 and secret read permission for builds that use it.
 
 Apple sign-in requires an interactive terminal. After the user signs in, other
-`lim ios apple` actions from any shell of the same user on that computer, including
-the agent's non-interactive shell, reuse the session for 15 minutes without
-prompting; the session is never
-saved. If the agent runs in a remote sandbox or cannot let the user enter
+`lim ios apple` actions from any shell of the same user on that computer,
+including the agent's non-interactive shell, reuse the session for 15 minutes
+without prompting; the session is never saved. If the agent runs in a remote sandbox or cannot let the user enter
 credentials privately, give the user the command from `missing` to run on their
-own computer. Once it completes, the key is in the organization's secret
-storage and the agent's builds can use it; run the listing again to confirm.
+own computer. That command signs in first when needed. Once it completes, the
+key is in the organization's secret storage and the agent's builds can use it;
+run the listing again to confirm.
 
 Never ask for passwords, verification codes, or keys in chat. Never read store
 secrets with `lim secret read`; builds read them.
 
 ## Sign in
 
-The user must be an administrator of the Apple Developer team. The user runs:
+The user runs:
 
 ```bash
 lim ios apple auth
-# Optionally select the account and team:
-lim ios apple auth --account you@example.com --team-id YOUR_TEAM_ID
+# Optionally select the account:
+lim ios apple auth --account you@example.com
 ```
 
-The user enters the password and verification code in the terminal and chooses
-a team if necessary. The CLI creates or reuses an App Store Connect API key with
-the `ADMIN` role and saves it as the secret `YOUR_TEAM_ID/APP_STORE_CONNECT_API_KEY`,
-never the Apple password. Completion reports the team and the secret name.
+The user enters the password and verification code in the terminal. Completion
+reports the account and when the session ends. Signing in creates nothing at
+Apple and saves nothing.
+
+## Save the key builds use
+
+When builds need an App Store Connect API key and the listing shows none, run:
+
+```bash
+lim ios apple ensure-api-key --team-id YOUR_TEAM_ID
+```
+
+It reuses the active key the secret `YOUR_TEAM_ID/APP_STORE_CONNECT_API_KEY`
+already holds, or creates an `ADMIN` key and saves it there. The user must be an
+administrator of the Apple Developer team. The result reports the key ID, the
+secret name, and whether a key was created.
 
 ## Upload builds
 
