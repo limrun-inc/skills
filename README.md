@@ -2,12 +2,12 @@
 
 These skills let your coding agent use remote services like XCode, iOS Simulator and Android Emulator
 without any change in its own environment. The repo also packages them, together with the
-[Limrun MCP server](https://docs.limrun.com/docs/agents/remote-mcp), as a plugin for every major
+[Limrun MCP server](https://docs.limrun.com/agents/remote-mcp), as a plugin for every major
 agent platform.
 
 Sign up at [Limrun](https://lim.run) to get a `LIM_API_KEY`.
 
-If your work email domain has SSO configured and verified, use **Continue with SSO** in the console, including for your first signup. Other sign-in methods are blocked for that domain. See the [SSO setup guide](https://docs.limrun.com/docs/reference/single-sign-on).
+If your work email domain has SSO configured and verified, use **Continue with SSO** in the console, including for your first signup. Other sign-in methods are blocked for that domain. See the [SSO setup guide](https://docs.limrun.com/access/single-sign-on).
 
 ## Install
 
@@ -33,16 +33,24 @@ If you prefer your agent's own plugin or skills mechanism:
 | Claude Code | `/plugin marketplace add limrun-inc/skills` then `/plugin install limrun@limrun` |
 | Codex CLI | `codex plugin marketplace add limrun-inc/skills` then `codex plugin install limrun` |
 | Gemini CLI | `gemini extensions install https://github.com/limrun-inc/skills` |
-| Cursor | Cursor Marketplace, or copy this repo to `~/.cursor/plugins/local/limrun` |
+| Cursor | Copy this repo to `~/.cursor/plugins/local/limrun` |
 
 The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.com/mcp`
 (OAuth sign-in on first use, or set an org API key as a bearer token).
+
+## Privacy and support
+
+Limrun's [Privacy Policy](https://limrun.com/privacy) and [Terms of Service](https://limrun.com/terms)
+cover the MCP server and the `lim` CLI. For help, see [Limrun support](https://docs.limrun.com/support)
+or open an issue in this repository.
 
 ## Maintaining
 
 `distribution.json` is the single source of truth for publishing metadata. Every manifest
 (`plugin.json`, `mcp.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/`,
-`gemini-extension.json`, `.mcp.json`) is generated:
+`.devin-plugin/`, `gemini-extension.json`, `.mcp.json`) is generated, and so is
+`plugins/limrun/`. That folder is what the Claude plugin directory tracks: a copy of the
+skills and the remote MCP server with no npm files, since the directory refuses them.
 
 ```bash
 npm run generate   # regenerate manifests after editing distribution.json or skills

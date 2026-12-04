@@ -1,6 +1,6 @@
 ---
 name: limrun-android-emulator
-description: "Drive an app running on a Limrun cloud Android emulator: install an APK, launch and terminate apps with crash reports, tap, type, read the UI element tree, screenshot, record video, inject microphone audio, shape network bandwidth, read app logs, run shell commands, transfer files, tunnel the app's network destinations through your machine with HTTP inspection and HAR capture, reach a private network through a private tunnel, send all traffic through the user's proxy, trust a custom CA certificate, block domains, and use adb over the CLI's tunnel for full logcat and interactive tools. Use after a build (from limrun-gradle or any builder) when the user wants to see, test, or interact with their app on an emulator, or says 'show me a screenshot', 'tap', 'run it on the emulator', 'check logcat', 'record a video', 'inspect network traffic', 'route all traffic through my proxy', 'block this site', or 'reach my local server from the emulator'. To build the APK or AAB first, use limrun-gradle."
+description: "Drive an app on a Limrun cloud Android emulator: install an APK, launch and terminate apps with crash reports, tap, type, read the UI tree, screenshot, record video, inject microphone audio, shape bandwidth, read app logs, check CPU and memory, run shell commands, transfer files, tunnel and inspect the app's network traffic with HAR capture, reach a private network, route traffic through a proxy and trust its CA, block domains, and use adb over the CLI's tunnel. Use after a build (from limrun-gradle or any builder) when the user wants to see, test, or interact with their app on an emulator, or says 'show me a screenshot', 'tap', 'run it on the emulator', 'check logcat', 'how much CPU or memory does my app use', 'record a video', 'inspect network traffic', 'route all traffic through my proxy', 'block this site', or 'reach my local server from the emulator'. To build the APK or AAB first, use limrun-gradle."
 user-invocable: true
 effort: high
 ---
@@ -26,6 +26,21 @@ Install if needed: `npm install --global lim`. Auth is `lim login` or
 `LIM_API_KEY` (it may already be set in the user's environment even when `.env` and the shell do not show it; check before asking for it). The CLI is the source of truth:
 the commands in this skill are verified, but if a flag errors or you need one
 not shown here, check `lim android <subcommand> --help` instead of guessing.
+
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
 
 ## Installing an app
 
@@ -148,6 +163,31 @@ One app's logs need no tunnel:
 lim android app-log com.example.app --tail 100   # recent lines (app must be running)
 lim android app-log com.example.app --follow     # stream live lines until Ctrl+C; don't stream into context
 ```
+
+## App performance
+
+`lim android perf` reads the CPU and memory of the apps you installed and
+exits. The instance samples the main process of every running app once a
+second and keeps the last ten minutes, so the command answers at once and lists
+an app that stopped in that time as stopped. Preinstalled apps are not
+measured. CPU counts one busy core as 100%, and memory is the app's anonymous
+and shared memory in RAM plus swap.
+
+```bash
+lim android perf                                    # each app now: CPU, memory, peak, threads, busiest threads
+lim android perf --app com.example.app --since 2m   # average and highest CPU, highest memory over 2 minutes
+lim android perf --since 5m --json                  # the summary plus every sample, for scripts
+lim android perf --follow                           # stream one line per app per second
+```
+
+Check performance after a change that might slow the app down or hold on to
+memory: run the flow, then compare a `--since` summary with one from before the
+change. An instance created before app performance shipped reports that its
+runtime predates it; create a new instance to measure.
+
+To keep the samples of a whole test run, create the instance with
+`lim android create --perf` and list the saved files with
+`lim android perf-captures`.
 
 ## Shell and files
 

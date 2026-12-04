@@ -15,7 +15,7 @@ remote actions.
 
 ## Auth and CLI
 
-Install with npm: `npm install --global lim` (0.44.0 or later). The npm
+Install with npm: `npm install --global lim` (0.44.0 or later). That
 package also installs `lim-bazel-credentials`, the credential helper Bazel
 calls; the standalone tarball and DotSlash builds do not put it on `PATH`,
 so Bazel cannot authenticate with them. Auth is `lim login` or `LIM_API_KEY`
@@ -23,6 +23,21 @@ so Bazel cannot authenticate with them. Auth is `lim login` or `LIM_API_KEY`
 asking). The helper reads only `lim login` or `LIM_API_KEY`, never a key
 passed with `--api-key`. The CLI is the source of truth: if a flag errors,
 check `lim bazel setup --help` instead of guessing.
+
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
 
 ## Set up
 
@@ -60,7 +75,7 @@ Build actions run remotely and Bazel downloads only the top-level outputs
 Own flags for the limrun path go in `user.limrun.bazelrc` at the workspace
 root; the generated config imports it last and it survives re-running setup.
 
-In CI: install `lim` from npm, set `LIM_API_KEY` as a secret, run
+In CI: store `LIM_API_KEY` as a secret, run `npm install --global lim`, run
 `lim bazel setup --yes`, then build with `--config=limrun`.
 
 ## Run the app
@@ -85,7 +100,7 @@ and the remote cache hit rate per build.
 ## When a build fails
 
 - **Bazel cannot authenticate** or reports a credential helper error: check
-  that `lim-bazel-credentials` is on `PATH` (npm install) and that
+  that `lim-bazel-credentials` is on `PATH` (it comes with the npm package) and that
   `lim login` or `LIM_API_KEY` is set where Bazel runs.
 - **"the build plane could not start a worker"** or **"no linux worker is
   free"**: transient capacity; retry the build.

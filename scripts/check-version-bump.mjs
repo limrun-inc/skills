@@ -18,6 +18,8 @@ const changed = git('diff', '--name-only', `${baseRef}...HEAD`).split('\n').filt
 const shipped = changed.filter(
   (f) =>
     f.startsWith('skills/') ||
+    f.startsWith('agents/') ||
+    f.startsWith('plugins/') ||
     f === 'distribution.json' ||
     f === 'plugin.json' ||
     f === 'mcp.json' ||

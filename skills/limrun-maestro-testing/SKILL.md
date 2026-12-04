@@ -12,11 +12,27 @@ installs and launches the Maestro XCTest runner on the simulator when needed,
 then routes the driver traffic to it. No fork of Maestro, no local simulator,
 no local Xcode.
 
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
+
 ## Prerequisites
 
 - `lim` CLI 0.22.0 or newer: `npm install --global lim`. Auth is `lim login` or
   `LIM_API_KEY` (it may already be set in the user's environment even when `.env` and the shell do not show it; check before asking for it).
-- Maestro CLI on PATH: `curl -fsSL https://get.maestro.mobile.dev | bash`.
+- Maestro CLI on PATH. Install it with the steps at
+  https://docs.maestro.dev/getting-started/installing-maestro.
   Maestro needs Java 17+ (`java -version` to check). Both Maestro 2.5.x and
   2.6+ work; `lim` adapts to the installed version automatically.
 

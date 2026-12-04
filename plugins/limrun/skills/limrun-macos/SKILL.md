@@ -1,0 +1,340 @@
+---
+name: limrun-macos
+description: "Create and drive Limrun macOS instances (full macOS virtual machines in the cloud) with `lim macos` or the SDKs: run shell commands, sync folders and push or pull files, open SSH, list, launch and stop apps, read app logs, check app CPU and memory, screenshot, click, type and scroll on the desktop, record the screen or speaker, forward ports into the VM, reach local services through a tunnel, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Mac, a macOS VM or desktop, to run something on a remote Mac, test a Mac app's UI, or embed a macOS desktop stream in their own web app. To build an iOS or Mac app, use limrun-xcode (it installs Mac builds on an attached macOS instance); to run an iOS app, use limrun-ios-simulator."
+user-invocable: true
+---
+
+# Limrun macOS instances
+
+A macOS instance is a full macOS virtual machine in the cloud. Its ID looks
+like `macos_<region>_<id>`. You can run commands and apps in it, drive its
+desktop, record it, and keep its disk between instances, and the user can see
+and control the desktop in a browser.
+
+Never use the local Mac or local macOS tools for this; work on the instance.
+Move files with `lim macos sync`, `push-file` and `pull` ("Files" below). There
+is no app install command: install the user's own Mac app by building it on an
+attached Xcode instance ("Run your Mac app" below). To build iOS apps, use
+**limrun-xcode**; to run them, use **limrun-ios-simulator**.
+
+## Auth and CLI
+
+Install if needed: `npm install --global lim`. These commands need `lim`
+0.66.0 or later; run
+`npm install --global lim@latest` if a `lim macos` subcommand is unknown. Auth
+is `lim login` or `LIM_API_KEY` (it may already be set in the user's
+environment even when `.env` and the shell do not show it; check before asking
+for it). If a flag errors or you need one not shown here, check
+`lim macos <subcommand> --help` instead of guessing.
+
+Commands that act on one instance default to the last macOS instance created
+in the current workspace. `get` and `delete` take the ID as an argument; the
+others take `--id <ID>`.
+
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
+
+## Create
+
+```bash
+lim macos create --inactivity-timeout 30m
+```
+
+Create waits until the instance is ready, then prints the instance ID, the
+console URL (`<console>/stream/<id>`), and the region. Share the console URL
+with the user as a Markdown link, such as `[macOS desktop](<console-url>)`;
+that page shows the desktop and lets them control it.
+
+Timeouts default to the organization's macOS defaults, and the default
+inactivity timeout is only a few minutes. For any session longer than that,
+pass `--inactivity-timeout` (and `--hard-timeout` if the default hard limit is
+too short). Both take durations like `10m` or `3h`.
+
+Other flags:
+
+- `--jurisdiction us|eu|as`: create in that jurisdiction. Creation fails when
+  no region there has capacity.
+- `--display-name <name>`: name shown in listings and the console.
+- `--label key=value`: repeatable metadata label.
+- `--reuse-if-exists`: return an existing instance with matching labels
+  instead of creating a new one. Its permissions stay unchanged.
+- `--permission <permission>`: repeatable asset permission for the instance.
+- `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
+- `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
+  (created in the console under Network and run with `lim tunnel run`) before
+  the instance becomes ready; headers go on every inspected request.
+- `--egress-domain <domain>`, `--egress-header 'Name: value'`: inject headers
+  (plus `Limrun-Instance-Id`) into the VM's outbound HTTP(S) requests to these
+  domains, with no tunnel, before the instance becomes ready. Repeat each flag,
+  up to 64 domains and 16 headers. Header rules match `--tunnel-header`.
+  Limrun stores the values with the instance's settings, so use identifiers
+  such as a run ID, not secrets or API keys. A domain is an exact name or
+  `*.example.com`, which covers subdomains but not `example.com`. A bare `*`
+  isn't supported. Apps that pin certificates or ship their own trust store
+  can't reach these domains. A tunnel covering the same domain takes
+  precedence, and network captures don't record this traffic. Server
+  certificates must chain to a public root. For a private CA, run
+  `lim macos ca add ./private-ca.pem` before the app connects, and both the
+  guest and header injection trust it. SDK: `spec.egressHeaders: { domains, headers }`.
+  ```bash
+  lim macos create --egress-domain api.example.com --egress-header 'X-Run-Id: run-4812'
+  ```
+- `--record`, `--events`, `--app-logs <bundle-id>`, `--perf`, `--persist-ttl 24h`:
+  start persisted captures when ready; see [Record](#record-and-capture).
+- `--json`: print the instance record plus `consoleUrl`.
+
+```bash
+MAC_ID=$(lim macos create --inactivity-timeout 30m --json | jq -r .metadata.id)
+```
+
+## Run commands
+
+```bash
+lim macos run -- sw_vers
+lim macos run --cwd Projects/app --env APP_ENV=staging -- ./setup.sh
+lim macos run --timeout 7200 -- 'long-job && echo done'
+```
+
+Runs as the guest user `limrun` in its login session with a login shell;
+`sudo` needs no password. Output streams back and the remote exit code becomes
+the exit code. `--cwd` is relative to the home directory; the default timeout
+is 3600 seconds (max 21600). `exec` is an alias. Don't use `Desktop`,
+`Documents` or `Downloads` as `--cwd`: macOS shows a permission prompt and the
+command hangs on it.
+
+For an interactive shell:
+
+```bash
+lim macos ssh 2222        # backgrounds a forward and prints its PID
+ssh -p 2222 limrun@localhost
+```
+
+It uses the first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
+(or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
+forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
+
+## Files
+
+```bash
+lim macos sync ./MyApp                          # -> ~/MyApp; later syncs send only changes
+lim macos sync ./MyApp --watch                  # keep syncing each change
+lim macos sync ./MyApp --destination Projects/MyApp
+lim macos run --cwd MyApp -- swift build
+lim macos push-file ./fixture.json Desktop/fixture.json
+lim macos ls MyApp
+lim macos pull MyApp/.build/release ./release   # folders unpack locally
+lim macos delete-file Desktop/fixture.json
+```
+
+Guest paths are absolute or relative to the guest user's home. `sync` honors
+the folder's `.gitignore` files and removes guest files the local folder no
+longer has, but leaves files created in the guest folder (build output) alone.
+Synced files belong to `limrun` and a disk snapshot keeps them. Use `sync` for
+folders and `push-file` for single files.
+
+## Drive the desktop
+
+Coordinates are pixels of `lim macos screenshot`, from the top-left corner.
+Take a screenshot first, and again after each action to check the result.
+
+```bash
+lim macos screenshot screen.jpg
+lim macos tap 640 360              # --right for a context menu
+lim macos type "hello" --enter     # US layout, into the focused field
+lim macos press-key q --modifier command
+lim macos scroll down --amount 600 --coordinate 640,400
+lim macos drag --from 200,300 --to 600,300 --duration 500   # alias: swipe
+```
+
+`press-key` takes a letter or digit, `enter`, `tab`, `space`, `backspace`,
+`forwarddelete`, `escape`, arrow keys, `home`, `end`, `pageup`, `pagedown`,
+`f1`-`f12`, with repeatable `--modifier shift|control|option|command`. Click a
+text field before `type`. There is no accessibility element tree on macOS;
+locate things from screenshots.
+
+## Apps and logs
+
+```bash
+lim macos list-apps                              # bundle IDs, names, PIDs of running apps
+lim macos launch-app com.apple.TextEdit          # bundle ID, name or .app path
+lim macos launch-app com.example.app --env API_URL=https://staging.example.com --arg -v --mode RelaunchIfRunning
+lim macos terminate-app com.example.app          # SIGTERM, then SIGKILL after 5s
+lim macos app-log com.example.app --tail 200
+lim macos app-log com.example.app --follow
+```
+
+`launch-app` on a running app only brings it to the front and ignores
+`--arg`/`--env`; pass `--mode RelaunchIfRunning` to apply them. `app-log`
+prints the app's unified-log messages and, only for apps started with
+`launch-app`, its stdout and stderr. Find a bundle ID with `list-apps`.
+
+```bash
+lim macos perf                                   # latest CPU, memory, threads per app
+lim macos perf --app com.example.app --since 2m
+lim macos perf --follow
+```
+
+`perf` reads samples the VM keeps for ten minutes (one per app per second), so
+it answers at once. CPU counts one busy core as 100%.
+
+## Record and capture
+
+```bash
+lim macos record start                 # prints a recording ID
+lim macos record stop -o demo.mp4      # stops the latest active recording
+lim macos record start run-1 --quality 8 --no-audio
+lim macos speaker start
+lim macos speaker stop -o speaker.wav  # 48 kHz mono WAV
+```
+
+Screen recordings include the speaker as audio unless `--no-audio`. Up to
+eight screen and eight speaker recordings can run at once. `record stop
+--presigned-url <url>` also uploads the MP4 there. Attach recordings, not
+screenshots, when showing anything that moves.
+
+Persisted captures outlive the instance (default `72h`, set `--persist-ttl`):
+
+```bash
+lim macos create --record --events --app-logs com.example.app --perf --persist-ttl 24h
+lim macos record start --persist
+lim macos recordings     # also: events, app-logs, perf-captures
+```
+
+With `--json`, each listed capture has a short-lived download URL.
+
+## Networking
+
+```bash
+lim macos forward 3000              # localhost:3000 -> port 3000 in the VM
+lim macos forward 8080:3000
+lim macos tunnel --selector localhost:8000 --selector "*.corp.example" --detach
+lim macos tunnel status
+lim macos tunnel stop
+lim macos ca add ./proxy-ca.pem
+```
+
+- `forward` reaches a server inside the VM. The server must listen on
+  `127.0.0.1`, `::1` or all interfaces. It backgrounds and prints a PID; TCP only.
+- `tunnel` lets code in the VM reach services on this machine: `localhost:port`
+  and `IPv4:port` selectors keep their addresses in the VM, domain selectors are
+  dialed from here. HTTP(S) is inspected by default (`--no-inspect` relays
+  untouched; `--har <path>` saves traffic). The first inspected tunnel shows a
+  trust dialog on the screen for a few seconds. Start the tunnel before the app
+  connects; earlier connections keep their route.
+- `ca add` trusts a PEM CA system-wide; macOS's confirmation dialog is answered
+  automatically and shows briefly.
+
+## Keep the disk between instances
+
+```bash
+lim macos create --snapshot-key my-mac                     # restore my-mac if saved, save on exit
+lim macos create --snapshot-key mac/feature --snapshot-restore-keys "mac/feature,mac/main"
+lim macos create --snapshot-key my-mac --snapshot-exclude-paths "~/**/node_modules,~/MyApp/.env"
+lim macos delete --wait-snapshot                           # wait until the save publishes
+lim macos snapshot list --prefix mac/
+lim macos snapshot get my-mac
+lim macos snapshot delete my-mac
+```
+
+A snapshot keeps every file the VM changed (home directory, installed apps and
+tools). Restore keys are tried in order, exact name first, then the newest name
+with that prefix; a snapshot from another macOS build is skipped. If nothing
+restores, the instance starts clean and `create` prints why. The CLI grants
+the instance the asset permissions it needs. `--snapshot-exclude-paths` leaves
+files or folders out of the save (absolute or home-relative; `*`, `?`, `[...]`
+within a segment, `**` for any depth; case-insensitive); a restore leaves those
+paths as the new instance has them.
+
+## List, get, and delete
+
+```bash
+lim macos list                       # ready instances only
+lim macos list --all                 # every state
+lim macos list --label-selector env=dev
+lim macos get [ID]                   # details and console URL
+lim macos delete [ID]
+```
+
+Deleting discards the instance's disk unless it has a snapshot key, so delete
+only when the user is done, and confirm first if they may have unsaved work on
+the desktop.
+
+## Run your Mac app
+
+To run the user's own Mac app, attach the macOS instance to an Xcode sandbox.
+Every successful `lim xcode build --sdk macosx` then installs the app in the
+instance's `~/Applications` and launches it, sending only the files that
+changed:
+
+```bash
+lim xcode create                            # if there is no Xcode sandbox yet
+lim xcode attach-macos [macos-instance-id]  # defaults to the last one created here
+lim xcode build . --sdk macosx
+```
+
+The build workflow, its options, and its limits are covered by
+**`limrun-xcode`** ("Run a Mac app on a macOS instance").
+
+## SDKs
+
+TypeScript (`@limrun/api` 0.80.0+) uses `client.macosInstances` with `create`,
+`list`, `get`, `update`, and `delete`, and `createClient({ instance })` for a
+guest client:
+
+```ts
+import Limrun from '@limrun/api';
+
+const client = new Limrun(); // Reads LIM_API_KEY.
+const mac = await client.macosInstances.create({ wait: true, spec: { inactivityTimeout: '30m' } });
+const guest = await client.macosInstances.createClient({ instance: mac });
+const { exitCode } = await guest.run('sw_vers');
+await guest.tap({ x: 640, y: 360 });
+await guest.typeText('hello');
+const shot = await guest.screenshot(); // JPEG Buffer
+guest.disconnect();
+await client.macosInstances.delete(mac.metadata.id);
+```
+
+The guest client also has `sync`, `pushFile`, `pull`, `listFiles`,
+`deleteFile`, `listApps`, `enableSsh`, `startPortForward`, `pressKey`,
+`scroll`, `drag`, `launchApp`, `terminateApp`, `appLogTail`, `streamAppLog`,
+`streamPerformance`, `startRecording`/`stopRecording`,
+`startSpeakerRecording`/`stopSpeakerRecording`, `startTunnel`,
+`addCaCertificate`, and `restoreSnapshot` (the instance's role then needs
+`asset:name/<key>*:read` and create, upload and update on `asset:name/<key>`).
+
+Go (v0.15.0+) uses `client.MacosInstances` with `New`, `List`, `Get`,
+`Update`, `Delete`, and `CreateClient(instance)`, which returns a
+`macos.Client` with the same calls in Go style (`Run`, `Sync`, `PushFile`,
+`Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `RestoreSnapshot`, and so
+on), except speaker recording and listing apps. Call `Close()` when done. Python has no macOS client; use the CLI.
+
+## Show the desktop in a web app
+
+To embed the desktop in the user's own React app, render `RemoteControl` from
+`@limrun/ui` with the instance's WebSocket URL and stream token:
+
+```tsx
+import { RemoteControl } from '@limrun/ui';
+
+<RemoteControl url={mac.status.endpointWebSocketUrl!} token={mac.status.streamToken!} />;
+```
+
+`@limrun/ui` 0.22.0+ draws the stream in a MacBook Pro frame with a 3D view;
+`showFrame={false}` shows the screen alone. `speakerMuted={false}` plays the
+VM's sound. `status.streamToken` opens the stream with input, so the browser
+can see and control the desktop, but it can't reach the instance API or change
+the instance record. `status.token` is the control token: keep it on the
+user's backend and don't send it to the browser.

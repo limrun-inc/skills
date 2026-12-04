@@ -42,6 +42,10 @@
       "defaultSelected": false
     },
     {
+      "name": "limrun-macos",
+      "defaultSelected": false
+    },
+    {
       "name": "limrun-store-auth",
       "defaultSelected": false
     }

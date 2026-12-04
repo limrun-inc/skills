@@ -1,6 +1,6 @@
 ---
 name: limrun-xcode
-description: "Build an iOS / Apple app on remote Xcode with `lim xcode build` instead of local xcodebuild, run project commands with `lim xcode run`, or run its XCTest suites with `lim xcode test`, from any environment (Linux, Windows, macOS, VM, container). Use for non-Bazel projects (an `.xcodeproj` / `.xcworkspace`, an XcodeGen `project.yml` with a gitignored project, React Native / Expo native build) when the user wants to build, compile, run code generation or Make targets, test, inspect build logs, reload, produce a preview build, or ship a signed device IPA. To run, tap, screenshot, or otherwise interact with the result on a simulator, use limrun-ios-simulator. For Bazel workspaces, use limrun-xcode-bazel."
+description: "Build an iOS / Apple app on remote Xcode with `lim xcode build` instead of local xcodebuild, run project commands with `lim xcode run`, or run its XCTest suites with `lim xcode test`, from any environment (Linux, Windows, macOS, VM, container). Use for non-Bazel projects (an `.xcodeproj` / `.xcworkspace`, an XcodeGen `project.yml` with a gitignored project, React Native / Expo native build) when the user wants to build, compile, run code generation or Make targets, test, inspect build logs, reload, produce a preview build, or ship a signed device IPA, or to build a Mac app and run it on a Limrun macOS instance. To run, tap, screenshot, or otherwise interact with the result on a simulator, use limrun-ios-simulator. For Bazel workspaces, use limrun-bazel."
 user-invocable: true
 effort: high
 ---
@@ -30,6 +30,21 @@ lim xcode --help
 lim xcode build --help
 lim xcode run --help
 ```
+
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
 
 ## Build
 
@@ -174,7 +189,13 @@ Configure snapshots at creation. Restore keys and paths stay fixed.
 On an existing instance, `build --snapshot-key` can only bind an unassigned
 save key if snapshots were already enabled; it does not restore or enable them.
 
-See the [disk snapshot guide](https://docs.limrun.com/docs/ios/snapshots) for skipped
+When `lim ios create --xcode` creates the sandbox, its snapshot flags are
+`--xcode-snapshot-key`, `--xcode-snapshot-restore-keys`, `--xcode-snapshot-ttl`,
+`--xcode-snapshot-paths` and `--no-xcode-snapshot`. There, `--snapshot-key`
+names the simulator snapshot (installed apps and their data), not the build
+workspace.
+
+See the [disk snapshot guide](https://docs.limrun.com/ios/snapshots) for skipped
 saves, cold builds, and SDK usage.
 
 ## Private dependency credentials
@@ -194,7 +215,7 @@ variables referenced by the configuration.
 ## Developer tool versions
 
 After syncing, `lim xcode use` selects tools in the sandbox and installs missing versions.
-Run `lim xcode tools install` for synced project tool selections ([details](https://docs.limrun.com/docs/ios/build-with-xcode)). Use major versions, or major.minor for Ruby, Flutter, and pre-1.0 tools such as Mint.
+Run `lim xcode tools install` for synced project tool selections ([details](https://docs.limrun.com/ios/build-with-xcode)). Use major versions, or major.minor for Ruby, Flutter, and pre-1.0 tools such as Mint.
 
 ```bash
 lim xcode tools
@@ -312,6 +333,54 @@ To disconnect the simulator from its build sandbox and stop automatic installati
 `lim xcode detach-simulator --id <xcode-instance-id>`. Both instances,
 installed apps, and retained builds remain available. Repeated detach requests succeed.
 
+## Run a Mac app on a macOS instance
+
+For a Mac app (a macOS target), attach a macOS instance instead of a simulator
+and build with `--sdk macosx`. Every successful build then installs the app in
+the macOS instance's `~/Applications` and launches it, sending only the files
+that changed since the previous build. Attaching installs nothing by itself; the
+next build is the first one installed. **`limrun-macos`** covers the `lim macos`
+commands.
+
+This needs `lim` 0.65.3 or later (`@limrun/api` 0.79.4 for `attachMacOS`;
+hot reload needs `lim` 0.66.0 or `@limrun/api` 0.80.0); run
+`npm install --global lim@latest` if `attach-macos` is unknown.
+
+```bash
+lim macos create --inactivity-timeout 30m   # a macOS instance to run the app on
+lim xcode create                            # if there is no Xcode sandbox yet
+lim xcode attach-macos [macos-instance-id]  # defaults to the last one created here
+lim xcode build . --sdk macosx
+```
+
+Share the macOS instance's console URL (`lim macos get`) as a Markdown link so
+the user can use the app. While a macOS instance is attached and no simulator
+is, `macosx` is the default SDK. Follow the app's log with
+`lim macos app-log <bundle-id> --follow`, and screenshot or click it with the
+`lim macos` desktop commands.
+
+To show Swift edits in the running Mac app without losing its state, build
+with `--hot-reload` every time (Debug only):
+
+```bash
+lim xcode build . --sdk macosx --hot-reload
+```
+
+When a later hot reload build changed only Swift code, the running app shows
+the edit as the build ends; any other change reinstalls and relaunches it, and
+the build output says which.
+
+A `macosx` build is signed to run locally, which sets these limits:
+
+- Capabilities that need a provisioning profile, such as iCloud and push, are
+  unavailable to the app.
+- Signing flags, `--upload-to-appstore` and `--ios` are rejected with it.
+- `lim xcode test` runs on simulators only.
+
+To stop installing on the macOS instance, run
+`lim xcode detach-macos --id <xcode-instance-id>`. Both instances and the
+installed app remain.
+
 ## Run tests (XCTest)
 
 `lim xcode test` builds the scheme's test targets on the sandbox, runs them on
@@ -360,6 +429,10 @@ counts. A bare target name selects or skips that whole target. An `--only-testin
 entry naming a target the build did not produce fails the run instead of
 silently running everything.
 
+Every enabled test plan configuration runs, and the plan's test timeouts and
+repetitions apply. As in Xcode, a scheme launch argument splits at its spaces;
+quote it in the scheme (`"value with spaces"`) to pass it as one argument.
+
 A failed case prints its first failure as `file:line: message`, with the file
 relative to the synced project; a failure without a location (a crash) shows
 only the message. For machine consumption, `--json` streams the raw per-case
@@ -373,12 +446,12 @@ lim xcode test . --json > results.ndjson
 `--build-only` compiles the test targets without acquiring a simulator; the
 products stay on the sandbox for a later run.
 
-`--result-bundle <path>` runs the tests through Apple's `xcodebuild` and
-downloads the run's `.xcresult` to a local path that must not exist yet, also
-when tests fail. `--coverage` builds with code coverage and collects it into
-the bundle, so a test run with `--coverage` needs `--result-bundle` too. These
-flags and `--without-building` need `lim` 0.53.0 or later. With `--json`, the exit record carries
-`resultBundle`, the absolute local path:
+`--result-bundle <path>` downloads the run's `.xcresult` to a local path that
+must not exist yet, also when tests fail. `--coverage` builds with code coverage
+and collects it into the bundle, so a test run with `--coverage` needs
+`--result-bundle` too. These flags and `--without-building` need `lim` 0.53.0 or
+later. With `--json`, the exit record carries `resultBundle`, the absolute local
+path:
 
 ```bash
 lim xcode test . --result-bundle Tests.xcresult --coverage
@@ -677,7 +750,7 @@ https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios
   simulator; in the SDK, `xcodeInstances.create` then `attachNewSimulator()` or
   `attachSimulator(iosInstance)` on its client. Pass the `sandbox_` ID to
   `lim xcode` commands and the `ios_` ID to `lim ios` commands. Details:
-  https://docs.limrun.com/docs/ios/build-with-xcode#move-off-the-embedded-xcode-sandbox
+  https://docs.limrun.com/ios/build-with-xcode#move-off-the-embedded-xcode-sandbox
 - **Instance ID for `lim ios` commands.** They resolve the current instance
   from the git worktree of your cwd and can fail with `No instance ID provided
   and no recent ios instance found`. Get the ID from `lim xcode get` and pass

@@ -1,5 +1,6 @@
 // Generates every marketplace manifest from distribution.json + catalog.json +
-// SKILL.md frontmatter, so the skills stay the single source of truth.
+// SKILL.md frontmatter, and the plugins/limrun copy for the Claude directory,
+// so the skills stay the single source of truth.
 // Usage: node scripts/generate-manifests.mjs [--check]
 // --check regenerates in memory and fails if any committed manifest is stale.
 import fs from 'node:fs';
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const directoryPluginDir = 'plugins/limrun';
 
 function fail(message) {
   throw new Error(message);
@@ -34,6 +36,78 @@ function readSkillDescriptions() {
     descriptions[entry.name] = frontmatter.description;
   }
   return descriptions;
+}
+
+// Lists every file under dir as paths relative to dir.
+function listFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)));
+}
+
+// The directory shows this README on the plugin's listing page.
+function directoryPluginReadme(dist, skillNames) {
+  return `# ${dist.displayName}
+
+${dist.interface.longDescription}
+
+Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from \`LIM_API_KEY\`, or run \`lim login\`.
+
+## Skills
+
+${skillNames.map((name) => `- \`${name}\``).join('\n')}
+
+## Agent
+
+- \`limrun-device-tester\` runs an app flow on a cloud device and reports pass or fail, so screenshots stay out of the main conversation.
+
+The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at \`${dist.mcpUrl}\`, which signs in with OAuth on first use.
+
+Generated from [limrun-inc/skills](${dist.repository}); edit the skills there.
+`;
+}
+
+// The Claude directory accepts a plugin only from a folder of Markdown, JSON and
+// images, so the npm tooling at the root cannot ship with it. This folder holds
+// copies of the skills, the agents, the icon and the remote MCP server.
+function buildDirectoryPlugin(dist, skillNames) {
+  const files = {
+    [`${directoryPluginDir}/.claude-plugin/plugin.json`]: `${JSON.stringify(
+      {
+        name: dist.name,
+        displayName: dist.displayName,
+        version: dist.version,
+        description: dist.description,
+        author: dist.author,
+        homepage: dist.homepage,
+        repository: dist.repository,
+        license: dist.license,
+        keywords: dist.keywords,
+        privacyPolicyUrl: dist.interface.privacyPolicyURL,
+        termsOfServiceUrl: dist.interface.termsOfServiceURL,
+        supportUrl: dist.interface.supportURL,
+        mcpServers: './.mcp.json',
+      },
+      null,
+      2,
+    )}\n`,
+    [`${directoryPluginDir}/.mcp.json`]: `${JSON.stringify(
+      { mcpServers: { [dist.mcpServerName]: { type: 'http', url: dist.mcpUrl } } },
+      null,
+      2,
+    )}\n`,
+    [`${directoryPluginDir}/README.md`]: directoryPluginReadme(dist, skillNames),
+    [`${directoryPluginDir}/.claude-plugin/icon.png`]: fs.readFileSync(path.join(repoRoot, dist.icon)),
+    [`${directoryPluginDir}/LICENSE`]: fs.readFileSync(path.join(repoRoot, 'LICENSE')),
+  };
+  for (const dir of ['skills', 'agents']) {
+    for (const rel of listFiles(path.join(repoRoot, dir))) {
+      files[`${directoryPluginDir}/${dir}/${rel}`] = fs.readFileSync(path.join(repoRoot, dir, rel));
+    }
+  }
+  return files;
 }
 
 function buildManifests() {
@@ -70,6 +144,7 @@ function buildManifests() {
       name: dist.name,
       displayName: dist.displayName,
       ...shared,
+      privacyPolicyUrl: dist.interface.privacyPolicyURL,
       mcpServers: './.mcp.json',
     },
     '.claude-plugin/marketplace.json': {
@@ -124,6 +199,21 @@ function buildManifests() {
         screenshots: [],
       },
     },
+    // Devin's marketplace pins this repo by commit and reads this manifest.
+    '.devin-plugin/plugin.json': {
+      name: dist.name,
+      displayName: dist.displayName,
+      version: dist.version,
+      description: dist.interface.shortDescription,
+      shortDescription: dist.interface.tagline,
+      homepage: dist.homepage,
+      repository: dist.repository,
+      logo: dist.icon.replace(/^\.\//, ''),
+      keywords: dist.keywords,
+      mcpServers: {
+        [dist.mcpServerName]: { url: dist.mcpUrl },
+      },
+    },
     '.agents/plugins/marketplace.json': {
       name: dist.name,
       interface: { displayName: dist.displayName },
@@ -140,24 +230,36 @@ function buildManifests() {
 
 function main() {
   const check = process.argv.includes('--check');
-  const manifests = buildManifests();
+  const dist = readJson(path.join(repoRoot, 'distribution.json'));
+  const skillNames = readJson(path.join(repoRoot, 'catalog.json')).skills.map((skill) => skill.name);
+  const files = buildDirectoryPlugin(dist, skillNames);
+  for (const [relPath, contents] of Object.entries(buildManifests())) {
+    files[relPath] = `${JSON.stringify(contents, null, 2)}\n`;
+  }
   const stale = [];
-  for (const [relPath, contents] of Object.entries(manifests)) {
+  for (const [relPath, contents] of Object.entries(files)) {
     const filePath = path.join(repoRoot, relPath);
-    const rendered = `${JSON.stringify(contents, null, 2)}\n`;
+    const expected = Buffer.from(contents);
     if (check) {
-      const existing = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null;
-      if (existing !== rendered) stale.push(relPath);
+      const existing = fs.existsSync(filePath) ? fs.readFileSync(filePath) : null;
+      if (!existing || !existing.equals(expected)) stale.push(relPath);
     } else {
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
-      fs.writeFileSync(filePath, rendered);
+      fs.writeFileSync(filePath, expected);
     }
+  }
+  // A skill file deleted or renamed at the root must also leave the copy.
+  for (const rel of listFiles(path.join(repoRoot, directoryPluginDir))) {
+    const relPath = `${directoryPluginDir}/${rel}`;
+    if (relPath in files) continue;
+    if (check) stale.push(relPath);
+    else fs.rmSync(path.join(repoRoot, relPath));
   }
   if (check && stale.length > 0) {
     fail(`stale manifests (run: npm run generate): ${stale.join(', ')}`);
   }
   process.stdout.write(
-    check ? 'All manifests up to date.\n' : `Generated ${Object.keys(manifests).length} manifests.\n`,
+    check ? 'All manifests up to date.\n' : `Generated ${Object.keys(files).length} files.\n`,
   );
 }
 

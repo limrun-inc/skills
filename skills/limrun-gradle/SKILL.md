@@ -35,6 +35,21 @@ To disconnect the emulator from its build sandbox and stop automatic installatio
 `lim gradle detach-emulator --id <gradle-instance-id>`. Both instances,
 installed apps, and retained builds remain available. Repeated detach requests succeed.
 
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
+
 ## Build an APK
 
 Instead of `./gradlew`, build with:
@@ -109,7 +124,7 @@ Keys use letters, digits, and `. _ - + / : @ #`, up to 248 characters, and
 can't start with `users/` or `shared/`. Manage saved snapshots with
 `lim gradle snapshot list --prefix <prefix>`, `get <key>`, and `delete <key>`.
 
-See the [Gradle disk snapshot guide](https://docs.limrun.com/docs/android/snapshots)
+See the [Gradle disk snapshot guide](https://docs.limrun.com/android/snapshots)
 for cold builds, skipped saves, and SDK usage.
 
 ## Private dependency credentials
@@ -141,7 +156,7 @@ lim gradle logs --follow
 ## Tool versions and shell commands
 
 After syncing, `lim gradle use` selects tools in the sandbox and installs missing versions.
-Run `lim gradle tools install` for synced project tool selections ([details](https://docs.limrun.com/docs/android/build-with-gradle)). Builds keep the project's `gradlew`; Android SDK/NDK/CMake use `sdkmanager`.
+Run `lim gradle tools install` for synced project tool selections ([details](https://docs.limrun.com/android/build-with-gradle)). Builds keep the project's `gradlew`; Android SDK/NDK/CMake use `sdkmanager`.
 
 ```bash
 lim gradle tools

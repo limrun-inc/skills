@@ -1,6 +1,6 @@
 ---
 name: limrun-ios-simulator
-description: "Drive an app running on a Limrun cloud iOS simulator: launch, tap, type, read the accessibility element tree, read app logs and simulator syslog, check the app's CPU and memory, screenshot, record video, connect the app to local services or a private tunnel, access a server inside the simulator through localhost, play a video file as the camera, send all traffic through the user's proxy and trust its CA, block domains, set the clipboard, read and write user defaults, post notifications, grant privacy permissions without prompts, wipe the keychain, rotate the device, and run timed action chains. Use after a build (from any builder) when the user wants to see, test, or interact with their app on a simulator, or says 'show me a screenshot', 'tap', 'run the UI test', 'record a video', 'read the logs', 'how much memory does it use', 'is it using too much CPU', 'connect localhost', 'reach my local server from the simulator', 'route all traffic through my proxy', 'trust my CA', 'block this site', 'mock the camera', 'paste into the app', 'change the language', 'simulate Face ID', 'grant camera access', 'skip the permission prompt', 'log out by clearing the keychain', 'rotate to landscape', or 'launch on simulator'. To build the app first, use limrun-xcode-bazel (Bazel workspaces) or limrun-xcode (xcodebuild projects)."
+description: "Drive an app on a Limrun cloud iOS simulator: launch, tap, type, read the accessibility tree, screenshot, record video, read app logs and syslog, check CPU and memory, reach local servers or a private tunnel, route traffic through a proxy and trust its CA, block domains, mock the camera, set the clipboard and user defaults, post notifications, grant permissions without prompts, wipe the keychain, save simulator state, rotate, and run timed action chains. Use after any build when the user wants to see, test, or interact with their app on a simulator, or says 'launch on simulator', 'show me a screenshot', 'tap', 'run the UI test', 'record a video', 'read the logs', 'how much memory does it use', 'reach my local server from the simulator', 'route traffic through my proxy', 'mock the camera', 'grant camera access', 'simulate Face ID', 'change the language', or 'rotate to landscape'. To build the app first, use limrun-bazel (Bazel workspaces) or limrun-xcode (xcodebuild projects)."
 user-invocable: true
 effort: high
 ---
@@ -26,6 +26,21 @@ Install if needed: `npm install --global lim`. Auth is `lim login` or
 `LIM_API_KEY` (it may already be set in the user's environment even when `.env` and the shell do not show it; check before asking for it). The CLI is the source of truth:
 the commands in this skill are verified, but if a flag errors or you need one
 not shown here, check `lim ios <subcommand> --help` instead of guessing.
+
+## Report Limrun problems
+
+When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
+the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
+`submit-feedback` tool; they send the same report. Skip it when the task went fine
+or the problem is in the user's own app or code.
+
+```bash
+lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
+  --task "What the user asked for" --kind broken --impact blocked
+```
+
+`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
+`worked_around` or `friction`.
 
 ## Choose the device model and iOS version
 
@@ -214,7 +229,7 @@ resolves on its own. When controlling multiple instances, always pass `--id`.
 
 To connect a local tool to an HTTP server running inside the simulator, use
 `lim ios forward <local-port>:<remote-port>` and keep it running. The tool connects to `http://127.0.0.1:<local-port>`; the CLI handles
-Limrun authentication. See [port forwarding](https://docs.limrun.com/docs/ios/run-simulator#access-a-server-inside-the-simulator)
+Limrun authentication. See [port forwarding](https://docs.limrun.com/ios/run-simulator#access-a-server-inside-the-simulator)
 for server requirements and examples.
 
 ## Reaching services on the local machine
@@ -765,7 +780,37 @@ lim ios keychain reset
 ```
 
 To keep a logged-in state for later instances instead, save the keychain with
-`lim ios keychain save` and apply it with `lim ios keychain restore`.
+`lim ios keychain save` and apply it with `lim ios keychain restore`, or keep
+the whole app state with a simulator snapshot (next section).
+
+## Keep app state between simulators
+
+A simulator snapshot keeps the installed apps, their data, app group
+containers, the keychain and privacy permissions under a key. Create with the
+key to restore it before the instance is ready; the instance saves back to the
+key when it terminates:
+
+```bash
+lim ios create --snapshot-key myapp-signed-in   # prints the restore result: empty, restored or failed
+# install the app, sign in, set up data
+lim ios delete                                   # saves the snapshot
+```
+
+The next `lim ios create --snapshot-key myapp-signed-in` starts with the app
+installed and signed in. Keys are shared by the organization and the last save
+wins. A restore needs the same iOS major version; leave `--os-version` unset to
+get the saved one. After a failed restore the CLI warns that saving is disabled,
+so the previous snapshot stays. With `--xcode`, `--snapshot-key` still names the
+simulator snapshot; the Xcode sandbox's disk snapshot takes
+`--xcode-snapshot-key`.
+
+Manage saved snapshots:
+
+```bash
+lim ios snapshot list --prefix myapp-
+lim ios snapshot get myapp-signed-in
+lim ios snapshot delete myapp-signed-in
+```
 
 ## Orientation and hardware keys
 
