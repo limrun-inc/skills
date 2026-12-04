@@ -44,8 +44,9 @@ Install the CLI with `npm install --global lim` if needed. The CLI needs
 and secret read permission for builds that use it.
 
 Apple sign-in requires an interactive terminal. After the user signs in, other
-`lim ios apple` actions on the same computer reuse the session for 15 minutes
-without prompting, even from a non-interactive shell; the session is never
+`lim ios apple` actions from any shell of the same user on that computer, including
+the agent's non-interactive shell, reuse the session for 15 minutes without
+prompting; the session is never
 saved. If the agent runs in a remote sandbox or cannot let the user enter
 credentials privately, give the user the command from `missing` to run on their
 own computer. Once it completes, the key is in the organization's secret

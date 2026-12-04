@@ -10,7 +10,8 @@ Portal and App Store Connect actions need an Apple session; a saved API key
 cannot authorize them. The first action, or `lim ios apple auth`, asks the user
 for the password and verification code in a terminal. The session then stays
 open for 15 minutes on that computer, so later `lim ios apple` actions there run
-without prompting, including from a non-interactive shell. After 15 minutes the
+without prompting from any shell of the same user, including the agent's
+non-interactive shell. After 15 minutes the
 next action asks again. If an action fails because Apple sign-in requires an
 interactive terminal, ask the user to run `lim ios apple auth` in their own
 terminal on the same computer, then retry. A session on the user's computer
