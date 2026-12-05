@@ -1,0 +1,29 @@
+# Limrun
+
+Limrun gives agents instant iOS simulators and Android emulators in the cloud. Create a device in seconds, pre-install apps by name or URL, drive it through screenshots and the accessibility tree, and delete it when done. Remote Xcode and Gradle build services compile your code for the cloud devices, and the bundled skills teach the exact CLI procedures.
+
+Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from `LIM_API_KEY`, or run `lim login`.
+
+## Skills
+
+- `limrun-xcode`
+- `limrun-ios-simulator`
+- `limrun-expo-development`
+- `limrun-detox-testing`
+- `limrun-maestro-testing`
+- `limrun-xcode-bazel`
+- `limrun-bazel`
+- `limrun-gradle`
+- `limrun-android-emulator`
+- `limrun-access-tokens`
+- `limrun-macos`
+- `limrun-app-store-connect`
+- `limrun-play-console`
+
+## Agent
+
+- `limrun-device-tester` runs an app flow on a cloud device and reports pass or fail, so screenshots stay out of the main conversation.
+
+The skills drive Limrun through the [`lim` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at `https://mcp.limrun.com/mcp`, which signs in with OAuth on first use.
+
+Generated from [limrun-inc/skills](https://github.com/limrun-inc/skills); edit the skills there.
