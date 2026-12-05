@@ -193,7 +193,7 @@ function buildManifests() {
         websiteURL: dist.homepage,
         privacyPolicyURL: dist.interface.privacyPolicyURL,
         termsOfServiceURL: dist.interface.termsOfServiceURL,
-        defaultPrompt: [dist.interface.defaultPrompt],
+        defaultPrompt: [dist.interface.suggestedPrompts[0]],
         brandColor: dist.brandColor,
         logo: dist.icon,
         screenshots: [],
@@ -210,6 +210,27 @@ function buildManifests() {
       repository: dist.repository,
       logo: dist.icon.replace(/^\.\//, ''),
       keywords: dist.keywords,
+      mcpServers: {
+        [dist.mcpServerName]: { url: dist.mcpUrl },
+      },
+    },
+    // Antigravity reads its manifest from this folder in a repo that serves
+    // several agents, and the MCP server from mcp_config.json at the root.
+    '.antigravity-plugin/plugin.json': {
+      $schema: 'https://antigravity.google/schemas/v1/plugin.json',
+      name: dist.name,
+      displayName: dist.displayName,
+      version: dist.version,
+      description: dist.description,
+      logo: dist.icon.replace(/^\.\//, ''),
+      suggestedPrompts: dist.interface.suggestedPrompts,
+      author: dist.author,
+      homepage: dist.homepage,
+      repository: dist.repository,
+      license: dist.license,
+      keywords: dist.keywords,
+    },
+    'mcp_config.json': {
       mcpServers: {
         [dist.mcpServerName]: { url: dist.mcpUrl },
       },
@@ -233,6 +254,8 @@ function main() {
   const dist = readJson(path.join(repoRoot, 'distribution.json'));
   const skillNames = readJson(path.join(repoRoot, 'catalog.json')).skills.map((skill) => skill.name);
   const files = buildDirectoryPlugin(dist, skillNames);
+  // The Antigravity Marketplace shows this README on the plugin's page.
+  files['.antigravity-plugin/README.md'] = directoryPluginReadme(dist, skillNames);
   for (const [relPath, contents] of Object.entries(buildManifests())) {
     files[relPath] = `${JSON.stringify(contents, null, 2)}\n`;
   }
