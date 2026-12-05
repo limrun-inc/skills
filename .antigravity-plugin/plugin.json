@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "limrun",
   "displayName": "Limrun",
-  "version": "0.4.45",
+  "version": "0.4.46",
   "description": "Cloud iOS simulators and Android emulators your agent can create, drive, and throw away.",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
