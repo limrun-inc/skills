@@ -1,6 +1,6 @@
 ---
 name: limrun-gradle
-description: "Build an Android app on a remote Gradle sandbox with `lim gradle build` instead of local Gradle or Android Studio, from any environment (Linux, Windows, macOS, VM, container). Use when the user wants to build an APK or AAB, sign a release with an upload key, prepare a Play Store publish, inspect build logs, reuse Gradle caches across sandboxes with disk snapshots, or select sandbox tools and run shell commands, for native Android projects, React Native, and Expo. To run, tap, screenshot, or otherwise interact with the built APK on an emulator, use limrun-android-emulator. For iOS builds, use limrun-xcode or limrun-expo-development."
+description: "Build an Android app on a remote Gradle sandbox with `lim gradle build` instead of local Gradle or Android Studio, from any environment (Linux, Windows, macOS, VM, container). Use when the user wants to build an APK or AAB, sign a release with an upload key, prepare a Play Store publish, inspect build logs, reuse Gradle caches across sandboxes with disk snapshots, reach private repositories or build caches through a private tunnel, or select sandbox tools and run shell commands, for native Android projects, React Native, and Expo. To run, tap, screenshot, or otherwise interact with the built APK on an emulator, use limrun-android-emulator. For iOS builds, use limrun-xcode or limrun-expo-development."
 user-invocable: true
 effort: high
 ---
@@ -140,6 +140,26 @@ lim gradle build . \
 Remote `~/` targets the sandbox home; other destinations are workspace-relative.
 Repeat the flags on later syncs to retain the files. Pass `--env` for environment
 variables referenced by the configuration.
+
+## Private networks
+
+When a Maven repository or the Gradle build cache is reachable only inside the
+user's network or VPN, name a private tunnel. An organization admin creates it in
+the console under Network, and `lim tunnel run` keeps its connector running on a
+machine inside that network:
+
+```bash
+lim gradle build . --tunnel corp-network
+```
+
+`lim gradle create`, `build`, `sync`, and `run` accept `--tunnel`; it cannot be
+combined with `--id`. The sandbox becomes ready once the tunnel attaches, and
+`build`, `sync`, and `run` reuse the last sandbox only when it names the same
+tunnel. Builds and commands reach the tunnel's hosts through an HTTP proxy:
+Gradle and its wrapper through JVM proxy properties in `GRADLE_OPTS`, and curl,
+npm, and git through `HTTPS_PROXY`. A proxy the build sets itself, through
+`--env` or `systemProp` in `gradle.properties`, takes precedence. Connections
+that ignore proxy settings, such as JDBC or git over SSH, never reach the tunnel.
 
 ## Detached builds and logs
 
