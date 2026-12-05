@@ -115,5 +115,6 @@ Apple credential, delete its secret by the name the listing shows:
 lim secret delete YOUR_TEAM_ID/APP_STORE_CONNECT_API_KEY
 ```
 
-Deleting a secret does not revoke access at Apple. To revoke it there, the user
-revokes the API key in App Store Connect.
+Deleting a secret does not revoke access at Apple. When the user asks to revoke
+the key there too, run `lim ios apple revoke-api-key --team-id YOUR_TEAM_ID --id KEY_ID`
+with the `keyId` the listing shows. Revoking cannot be undone.

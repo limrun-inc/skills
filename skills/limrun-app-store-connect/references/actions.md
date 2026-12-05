@@ -41,7 +41,7 @@ team's provider before operating.
 | Certificates | `list-certificates`, `create-certificate`, `download-certificate`, `delete-certificate`, `ensure-certificate` |
 | Provisioning profiles | `list-profiles`, `create-profile`, `get-profile`, `regenerate-profile`, `download-profile`, `delete-profile`, `save-profile`, `inspect-profile` |
 | Developer service keys | `list-developer-keys`, `create-developer-key`, `get-developer-key`, `download-developer-key`, `revoke-developer-key` |
-| App Store Connect API keys | `list-api-keys`, `create-api-key` |
+| App Store Connect API keys | `list-api-keys`, `create-api-key`, `revoke-api-key` |
 | App Store Connect accounts and apps | `get-issuer-id`, `get-provider-id`, `list-vendor-numbers`, `find-app`, `create-app`, `ensure-app` |
 | Local signing material | `generate-signing-key`, `export-certificate-p12` |
 
