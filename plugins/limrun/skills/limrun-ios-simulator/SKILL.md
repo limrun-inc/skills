@@ -27,8 +27,9 @@ Install if needed: `npm install --global lim`. Auth is `lim login` or
 the commands in this skill are verified, but if a flag errors or you need one
 not shown here, check `lim ios <subcommand> --help` instead of guessing.
 
-Element commands live under `lim ios ax`: `tree`, `focused`, `tap` and
-`set-value`. If `lim ios ax` is unknown, run `npm install --global lim@latest`.
+Element commands live under `lim ios ax`: `tree`, `focused`, `tap`,
+`set-value`, `increment`, `decrement`, `action`, `custom-action`,
+`scroll-page` and `wait-for`. If `lim ios ax` is unknown, run `npm install --global lim@latest`.
 The old names `element-tree`, `focused-element`, `tap-element` and `set-text`
 still work.
 
@@ -309,6 +310,24 @@ lim ios scroll down --amount 300                       # from the screen center
 lim ios scroll down --amount 300 --coordinate 200,400  # from a specific point
 lim ios swipe --from 200,600 --to 200,200              # explicit drag; --duration 800 for a slower, precise one
 ```
+
+Accessibility actions act on an element by the same selector flags, without a
+touch:
+
+```bash
+lim ios ax action cancel --ax-label "Edit Profile"     # escape: dismisses a sheet or modal, or goes back
+lim ios ax action scrollToVisible --ax-label "Terms"   # also press, increment, decrement
+lim ios ax increment --type Stepper                    # also decrement
+lim ios ax custom-action Delete --ax-label "Invoice 42"
+lim ios ax scroll-page down --type Table               # one page: up, down, left or right
+lim ios ax wait-for --ax-label "Saved" --timeout 20    # --gone waits until nothing matches
+```
+
+`custom-action` takes a name from the element's `custom_actions` in the tree,
+such as a list row's swipe actions (`Delete`, `Archive`), so no swipe is
+needed. An action the element doesn't support fails with `action_failed`;
+`wait-for` fails with `timeout` (default 10 s, max 60 s). Use `wait-for`
+instead of `sleep` after a tap that loads or navigates.
 
 After every interaction, re-run `ax tree` to confirm the UI transitioned.
 No sleep is needed between a tap and `ax tree`; the tap blocks until done.
