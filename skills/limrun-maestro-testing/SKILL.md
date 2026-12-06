@@ -145,7 +145,7 @@ deriving that URL.
   first app load.
 - Text selectors match the element's accessibility label, and on iOS a label
   often folds in sibling content (icon names, adjacent text) or non-breaking
-  spaces. Read the exact label with `lim ios element-tree` before writing the
+  spaces. Read the exact label with `lim ios ax tree` before writing the
   selector instead of guessing from what the screen shows.
 
 ## Validation signals
@@ -158,7 +158,7 @@ deriving that URL.
 - Maestro itself prints several JDK `WARNING` lines (reflection, native
   access) on every run; they are benign upstream noise, not Limrun errors.
 - Flow failures print Maestro's own debug output directory with screenshots
-  and the UI hierarchy; `lim ios element-tree --id <ios-id>` shows the live
+  and the UI hierarchy; `lim ios ax tree --id <ios-id>` shows the live
   screen when debugging selectors.
 
 ## Cleanup

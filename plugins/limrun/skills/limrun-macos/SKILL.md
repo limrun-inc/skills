@@ -1,6 +1,6 @@
 ---
 name: limrun-macos
-description: "Create and drive Limrun macOS instances (full macOS virtual machines in the cloud) with `lim macos` or the SDKs: run shell commands, sync folders and push or pull files, open SSH, list, launch and stop apps, read app logs, check app CPU and memory, screenshot, click, type and scroll on the desktop, record the screen or speaker, forward ports into the VM, reach local services through a tunnel, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Mac, a macOS VM or desktop, to run something on a remote Mac, test a Mac app's UI, or embed a macOS desktop stream in their own web app. To build an iOS or Mac app, use limrun-xcode (it installs Mac builds on an attached macOS instance); to run an iOS app, use limrun-ios-simulator."
+description: "Create and drive Limrun macOS instances (full macOS virtual machines in the cloud) with `lim macos` or the SDKs: run shell commands, sync folders and push or pull files, open SSH, list, launch and stop apps, read app logs, check app CPU and memory, screenshot, click, type and scroll on the desktop, read the accessibility element tree and act on elements, windows and menu bar items by selector, record the screen or speaker, forward ports into the VM, reach local services through a tunnel, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Mac, a macOS VM or desktop, to run something on a remote Mac, test a Mac app's UI, or embed a macOS desktop stream in their own web app. To build an iOS or Mac app, use limrun-xcode (it installs Mac builds on an attached macOS instance); to run an iOS app, use limrun-ios-simulator."
 user-invocable: true
 ---
 
@@ -25,7 +25,8 @@ Install if needed: `npm install --global lim`. These commands need `lim`
 is `lim login` or `LIM_API_KEY` (it may already be set in the user's
 environment even when `.env` and the shell do not show it; check before asking
 for it). If a flag errors or you need one not shown here, check
-`lim macos <subcommand> --help` instead of guessing.
+`lim macos <subcommand> --help` instead of guessing. `lim macos ax` needs a
+newer `lim`; if it is unknown, update to the latest.
 
 Commands that act on one instance default to the last macOS instance created
 in the current workspace. `get` and `delete` take the ID as an argument; the
@@ -161,8 +162,8 @@ lim macos drag --from 200,300 --to 600,300 --duration 500   # alias: swipe
 `press-key` takes a letter or digit, `enter`, `tab`, `space`, `backspace`,
 `forwarddelete`, `escape`, arrow keys, `home`, `end`, `pageup`, `pagedown`,
 `f1`-`f12`, with repeatable `--modifier shift|control|option|command`. Click a
-text field before `type`. There is no accessibility element tree on macOS;
-locate things from screenshots.
+text field before `type`. To find things by name instead of by pixel, use the
+element tree ("Act on elements" below).
 
 To type a password or token stored as a Limrun secret:
 
@@ -181,6 +182,68 @@ keychain's to read a saved item), drive the guest up to the prompt and run
 prompt in front, presses Return and waits for the prompt to close. It fails
 when no prompt is on the screen or the prompt refuses the password. Take a
 screenshot afterwards and carry on.
+
+## Act on elements
+
+`lim macos ax` reads the frontmost app's accessibility tree and acts on its
+elements by selector, as on iOS. Prefer it over coordinates: it doesn't depend
+on layout, and most actions don't move the mouse.
+
+```bash
+lim macos ax tree --json > tree.json          # --visible-only for a smaller tree
+lim macos ax focused                          # where typed text goes
+lim macos ax tap --type Button --ax-label "Save"
+lim macos ax set-value "user@example.com" --ax-unique-id emailField   # no key events
+lim macos ax set-value "notes" --focused
+lim macos ax increment --type Slider          # also decrement
+```
+
+The tree starts at any system prompt in front of the app. Each element has
+`type` (the role without `AX`, such as `Button`, `TextField`, `Row`, `Window`),
+`AXLabel`, `title`, `AXValue`, `AXUniqueId` when the app sets one, `enabled`,
+`actions`, and a `frame` in screenshot pixels. Selector flags are
+`--ax-unique-id`, `--ax-label`, `--ax-label-contains`, `--type`, `--title`,
+`--title-contains` and `--ax-value`. Every flag given must match, and exactly
+one element must match; otherwise the command fails and says why. Copy values
+from the tree; the tree can be large, so search it with `jq` or `grep`.
+
+`actions` lists what an element supports. Run standard actions with
+`ax action` (`press`, `increment`, `decrement`, `confirm`, `cancel`, `raise`,
+`showMenu`, `pick`, `scrollToVisible`, `showAlternateUI`, `showDefaultUI`) and
+app-defined ones with `ax custom-action`:
+
+```bash
+lim macos ax action showMenu --type Row --ax-label-contains "Invoice"
+lim macos ax custom-action Archive --type Row --ax-label-contains "Invoice"
+lim macos ax focus --ax-unique-id emailField
+lim macos ax select --type Row --ax-label "Documents"    # --deselect clears it
+lim macos ax expand --type Row --ax-label "Documents"    # also collapse
+```
+
+Text ranges count UTF-16 code units. Without selector flags these act on the
+focused element:
+
+```bash
+lim macos ax find-text "invoice" --ignore-case   # location, length and frame of each match
+lim macos ax select-text 12 7
+lim macos ax replace-text "receipt"
+```
+
+Menus, windows, and waiting:
+
+```bash
+lim macos ax menu                                # the frontmost app's menu bar, with shortcuts
+lim macos ax menu File --list
+lim macos ax menu File "Export as PDF..."        # presses it without opening the menus
+lim macos ax window-frame 0,25,1280,775 --type Window
+lim macos ax window-state fullScreen --type Window   # minimized, fullScreen or normal
+lim macos ax wait-for --type Sheet --timeout 20  # --gone waits until nothing matches
+```
+
+Use `ax menu` for menu bar commands rather than clicking through menus. Use
+`ax wait-for` instead of `sleep` after an action that opens a window or sheet.
+An element missing from the tree (some custom-drawn views) still needs
+`lim macos tap` at coordinates from a screenshot.
 
 ## Apps and logs
 
@@ -333,11 +396,24 @@ The guest client also has `sync`, `pushFile`, `pull`, `listFiles`,
 `addCaCertificate`, and `restoreSnapshot` (the instance's role then needs
 `asset:name/<key>*:read` and create, upload and update on `asset:name/<key>`).
 
+Element methods match the CLI: `elementTree`, `focusedElement`, `tapElement`,
+`setElementValue`, `incrementElement`, `decrementElement`, and `ax*` methods
+such as `axPress`, `axAction`, `axCustom`, `axFocus`, `axSelect`,
+`axSelectText`, `axReplaceText`, `axFindText`, `axSetFrame`,
+`axSetWindowState`, `axSelectMenuItem`, `axListMenuItems` and
+`axWaitForElement`:
+
+```ts
+await guest.tapElement({ type: 'Button', AXLabel: 'Save' });
+await guest.axSelectMenuItem(['File', 'Export as PDF…']);
+await guest.axWaitForElement({ type: 'Sheet' }, { gone: true, timeoutMs: 20_000 });
+```
+
 Go (v0.15.0+) uses `client.MacosInstances` with `New`, `List`, `Get`,
 `Update`, `Delete`, and `CreateClient(instance)`, which returns a
 `macos.Client` with the same calls in Go style (`Run`, `Sync`, `PushFile`,
-`Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `RestoreSnapshot`, and so
-on), except speaker recording and listing apps. Call `Close()` when done. Python has no macOS client; use the CLI.
+`Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `RestoreSnapshot`,
+`ElementTree`, `TapElement`, `AXAction`, `AXSelectMenuItem`, and so on), except speaker recording and listing apps. Call `Close()` when done. Python has no macOS client; use the CLI.
 
 ## Show the desktop in a web app
 

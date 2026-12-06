@@ -143,7 +143,7 @@ Then launch with `lim ios launch-app <bundle-id> --runtime detox ...` and run `n
 - App connected: `detox run-server` logs `role:"app"` and `appConnected:true`.
 - Tester connected: the same session reaches `testerConnected:true, appConnected:true`.
 - Runtime loaded: the app connects to the mediator after the `--runtime detox` launch.
-- UI visible: `lim ios element-tree --id <ios-id>` shows the expected app screen.
+- UI visible: `lim ios ax tree --id <ios-id>` shows the expected app screen.
 
 ## Gotchas
 
@@ -151,7 +151,7 @@ Then launch with `lim ios launch-app <bundle-id> --runtime detox ...` and run `n
 - `--detox-version` should match the local `detox` package version used by the tester. If omitted, `lim ios launch-app` resolves it from the current working directory; pass it explicitly when running outside the Detox project.
 - Unsupported bundled Detox versions should fail with a clear supported-version list.
 - `Cannot forward the message to the Detox client` can simply mean the app connected before the tester did.
-- For SwiftUI, prefer stable accessibility identifiers, e.g. `.accessibilityIdentifier("greetingText")` with `by.id('greetingText')`; `by.text(...)` can miss labels that appear in `lim ios element-tree`.
-- Debug failures by checking `lim ios element-tree --id <ios-id>` first, then mediator logs for app/tester connection state.
+- For SwiftUI, prefer stable accessibility identifiers, e.g. `.accessibilityIdentifier("greetingText")` with `by.id('greetingText')`; `by.text(...)` can miss labels that appear in `lim ios ax tree`.
+- Debug failures by checking `lim ios ax tree --id <ios-id>` first, then mediator logs for app/tester connection state.
 - Cleanup manual runs by stopping `detox run-server`, running `lim ios tunnel stop --id <ios-id>`, and deleting the instance with `lim ios delete <ios-id>` (`--id` is not valid for delete).
 - This does not make Detox own the iOS lifecycle; prepare or reuse the Limrun instance separately.
