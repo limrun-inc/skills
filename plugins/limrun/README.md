@@ -17,6 +17,8 @@ Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from `LIM
 - `limrun-android-emulator`
 - `limrun-access-tokens`
 - `limrun-macos`
+- `limrun-app-store-connect`
+- `limrun-play-console`
 
 ## Agent
 

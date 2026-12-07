@@ -17,6 +17,12 @@ The `lim` CLI installs the skills into whichever agent you use and keeps them up
 lim skills install
 ```
 
+To connect store accounts for publishing from your computer, install the [App Store Connect skill](skills/limrun-app-store-connect/SKILL.md), the [Google Play Console skill](skills/limrun-play-console/SKILL.md), or both:
+
+```bash
+lim skills install --skills limrun-app-store-connect --skills limrun-play-console
+```
+
 ### Alternatives
 
 If you prefer your agent's own plugin or skills mechanism:
@@ -31,6 +37,12 @@ If you prefer your agent's own plugin or skills mechanism:
 
 The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.com/mcp`
 (OAuth sign-in on first use, or set an org API key as a bearer token).
+
+## Privacy and support
+
+Limrun's [Privacy Policy](https://limrun.com/privacy) and [Terms of Service](https://limrun.com/terms)
+cover the MCP server and the `lim` CLI. For help, see [Limrun support](https://docs.limrun.com/support)
+or open an issue in this repository.
 
 ## Maintaining
 

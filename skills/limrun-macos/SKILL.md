@@ -71,7 +71,7 @@ Other flags:
 - `--reuse-if-exists`: return an existing instance with matching labels
   instead of creating a new one. Its permissions stay unchanged.
 - `--permission <permission>`: repeatable asset permission for the instance.
-- `--snapshot-key`, `--snapshot-restore-keys`: see [Keep the disk](#keep-the-disk-between-instances).
+- `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
   the instance becomes ready; headers go on every inspected request.
@@ -164,6 +164,24 @@ lim macos drag --from 200,300 --to 600,300 --duration 500   # alias: swipe
 text field before `type`. There is no accessibility element tree on macOS;
 locate things from screenshots.
 
+To type a password or token stored as a Limrun secret:
+
+```bash
+lim macos type -- "$(lim secret read app/password)"
+```
+
+Keep the quotes and the `--`: without `--`, a value starting with `-` fails
+as an unknown flag and the error prints the value. `$(...)` drops trailing
+newlines. Never echo the value or type it into a shell in the guest.
+
+When macOS asks for a password (an administrator's to install a package, run a
+script with administrator privileges or change a privacy setting, or the
+keychain's to read a saved item), drive the guest up to the prompt and run
+`lim macos accept-auth-dialog`. The instance types `limrun`/`limrun` into the
+prompt in front, presses Return and waits for the prompt to close. It fails
+when no prompt is on the screen or the prompt refuses the password. Take a
+screenshot afterwards and carry on.
+
 ## Apps and logs
 
 ```bash
@@ -241,6 +259,7 @@ lim macos ca add ./proxy-ca.pem
 ```bash
 lim macos create --snapshot-key my-mac                     # restore my-mac if saved, save on exit
 lim macos create --snapshot-key mac/feature --snapshot-restore-keys "mac/feature,mac/main"
+lim macos create --snapshot-key my-mac --snapshot-exclude-paths "~/**/node_modules,~/MyApp/.env"
 lim macos delete --wait-snapshot                           # wait until the save publishes
 lim macos snapshot list --prefix mac/
 lim macos snapshot get my-mac
@@ -251,7 +270,10 @@ A snapshot keeps every file the VM changed (home directory, installed apps and
 tools). Restore keys are tried in order, exact name first, then the newest name
 with that prefix; a snapshot from another macOS build is skipped. If nothing
 restores, the instance starts clean and `create` prints why. The CLI grants
-the instance the asset permissions it needs.
+the instance the asset permissions it needs. `--snapshot-exclude-paths` leaves
+files or folders out of the save (absolute or home-relative; `*`, `?`, `[...]`
+within a segment, `**` for any depth; case-insensitive); a restore leaves those
+paths as the new instance has them.
 
 ## List, get, and delete
 
