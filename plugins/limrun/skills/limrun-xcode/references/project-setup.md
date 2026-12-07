@@ -1,0 +1,111 @@
+# Project setup
+
+## Disk snapshots
+
+Reuse source files, dependencies, and DerivedData across Xcode instances.
+
+CLI **0.35.1 and earlier** use `--cache-*` instead of `--snapshot-*`, and
+`--wait-cache` instead of `--wait-snapshot`. The snapshot rename preserves
+the old flags as aliases.
+
+From the project directory, create with a snapshot key, build, then delete:
+
+```bash
+XCODE_ID=$(lim xcode create --snapshot-key myapp-main --quiet)
+lim xcode build . --id "$XCODE_ID" --scheme MyApp
+lim xcode delete "$XCODE_ID" --wait-snapshot
+```
+
+The first run starts cold; later runs restore the saved snapshot. Termination
+saves it after a successful build with no later sync, replacing the previous
+snapshot under that key. `--wait-snapshot` waits for the save and reports its
+result. In CI, run deletion in a cleanup step even if the build fails.
+
+Leave `--snapshot-paths` unset to save the whole workspace. Keep the project
+folder's name unchanged between runs. Use separate keys per project, Xcode
+version, and concurrent CI job.
+
+For branch fallbacks, add `--snapshot-restore-keys "myapp-pr51,myapp-main"`
+at creation. Each entry tries an exact match, then the newest matching literal
+prefix, before moving to the next entry. Without this flag, the save key is
+also the restore key. Pass only restore keys to reuse a snapshot without saving.
+
+Configure snapshots at creation. Restore keys and paths stay fixed.
+On an existing instance, `build --snapshot-key` can only bind an unassigned
+save key if snapshots were already enabled; it does not restore or enable them.
+
+When `lim ios create --xcode` creates the sandbox, its snapshot flags are
+`--xcode-snapshot-key`, `--xcode-snapshot-restore-keys`, `--xcode-snapshot-ttl`,
+`--xcode-snapshot-paths` and `--no-xcode-snapshot`. There, `--snapshot-key`
+names the simulator snapshot (installed apps and their data), not the build
+workspace.
+
+See the [disk snapshot guide](https://docs.limrun.com/ios/snapshots) for skipped
+saves, cold builds, and SDK usage.
+
+## Private dependency credentials
+
+Copy existing credential files with `--additional-file`, also supported by `sync`:
+
+```bash
+lim xcode build . \
+  --additional-file "$HOME/.npmrc=~/.npmrc" \
+  --additional-file "$HOME/.netrc=~/.netrc"
+```
+
+Remote `~/` targets the sandbox home; other destinations are workspace-relative.
+Repeat the flags on later syncs to retain the files. Pass `--env` for environment
+variables referenced by the configuration.
+
+## Developer tool versions
+
+After syncing, `lim xcode use` selects tools in the sandbox and installs missing versions.
+Run `lim xcode tools install` for synced project tool selections ([details](https://docs.limrun.com/ios/build-with-xcode)). Use major versions, or major.minor for Ruby, Flutter, and pre-1.0 tools such as Mint.
+
+```bash
+lim xcode tools
+# Node includes npm/npx, Ruby includes gem, Flutter includes Dart, CocoaPods includes cocoapods-patch.
+lim xcode use node@24 pnpm@10 yarn@4 bun@1 ruby@3.3 bundler@4 cocoapods@1 \
+  cmake@3 java@jetbrains-21 corretto@21 flutter@3.44 mint@0.18 \
+  xcodegen@2 xcbeautify@3 zsign@1
+lim xcode tools install
+lim xcode use --cwd apps/mobile node@24
+lim xcode tools install --cwd apps/mobile
+lim xcode run -- mise use --pin node@24.5.0
+```
+
+## Download sandbox files
+
+Use `lim xcode pull-file <remote-path> [destination] --id <instance-ID>`.
+Paths can be absolute or relative to the synced project root.
+Never use build or run logs to transfer files, including text, binary, or base64 content.
+Wait for the command writing the file to finish. Archive directories first,
+and download before deleting the instance.
+
+## Generated Xcode projects (XcodeGen)
+
+If the repo has a `project.yml` and the `.xcodeproj` is gitignored, do not run
+xcodegen locally and do not treat the missing project as an error. The remote
+sandbox generates the project from `project.yml` before building:
+
+```bash
+lim xcode build .
+```
+
+The spec is found at the repo root or one directory down (like `ios/`), no
+flags needed. The project regenerates on every build, so `project.yml` edits
+take effect by just rebuilding. A committed or force-synced `.xcodeproj`
+always wins: the sandbox only generates when the sync didn't supply one.
+
+If the repo's codegen produces gitignored inputs the build needs (a generated
+local Swift package, config-derived sources), run that step locally first and
+force-sync its output with `--include`:
+
+```bash
+make generate   # or whatever the repo's codegen step is
+lim xcode build . --include '^ios/GeneratedKit/'
+```
+
+`--include` takes a regular expression like `--ignore`, not gitignore syntax.
+To reach files under a directory that is ignored as a whole, the pattern must
+also match the directory path itself, as above.

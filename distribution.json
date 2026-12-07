@@ -1,7 +1,7 @@
 {
   "name": "limrun",
   "displayName": "Limrun",
-  "version": "0.4.40",
+  "version": "0.4.47",
   "description": "Cloud iOS simulators and Android emulators your agent can create, drive, and throw away.",
   "author": {
     "name": "Limrun",
@@ -31,7 +31,11 @@
     "shortDescription": "Build and test mobile apps on cloud iOS simulators and Android emulators",
     "tagline": "Cloud iOS simulators and Android emulators",
     "longDescription": "Limrun gives agents instant iOS simulators and Android emulators in the cloud. Create a device in seconds, pre-install apps by name or URL, drive it through screenshots and the accessibility tree, and delete it when done. Remote Xcode and Gradle build services compile your code for the cloud devices, and the bundled skills teach the exact CLI procedures.",
-    "defaultPrompt": "Create a cloud iOS simulator or Android emulator, build my app for it, install it, and drive it through a test flow",
+    "suggestedPrompts": [
+      "Create a cloud iOS simulator or Android emulator, build my app for it, install it, and drive it through a test flow",
+      "Open my Expo app in Expo Go on a cloud iPhone and check the login screen",
+      "Run my Android app on a cloud emulator and screenshot the home screen"
+    ],
     "capabilities": [
       "Interactive",
       "Read",
