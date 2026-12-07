@@ -27,6 +27,12 @@ Install if needed: `npm install --global lim`. Auth is `lim login` or
 the commands in this skill are verified, but if a flag errors or you need one
 not shown here, check `lim ios <subcommand> --help` instead of guessing.
 
+Element commands live under `lim ios ax`: `tree`, `focused`, `tap`,
+`set-value`, `increment`, `decrement`, `action`, `custom-action`,
+`scroll-page` and `wait-for`. If `lim ios ax` is unknown, run `npm install --global lim@latest`.
+The old names `element-tree`, `focused-element`, `tap-element` and `set-text`
+still work.
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -142,13 +148,13 @@ The reliable recipe when that happens:
 
 ```bash
 lim xcode get                          # shows the attached simulator's ID
-lim ios element-tree --id <that-id>    # pass --id to EVERY lim ios command
+lim ios ax tree --id <that-id>         # pass --id to EVERY lim ios command
 ```
 
 `lim xcode get` is the dependable source for the attached simulator's ID
 (`lim ios list` also works). Once you have it, pass `--id <ios-instance-id>` to
 all `lim ios` calls for the rest of the session (screenshot, tap, type,
-element-tree, record). Alternatively, `git init` the project so the workspace
+ax tree, record). Alternatively, `git init` the project so the workspace
 resolves on its own. When controlling multiple instances, always pass `--id`.
 
 ## Accessing HTTP servers inside the simulator
@@ -243,7 +249,7 @@ changed, plus a quick smoke test of core flows. Start by reading the element
 tree to see what's on screen before acting:
 
 ```bash
-lim ios element-tree
+lim ios ax tree
 ```
 
 ## Interacting with the app
@@ -252,12 +258,12 @@ Prefer tapping by accessibility id, then by label, then coordinates as a last
 resort:
 
 ```bash
-lim ios tap-element --ax-unique-id startButton
-lim ios tap-element --ax-label "Save"
+lim ios ax tap --ax-unique-id startButton
+lim ios ax tap --ax-label "Save"
 lim ios tap 201 450
 ```
 
-`tap-element` taps with a real synthesized touch. Elements the accessibility
+`ax tap` taps with a real synthesized touch. Elements the accessibility
 tree can see are scrolled into view automatically. A selector that matches
 nothing in the tree fails in about a second; iOS creates list rows lazily, so
 a below-the-fold row often isn't in the tree at all. For those, pass
@@ -269,13 +275,13 @@ scrolling, works on elements without a usable frame).
 **Toolbar / nav-bar items usually can't be tapped by id.** SwiftUI collapses
 toolbar children into a single nav-bar group, and those items report
 `AXUniqueId: null` even when you set `.accessibilityIdentifier(...)` (regular
-content `Button`s do expose it). So `tap-element --ax-unique-id` finds nothing
+content `Button`s do expose it). So `ax tap --ax-unique-id` finds nothing
 for a nav-bar button. Set an `.accessibilityLabel` / `.accessibilityIdentifier`
 anyway for documentation, but to actually tap it, read its `AXFrame` from the
 element tree and tap the center by coordinate:
 
 ```bash
-lim ios element-tree --id <id> | grep -i -A6 -B2 moon   # find the item's AXFrame
+lim ios ax tree --id <id> | grep -i -A6 -B2 moon        # find the item's AXFrame
 lim ios tap <x> <y> --id <id>                           # tap the frame's center
 ```
 
@@ -290,11 +296,11 @@ lim ios press-key @            # shifted symbols work directly
 
 `type` presses real keys, so text delegates fire and the field's own keyboard
 behavior applies (a default text field autocapitalizes the first letter, for
-example). To set a value verbatim with no keyboard behavior, use `set-text`:
+example). To set a value verbatim with no keyboard behavior, use `ax set-value`:
 
 ```bash
-lim ios set-text "P@ssw0rd!" --focused                 # into the focused field
-lim ios set-text "hello" --ax-unique-id emailField     # by selector
+lim ios ax set-value "P@ssw0rd!" --focused              # into the focused field
+lim ios ax set-value "hello" --ax-unique-id emailField  # by selector
 ```
 
 For scrolling and drags:
@@ -305,11 +311,29 @@ lim ios scroll down --amount 300 --coordinate 200,400  # from a specific point
 lim ios swipe --from 200,600 --to 200,200              # explicit drag; --duration 800 for a slower, precise one
 ```
 
-After every interaction, re-run `element-tree` to confirm the UI transitioned.
-No sleep is needed between a tap and `element-tree`; the tap blocks until done.
+Accessibility actions act on an element by the same selector flags, without a
+touch:
 
 ```bash
-lim ios element-tree
+lim ios ax action cancel --ax-label "Edit Profile"     # escape: dismisses a sheet or modal, or goes back
+lim ios ax action scrollToVisible --ax-label "Terms"   # also press, increment, decrement
+lim ios ax increment --type Slider                     # also decrement
+lim ios ax custom-action Delete --ax-label "Invoice 42"
+lim ios ax scroll-page down --type Table               # one page: up, down, left or right
+lim ios ax wait-for --ax-label "Saved" --timeout 20    # --gone waits until nothing matches
+```
+
+`custom-action` takes a name from the element's `custom_actions` in the tree,
+such as a list row's swipe actions (`Delete`, `Archive`), so no swipe is
+needed. An action the element doesn't support fails with `action_failed`;
+`wait-for` fails with `timeout` (default 10 s, max 60 s). Use `wait-for`
+instead of `sleep` after a tap that loads or navigates.
+
+After every interaction, re-run `ax tree` to confirm the UI transitioned.
+No sleep is needed between a tap and `ax tree`; the tap blocks until done.
+
+```bash
+lim ios ax tree
 ```
 
 Chain multiple actions with precise timing via `perform`:
@@ -393,19 +417,19 @@ lim ios delete
 
 - **Instance resolution can miss in a non-git dir.** See "Targeting the right
   instance" above; pass `--id` when in doubt.
-- **`element-tree` can be large.** Pipe through `grep` / `jq` to extract what you
+- **`ax tree` can be large.** Pipe through `grep` / `jq` to extract what you
   need rather than dumping the whole tree into context.
 - **`type` / `perform typeText` may not drive SwiftUI (or React Native) state.**
   Automated text injection sets the field's value through accessibility, which
   does **not** always fire a SwiftUI `@Binding` / `onChange` the way a real
-  keystroke does. Symptom: the text appears in the field (and in `element-tree`),
+  keystroke does. Symptom: the text appears in the field (and in `ax tree`),
   but reactive UI tied to it doesn't update (a send button stays disabled, a
   character counter doesn't move) and submit handlers see empty state. A real
   keyboard on the live stream works. When automating, drive submit through a
   tappable control (a button, a suggestion chip) rather than relying on text
   bound to reactive state, or have the app expose a test affordance.
 - **Toolbar / nav-bar items aren't tappable by id.** See "Interacting with the
-  app" above: read the `AXFrame` from `element-tree` and tap by coordinate.
+  app" above: read the `AXFrame` from `ax tree` and tap by coordinate.
 - **Bundle ID discovery.** If you don't know the bundle ID, run
   `lim ios list-apps` after a successful install.
 - **Build errors are the build skill's job.** If the app isn't installing, the
