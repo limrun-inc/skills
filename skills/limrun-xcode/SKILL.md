@@ -1,6 +1,6 @@
 ---
 name: limrun-xcode
-description: "Build an iOS / Apple app on remote Xcode with `lim xcode build` instead of local xcodebuild, run project commands with `lim xcode run`, or run its XCTest suites with `lim xcode test`, from any environment (Linux, Windows, macOS, VM, container). Use for non-Bazel projects (an `.xcodeproj` / `.xcworkspace`, an XcodeGen `project.yml` with a gitignored project, React Native / Expo native build) when the user wants to build, compile, run code generation or Make targets, test, inspect build logs, reload, produce a preview build, or ship a signed device IPA, or to build a Mac app and run it on a Limrun macOS instance. To run, tap, screenshot, or otherwise interact with the result on a simulator, use limrun-ios-simulator. For Bazel workspaces, use limrun-bazel."
+description: "Build an iOS / Apple app on remote Xcode with `lim xcode build` instead of local xcodebuild, run project commands with `lim xcode run`, or run its XCTest suites with `lim xcode test`, from any environment (Linux, Windows, macOS, VM, container). Use for non-Bazel projects (an `.xcodeproj` / `.xcworkspace`, an XcodeGen `project.yml` with a gitignored project, React Native / Expo native build) when the user wants to build, compile, run code generation or Make targets, test, inspect build logs, reload, produce a preview build, reach private Git servers or package mirrors through a private tunnel, or ship a signed device IPA, or to build a Mac app and run it on a Limrun macOS instance. To run, tap, screenshot, or otherwise interact with the result on a simulator, use limrun-ios-simulator. For Bazel workspaces, use limrun-bazel."
 user-invocable: true
 effort: high
 ---
@@ -162,6 +162,33 @@ separate build/install issues from URL routing:
 ```bash
 lim ios open-url --id <ios-instance-id> '<absolute-url>'
 ```
+
+## Private networks
+
+When Swift packages, pods, or other dependencies are reachable only inside the
+user's network or VPN, name a private tunnel. An organization admin creates it in
+the console under Network, and `lim tunnel run` keeps its connector running on a
+machine inside that network:
+
+```bash
+lim xcode build . --tunnel corp-network
+```
+
+`lim xcode create`, `build`, `test`, `sync`, and `run` accept `--tunnel`; it
+cannot be combined with `--id`. The sandbox becomes ready once the tunnel
+attaches, and `build`, `test`, `sync`, and `run` reuse the last sandbox only when
+it names the same tunnel. Builds and commands reach the tunnel's hosts through an
+HTTP proxy in `HTTP_PROXY` and `HTTPS_PROXY`, which Swift packages cloned with
+git, CocoaPods, curl, npm, and git over HTTPS use. A proxy the build sets itself
+through `--env` takes precedence. These never reach the tunnel:
+
+- Swift package binary targets and registries, which download through URLSession.
+- Git over SSH and other connections that ignore proxy settings.
+- `localhost:<port>` selectors; use a domain selector for the service instead.
+- The simulator that `--ios` attaches; create it with `lim ios create --tunnel`.
+
+On Xcode 26 and earlier, add `-scmProvider system` to an `xcodebuild` started
+with `lim xcode run` so it clones Swift packages with git.
 
 ## Run project commands
 
