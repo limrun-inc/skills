@@ -317,7 +317,7 @@ touch:
 ```bash
 lim ios ax action cancel --ax-label "Edit Profile"     # escape: dismisses a sheet or modal, or goes back
 lim ios ax action scrollToVisible --ax-label "Terms"   # also press, increment, decrement
-lim ios ax increment --type Stepper                    # also decrement
+lim ios ax increment --type Slider                     # also decrement
 lim ios ax custom-action Delete --ax-label "Invoice 42"
 lim ios ax scroll-page down --type Table               # one page: up, down, left or right
 lim ios ax wait-for --ax-label "Saved" --timeout 20    # --gone waits until nothing matches

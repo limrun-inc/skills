@@ -192,9 +192,10 @@ on layout, and most actions don't move the mouse.
 ```bash
 lim macos ax tree --json > tree.json          # --visible-only for a smaller tree
 lim macos ax focused                          # where typed text goes
-lim macos ax tap --type Button --ax-label "Save"
+lim macos ax tap --type Button --ax-label "Save"   # scrolls into view, clicks; --activate ax: no mouse
 lim macos ax set-value "user@example.com" --ax-unique-id emailField   # no key events
 lim macos ax set-value "notes" --focused
+lim macos ax set-value 75 --type Slider       # a number for a slider or stepper
 lim macos ax increment --type Slider          # also decrement
 ```
 
@@ -203,14 +204,17 @@ The tree starts at any system prompt in front of the app. Each element has
 `AXLabel`, `title`, `AXValue`, `AXUniqueId` when the app sets one, `enabled`,
 `actions`, and a `frame` in screenshot pixels. Selector flags are
 `--ax-unique-id`, `--ax-label`, `--ax-label-contains`, `--type`, `--title`,
-`--title-contains` and `--ax-value`. Every flag given must match, and exactly
-one element must match; otherwise the command fails and says why. Copy values
-from the tree; the tree can be large, so search it with `jq` or `grep`.
+`--title-contains` and `--ax-value`, which also matches a number or
+`true`/`false` as the tree shows it. Every flag given must match, and exactly
+one element must match; otherwise the command fails with `element_not_found`
+or `ambiguous_selector`. Copy values from the tree; the tree can be large, so
+search it with `jq` or `grep`.
 
 `actions` lists what an element supports. Run standard actions with
 `ax action` (`press`, `increment`, `decrement`, `confirm`, `cancel`, `raise`,
 `showMenu`, `pick`, `scrollToVisible`, `showAlternateUI`, `showDefaultUI`) and
-app-defined ones with `ax custom-action`:
+app-defined ones with `ax custom-action`. An action the element doesn't list
+fails with `action_failed`:
 
 ```bash
 lim macos ax action showMenu --type Row --ax-label-contains "Invoice"
@@ -233,7 +237,7 @@ Menus, windows, and waiting:
 
 ```bash
 lim macos ax menu                                # the frontmost app's menu bar, with shortcuts
-lim macos ax menu File --list
+lim macos ax menu File --list                    # --bundle-id <id> for another running app
 lim macos ax menu File "Export as PDF..."        # presses it without opening the menus
 lim macos ax window-frame 0,25,1280,775 --type Window
 lim macos ax window-state fullScreen --type Window   # minimized, fullScreen or normal
@@ -241,7 +245,8 @@ lim macos ax wait-for --type Sheet --timeout 20  # --gone waits until nothing ma
 ```
 
 Use `ax menu` for menu bar commands rather than clicking through menus. Use
-`ax wait-for` instead of `sleep` after an action that opens a window or sheet.
+`ax wait-for` instead of `sleep` after an action that opens a window or sheet;
+it fails with `timeout` (default 10 s, max 60 s).
 An element missing from the tree (some custom-drawn views) still needs
 `lim macos tap` at coordinates from a screenshot.
 
@@ -401,7 +406,8 @@ Element methods match the CLI: `elementTree`, `focusedElement`, `tapElement`,
 such as `axPress`, `axAction`, `axCustom`, `axFocus`, `axSelect`,
 `axSelectText`, `axReplaceText`, `axFindText`, `axSetFrame`,
 `axSetWindowState`, `axSelectMenuItem`, `axListMenuItems` and
-`axWaitForElement`:
+`axWaitForElement`. They need a newer `@limrun/api` than 0.80.0; update to
+the latest:
 
 ```ts
 await guest.tapElement({ type: 'Button', AXLabel: 'Save' });
@@ -413,7 +419,8 @@ Go (v0.15.0+) uses `client.MacosInstances` with `New`, `List`, `Get`,
 `Update`, `Delete`, and `CreateClient(instance)`, which returns a
 `macos.Client` with the same calls in Go style (`Run`, `Sync`, `PushFile`,
 `Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `RestoreSnapshot`,
-`ElementTree`, `TapElement`, `AXAction`, `AXSelectMenuItem`, and so on), except speaker recording and listing apps. Call `Close()` when done. Python has no macOS client; use the CLI.
+`ElementTree`, `TapElement`, `AXAction`, `AXSelectMenuItem`, and so on; the
+element methods need the latest release), except speaker recording and listing apps. Call `Close()` when done. Python has no macOS client; use the CLI.
 
 ## Show the desktop in a web app
 
