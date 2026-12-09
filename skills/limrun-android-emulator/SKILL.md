@@ -1,6 +1,6 @@
 ---
 name: limrun-android-emulator
-description: "Drive an app on a Limrun cloud Android emulator: install an APK, launch and terminate apps with crash reports, tap, type, read the UI tree, screenshot, record video, inject microphone audio, shape bandwidth, read app logs, check CPU and memory, run shell commands, transfer files, tunnel and inspect the app's network traffic with HAR capture, reach a private network, route traffic through a proxy and trust its CA, block domains, and use adb over the CLI's tunnel. Use after a build (from limrun-gradle or any builder) when the user wants to see, test, or interact with their app on an emulator, or says 'show me a screenshot', 'tap', 'run it on the emulator', 'check logcat', 'how much CPU or memory does my app use', 'record a video', 'inspect network traffic', 'route all traffic through my proxy', 'block this site', or 'reach my local server from the emulator'. To build the APK or AAB first, use limrun-gradle."
+description: "Drive an app on a Limrun cloud Android emulator: install an APK, launch and terminate apps with crash reports, tap, type, read the UI tree, screenshot, record video, inject microphone audio, shape bandwidth, read app logs, check CPU and memory, estimate battery use, run shell commands, transfer files, tunnel and inspect the app's network traffic with HAR capture, reach a private network, route traffic through a proxy and trust its CA, block domains, and use adb over the CLI's tunnel. Use after a build (from limrun-gradle or any builder) when the user wants to see, test, or interact with their app on an emulator, or says 'show me a screenshot', 'tap', 'run it on the emulator', 'check logcat', 'how much CPU or memory does my app use', 'how much battery does my app drain', 'record a video', 'inspect network traffic', 'route all traffic through my proxy', 'block this site', or 'reach my local server from the emulator'. To build the APK or AAB first, use limrun-gradle."
 user-invocable: true
 effort: high
 ---
@@ -47,7 +47,7 @@ lim agent-feedback "What you tried, including commands and errors, and what went
 Read the matching file when the task needs it:
 
 - [Network and traffic](references/network.md): Shape bandwidth, tunnel app traffic, reach private services, proxy or block traffic, and trust a CA certificate.
-- [Device tools](references/device.md): App performance, full logcat and interactive adb, and simulating the microphone.
+- [Device tools](references/device.md): App performance, battery estimate, full logcat and interactive adb, and simulating the microphone.
 
 ## Installing an app
 

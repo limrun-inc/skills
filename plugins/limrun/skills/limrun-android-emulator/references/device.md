@@ -25,6 +25,32 @@ To keep the samples of a whole test run, create the instance with
 `lim android create --perf` and list the saved files with
 `lim android perf-captures`.
 
+## Battery estimate
+
+`lim android perf --battery` estimates how much of a reference phone's battery
+the instance would have used. An emulator draws no battery, so the estimate
+prices the time each part was in use, such as the screen, CPU and Wi-Fi, with
+the phone's own power figures. It starts with the instance and keeps the last
+ten minutes of one-second samples. Apps see a full battery off its charger;
+time spent with a charger set through `dumpsys battery` uses no battery.
+
+```bash
+lim android perf --battery                # last 10 minutes: mAh, % of the battery, % per hour, draw by part
+lim android perf --battery --since 2m     # the same over 2 minutes
+lim android perf --battery --json         # the summary as one object, for scripts
+lim android perf --battery --follow       # draw, total used and the biggest parts, once a second
+lim android perf-captures --battery       # battery files saved beside each --perf capture
+```
+
+To compare a change, run the same flow before and after it and compare the
+`--since` summaries. Each app is charged as Android charges it (the screen to
+the app on top, a wakelock to its holder); what no app caused stays with the
+device, so the apps' shares don't add up to the total. When the summary says
+the app asked for more CPU than the phone has, the app would lag on that
+phone. A saved battery file counts from its capture's start, so its last line
+holds the whole capture's use and each app's share. An instance whose image
+lacks the estimate says so; create a new instance.
+
 ## Full logcat and interactive adb over the tunnel
 
 Full-device logcat and anything interactive (Android Studio, scrcpy,
