@@ -65,7 +65,7 @@ too short). Both take durations like `10m` or `3h`.
 
 Other flags:
 
-- `--jurisdiction us|eu|as`: create in that jurisdiction. Creation fails when
+- `--jurisdiction us|eu`: create in that jurisdiction. Creation fails when
   no region there has capacity.
 - `--display-name <name>`: name shown in listings and the console.
 - `--label key=value`: repeatable metadata label.
