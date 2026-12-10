@@ -37,10 +37,6 @@ If you prefer your agent's own plugin or skills mechanism:
 | Antigravity CLI | `agy plugin install https://github.com/limrun-inc/skills` |
 | Cursor | Copy this repo to `~/.cursor/plugins/local/limrun` |
 
-Google [replaced Gemini CLI with Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/).
-If you still run Gemini CLI with a Code Assist license or a paid API key,
-`gemini extensions install https://github.com/limrun-inc/skills` installs the same plugin.
-
 The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.com/mcp`
 (OAuth sign-in on first use, or set an org API key as a bearer token).
 
