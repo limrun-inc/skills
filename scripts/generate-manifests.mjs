@@ -53,7 +53,7 @@ function directoryPluginReadme(dist, skillNames) {
 
 ${dist.interface.longDescription}
 
-Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from \`LIM_API_KEY\`, or run \`lim login\`.
+Sign up at [Limrun](https://limrun.com) to get an API key. Agents read it from \`LIM_API_KEY\`, or run \`lim login\`.
 
 ## Skills
 

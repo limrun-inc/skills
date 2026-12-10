@@ -7,7 +7,7 @@ without any change in its own environment. The repo also packages them, together
 [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp), as a plugin for every major
 agent platform.
 
-Sign up at [Limrun](https://lim.run) to get a `LIM_API_KEY`.
+Sign up at [Limrun](https://limrun.com) to get a `LIM_API_KEY`.
 
 If your work email domain has SSO configured and verified, use **Continue with SSO** in the console, including for your first signup. Other sign-in methods are blocked for that domain. See the [SSO setup guide](https://docs.limrun.com/access/single-sign-on).
 
