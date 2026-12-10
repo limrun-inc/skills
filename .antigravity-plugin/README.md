@@ -2,7 +2,7 @@
 
 Limrun gives agents instant iOS simulators and Android emulators in the cloud. Create a device in seconds, pre-install apps by name or URL, drive it through screenshots and the accessibility tree, and delete it when done. Remote Xcode and Gradle build services compile your code for the cloud devices, and the bundled skills teach the exact CLI procedures.
 
-Sign up at [Limrun](https://lim.run) to get an API key. Agents read it from `LIM_API_KEY`, or run `lim login`.
+Sign up at [Limrun](https://limrun.com) to get an API key. Agents read it from `LIM_API_KEY`, or run `lim login`.
 
 ## Skills
 
