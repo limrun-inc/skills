@@ -32,6 +32,13 @@ Commands that act on one instance default to the last macOS instance created
 in the current workspace. `get` and `delete` take the ID as an argument; the
 others take `--id <ID>`.
 
+From `lim` 0.78.0, the first interaction command (`screenshot`, `tap`,
+`type`, `press-key`, `scroll`, `drag`, `launch-app`, `terminate-app`,
+`list-apps`, `app-log --tail`, and `ax tree`, `focused`, `tap` and
+`set-value`) starts a background connection to that instance, and later ones
+reuse it, so a screenshot and click loop needs no SDK. Older `lim` opens a
+new connection for every command; update if `lim --version` is older.
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -377,7 +384,8 @@ The build workflow, its options, and its limits are covered by
 
 TypeScript (`@limrun/api` 0.80.0+) uses `client.macosInstances` with `create`,
 `list`, `get`, `update`, and `delete`, and `createClient({ instance })` for a
-guest client:
+guest client. Create one guest client per session and reuse it; each client
+opens its own WebSocket:
 
 ```ts
 import Limrun from '@limrun/api';
