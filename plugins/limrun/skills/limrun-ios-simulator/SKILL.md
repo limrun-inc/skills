@@ -381,14 +381,14 @@ Here is how to upload it:
 export ASSET_NAME=myapp.tar.gz # can be any name
 lim asset push ${ASSET_NAME}
 
-echo "https://console.limrun.com/preview?asset=${ASSET_NAME}&platform=ios"
+echo "https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios"
 ```
 
 Once the command finishes, you can give the following URL to the user to
 click to open a simulator stream while the console installs this bundle.
 
 ```
-https://console.limrun.com/preview?asset=${ASSET_NAME}&platform=ios
+https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios
 ```
 
 For nonsecret iOS app configuration, append repeatable URL-encoded `env=KEY=VALUE`
@@ -419,15 +419,17 @@ lim ios delete
   instance" above; pass `--id` when in doubt.
 - **`ax tree` can be large.** Pipe through `grep` / `jq` to extract what you
   need rather than dumping the whole tree into context.
-- **`type` / `perform typeText` may not drive SwiftUI (or React Native) state.**
-  Automated text injection sets the field's value through accessibility, which
-  does **not** always fire a SwiftUI `@Binding` / `onChange` the way a real
-  keystroke does. Symptom: the text appears in the field (and in `ax tree`),
-  but reactive UI tied to it doesn't update (a send button stays disabled, a
-  character counter doesn't move) and submit handlers see empty state. A real
-  keyboard on the live stream works. When automating, drive submit through a
-  tappable control (a button, a suggestion chip) rather than relying on text
-  bound to reactive state, or have the app expose a test affordance.
+- **`ax set-value` may not drive SwiftUI (or React Native) state.** It sets
+  the element's value through accessibility, which does **not** always fire a
+  SwiftUI `@Binding` / `onChange` the way a real keystroke does. Symptom: the
+  new value shows in `ax tree`, but the UI tied to it doesn't update (a send
+  button stays disabled, a total doesn't change). Use `type` for text fields
+  and `ax increment` / `ax decrement` for sliders.
+- **A SwiftUI `Stepper` has no element with its own identifier.** It shows up
+  as two buttons, `<id>-Increment` and `<id>-Decrement`; tap those.
+- **The simulator's region may not match yours.** Numbers and currency follow
+  the simulator's locale, so a total can read `US$ 33,80` instead of
+  `$33.80`. Check the digits, or set the locale in the app under test.
 - **Toolbar / nav-bar items aren't tappable by id.** See "Interacting with the
   app" above: read the `AXFrame` from `ax tree` and tap by coordinate.
 - **Bundle ID discovery.** If you don't know the bundle ID, run

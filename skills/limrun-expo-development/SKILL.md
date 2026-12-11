@@ -366,7 +366,7 @@ lim gradle build . --task assembleRelease --upload "$ASSET_NAME"
 Preview URL (`platform=android` for APK assets):
 
 ```text
-https://console.limrun.com/preview?asset=${ASSET_NAME}&platform=ios
+https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios
 ```
 
 ## Gotchas

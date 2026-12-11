@@ -120,7 +120,7 @@ lim xcode rbe upload preview/my-app --ttl 24h                # one-shot: the new
 - To change the `--auto-upload` config of a running tunnel, `--stop` and
   re-run; the CLI refuses a mismatched re-arm instead of silently ignoring it.
 - Preview an uploaded app in a browser at
-  `https://console.limrun.com/preview?asset=<name>&platform=ios`.
+  `https://console.limrun.com/stream?asset=<name>&platform=ios`.
 
 ## Teardown
 
