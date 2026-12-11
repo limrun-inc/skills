@@ -91,3 +91,23 @@ WAV and MP3 work. The file is pushed over adb, so this command needs a local
 `adb` binary (`--adb-path` if it's not on PATH) and opens its own short-lived
 tunnel. Camera injection is iOS-only; for camera-driven test flows use
 **limrun-ios-simulator**.
+
+## Foldable devices
+
+Create a book-style foldable with `--model foldable`. It runs Android 15 and has
+a 1248x1296 inner screen and a 648x1408 cover screen. It needs CLI 0.76.0 or
+later.
+
+```bash
+lim android create --model foldable --no-open
+```
+
+The CLI has no fold command for Android. A person folds the device from the
+live stream: the Fold button, the Hinge slider, and the Book and Laptop view
+postures in the 3D view. To test fold behavior, share the stream URL and ask
+the user to fold it, then read the result with screenshots and the element tree.
+
+Below 30 degrees the device is closed and shows the cover screen. From 30 to
+150 degrees it is half open, and above 150 degrees it is open flat. The app sees
+each change through the hinge angle sensor and Jetpack WindowManager's
+`FoldingFeature`.
