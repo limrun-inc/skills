@@ -46,6 +46,10 @@
       "defaultSelected": false
     },
     {
+      "name": "limrun-windows",
+      "defaultSelected": false
+    },
+    {
       "name": "limrun-app-store-connect",
       "defaultSelected": false
     },
