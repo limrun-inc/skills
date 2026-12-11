@@ -275,6 +275,26 @@ lim macos perf --follow
 `perf` reads samples the VM keeps for ten minutes (one per app per second), so
 it answers at once. CPU counts one busy core as 100%.
 
+## iOS simulators in the VM
+
+An iOS simulator booted in the VM, with `xcrun simctl`, Xcode or
+Simulator.app, can be driven with `lim ios` commands, as an iOS instance is:
+
+```bash
+lim macos run -- xcrun simctl boot "iPhone 17 Pro"
+lim macos simulators                             # UDID, name, runtime, booting or booted
+lim macos simulators use "iPhone 17 Pro"         # name or UDID; lim ios commands now target it
+lim ios screenshot simulator.png
+lim ios list-apps
+```
+
+A simulator is listed as booted once it can stream and take commands, which
+can be tens of seconds after `simctl boot` returns; `use` refuses one still
+booting.
+Commands reach it through the macOS instance, so they stop working when the
+simulator shuts down or the instance stops. Use **limrun-ios-simulator** for
+the `lim ios` commands themselves.
+
 ## Record and capture
 
 ```bash
@@ -398,7 +418,9 @@ The guest client also has `sync`, `pushFile`, `pull`, `listFiles`,
 `scroll`, `drag`, `launchApp`, `terminateApp`, `appLogTail`, `streamAppLog`,
 `streamPerformance`, `startRecording`/`stopRecording`,
 `startSpeakerRecording`/`stopSpeakerRecording`, `startTunnel`,
-`addCaCertificate`, and `restoreSnapshot` (the instance's role then needs
+`addCaCertificate`, `listSimulators` and `simulatorConnection(udid)` (a
+simulator's `apiUrl` and `token`, for `Ios.createInstanceClient`), and
+`restoreSnapshot` (the instance's role then needs
 `asset:name/<key>*:read` and create, upload and update on `asset:name/<key>`).
 
 Element methods match the CLI: `elementTree`, `focusedElement`, `tapElement`,
