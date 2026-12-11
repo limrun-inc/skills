@@ -381,14 +381,14 @@ Here is how to upload it:
 export ASSET_NAME=myapp.tar.gz # can be any name
 lim asset push ${ASSET_NAME}
 
-echo "https://console.limrun.com/preview?asset=${ASSET_NAME}&platform=ios"
+echo "https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios"
 ```
 
 Once the command finishes, you can give the following URL to the user to
 click to open a simulator stream while the console installs this bundle.
 
 ```
-https://console.limrun.com/preview?asset=${ASSET_NAME}&platform=ios
+https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios
 ```
 
 For nonsecret iOS app configuration, append repeatable URL-encoded `env=KEY=VALUE`

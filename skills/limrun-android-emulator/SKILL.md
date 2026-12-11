@@ -305,7 +305,7 @@ to open and test the app manually in the browser:
 export ASSET_NAME=myapp.apk   # can be any name
 lim asset push ./app-debug.apk -n ${ASSET_NAME}
 
-echo "https://console.limrun.com/preview?asset=${ASSET_NAME}&platform=android"
+echo "https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=android"
 ```
 
 Opening the link in the Limrun console provisions an emulator and starts
