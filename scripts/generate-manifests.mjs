@@ -88,6 +88,7 @@ function buildDirectoryPlugin(dist, skillNames) {
         privacyPolicyUrl: dist.interface.privacyPolicyURL,
         termsOfServiceUrl: dist.interface.termsOfServiceURL,
         supportUrl: dist.interface.supportURL,
+        icon: './.claude-plugin/icon.png',
         mcpServers: './.mcp.json',
       },
       null,
@@ -145,6 +146,7 @@ function buildManifests() {
       displayName: dist.displayName,
       ...shared,
       privacyPolicyUrl: dist.interface.privacyPolicyURL,
+      icon: dist.icon,
       mcpServers: './.mcp.json',
     },
     '.claude-plugin/marketplace.json': {
