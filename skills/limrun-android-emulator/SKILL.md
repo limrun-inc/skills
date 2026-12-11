@@ -47,7 +47,7 @@ lim agent-feedback "What you tried, including commands and errors, and what went
 Read the matching file when the task needs it:
 
 - [Network and traffic](references/network.md): Shape bandwidth, tunnel app traffic, reach private services, proxy or block traffic, and trust a CA certificate.
-- [Device tools](references/device.md): App performance, battery estimate, full logcat and interactive adb, and simulating the microphone.
+- [Device tools](references/device.md): App performance, battery estimate, full logcat and interactive adb, simulating the microphone, and foldable devices.
 
 ## Installing an app
 
