@@ -90,7 +90,7 @@ tokens show the screen and input controls without those tools. Stop and app
 selection require the authenticated console.
 
 Useful create flags: `--reuse-if-exists` (reuse a running instance with the
-same labels), `--rm` (delete when the CLI exits), `--jurisdiction us|eu|as`
+same labels), `--rm` (delete when the CLI exits), `--jurisdiction us|eu`
 (where the instance runs; don't use `--region`, it is deprecated),
 `--inactivity-timeout` / `--hard-timeout`, `--display-name`, and `--label k=v`
 (find labeled instances later with `lim android list --label-selector k=v`).
