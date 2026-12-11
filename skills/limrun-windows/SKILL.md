@@ -60,8 +60,9 @@ Timeouts default to the organization's Windows defaults, and the default
 inactivity timeout is only a few minutes. For any session longer than that,
 pass `--inactivity-timeout` (and `--hard-timeout` if the default hard limit is
 too short). Both take durations like `10m` or `3h`. Other flags:
-`--jurisdiction us|eu`, `--display-name`, repeatable `--label key=value`,
-`--reuse-if-exists`, and `--json` for the instance record plus `consoleUrl`
+`--jurisdiction us|eu`, `--name team/preview`, `--display-name`, repeatable
+`--label key=value`, `--reuse-if-exists` (returns a running instance with the
+same `--name` or labels instead of creating one), and `--json` for the instance record plus `consoleUrl`
 (the region is `spec.region`).
 
 ```bash
@@ -90,11 +91,12 @@ profile folder (`C:\Users\limrun`); the default timeout is 3600 seconds (max
 For an interactive PowerShell over SSH:
 
 ```bash
-lim windows ssh 2222        # backgrounds a forward and prints its PID
-ssh -p 2222 limrun@localhost
+lim windows ssh 2222        # backgrounds a forward, prints its PID and the ssh command
 ```
 
-It uses the first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
+Connect with the ssh command it prints, such as `ssh -p 2222 limrun@localhost`;
+it adds `-i <key>` when the key is not one ssh tries by default. It uses the
+first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
 (or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
 forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
 
@@ -107,7 +109,7 @@ lim windows sync ./MyApp --destination 'C:\work\MyApp'
 lim windows run --cwd MyApp -- dotnet build
 lim windows push-file ./config.json 'Desktop\config.json'
 lim windows ls 'C:\work'
-lim windows pull 'C:\work\MyApp\bin' ./bin                 # folders unpack locally
+lim windows pull 'C:\work\MyApp\bin' .                    # folders unpack locally, here as ./bin
 lim windows delete-file 'Desktop\config.json'
 ```
 
@@ -181,6 +183,7 @@ type, such as `Button`, `Edit`, `Document`, `ListItem`, `MenuItem`, `Window`),
 and `--ax-value`, which also matches a number or `true`/`false` as the tree
 shows it. Every flag given must match, and exactly one element must match;
 otherwise the command fails with `element_not_found` or `ambiguous_selector`.
+`ax wait-for` alone accepts several matches and prints the first.
 A window title includes the app's name and may leave out a file's extension,
 such as `notes - Notepad` for `notes.txt`, so select windows with
 `--title-contains`. Copy values from the tree; the tree
@@ -236,7 +239,7 @@ screenshot.
 ## Apps
 
 ```bash
-lim windows list-apps                                # IDs, names, PIDs of running apps
+lim windows list-apps                                # IDs and names of launchable apps, PIDs of running ones
 lim windows launch-app notepad                       # name, list-apps ID, executable path or AppUserModelID
 lim windows launch-app 'C:\Tools\app.exe' --arg --verbose --env API_URL=https://staging.example.com --mode RelaunchIfRunning
 lim windows terminate-app notepad                    # closes windows, kills what is left after 5 s
@@ -317,7 +320,7 @@ done. Python has no Windows client; use the CLI.
 ## Show the desktop in a web app
 
 To embed the desktop in the user's own React app, render `RemoteControl` from
-`@limrun/ui` with the instance's WebSocket URL and stream token:
+`@limrun/ui` 0.23.0+ with the instance's WebSocket URL and stream token:
 
 ```tsx
 import { RemoteControl } from '@limrun/ui';
