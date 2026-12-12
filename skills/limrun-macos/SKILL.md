@@ -115,6 +115,16 @@ is 3600 seconds (max 21600). `exec` is an alias. Don't use `Desktop`,
 `Documents` or `Downloads` as `--cwd`: macOS shows a permission prompt and the
 command hangs on it.
 
+To give every later `run` the same variables, set them once instead of
+repeating `--env`. A command's own `--env` entry for the same name wins; values
+stay in the guest agent's memory and only names come back, so tokens are fine:
+
+```bash
+lim macos setenv APP_ENV=staging API_TOKEN="$API_TOKEN"
+lim macos setenv --unset APP_ENV   # --clear removes all
+lim macos setenv                   # lists the names
+```
+
 For an interactive shell:
 
 ```bash
