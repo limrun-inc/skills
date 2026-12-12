@@ -210,6 +210,17 @@ lim xcode run --env API_ENV=development -- npm run generate
 lim xcode run --no-sync -- make api
 ```
 
+To give every later `run`, `build` and `test` the same variables, set them once
+on the sandbox instead of repeating `--env`. A command's own `--env` entry for
+the same name wins; values stay in the sandbox's memory and only names come
+back, so tokens are fine:
+
+```bash
+lim xcode setenv NPM_TOKEN="$NPM_TOKEN" API_ENV=development
+lim xcode setenv --unset API_ENV   # --clear removes all
+lim xcode setenv                   # lists the names
+```
+
 Wait for sync to succeed before executing. If you get `workspace sync is still in progress`, retry after sync succeeds.
 
 The sandbox includes Node, Ruby, CMake, Mint, mise, and Homebrew. Tool installs
