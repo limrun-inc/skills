@@ -125,8 +125,8 @@ the instance.
 
 ## Drive the desktop
 
-Windows GPU displays start at 30 Hz. Use `lim windows set-refresh-rate 60` before
-a recording that needs smoother motion. Use `lim windows set-refresh-rate 30` to
+Windows GPU displays start at 30 Hz. Use `lim windows set-fps 60` before
+a recording that needs smoother motion. Use `lim windows set-fps 30` to
 switch back. Both commands require control permission. Opening or closing a
 viewer keeps the selected rate. The recording app sets its own capture rate.
 
