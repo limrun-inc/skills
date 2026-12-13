@@ -188,6 +188,17 @@ lim gradle run --env APP_ENV=staging -- npm run generate
 lim gradle build . --env APP_ENV=staging
 ```
 
+To give every later `run` and `build` the same variables, set them once on the
+sandbox instead of repeating `--env`. A command's own `--env` entry for the
+same name wins; values stay in the sandbox's memory and only names come back,
+so tokens are fine:
+
+```bash
+lim gradle setenv NPM_TOKEN="$NPM_TOKEN" APP_ENV=staging
+lim gradle setenv --unset APP_ENV   # --clear removes all
+lim gradle setenv                   # lists the names
+```
+
 Wait for sync to succeed before executing. If you get `workspace sync is still in progress`, retry after sync succeeds.
 
 ## Download sandbox files

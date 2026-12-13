@@ -17,7 +17,7 @@ Never use the local machine for this; work on the instance. Move files with
 ## Auth and CLI
 
 Install if needed: `npm install --global lim`. These commands need `lim`
-0.77.0 or later; run `npm install --global lim@latest` if a `lim windows`
+0.78.0 or later; run `npm install --global lim@latest` if a `lim windows`
 subcommand is unknown. Auth is `lim login` or `LIM_API_KEY` (it may already be
 set in the user's environment even when `.env` and the shell do not show it;
 check before asking for it). If a flag errors or you need one not shown here,
@@ -165,28 +165,32 @@ depend on layout, and most actions don't move the mouse.
 ```bash
 lim windows ax tree --json > tree.json          # --visible-only for a smaller tree
 lim windows ax focused                          # where typed text goes; --json wraps it as {element, instanceId}
-lim windows ax tap --type Button --ax-label "Save"   # scrolls into view, clicks; --activate ax: no mouse
-lim windows ax set-value "user@example.com" --ax-unique-id emailField   # no key events
+lim windows ax tap --control-type Button --name "Save"   # scrolls into view, clicks; --activate ax: no mouse
+lim windows ax set-value "user@example.com" --automation-id emailField   # no key events
 lim windows ax set-value "notes" --focused
-lim windows ax set-value 75 --type Slider       # a number for a slider or spinner
-lim windows ax increment --type Slider          # also decrement
+lim windows ax set-value 75 --control-type Slider   # a number for a slider or spinner
+lim windows ax increment --control-type Slider      # also decrement
 ```
 
 The tree holds menus and dialogs above the window in front, the window in
 front and the windows that own it, then minimized app windows. Elevated
-windows are in it too. Each element has `type` (the UI Automation control
-type, such as `Button`, `Edit`, `Document`, `ListItem`, `MenuItem`, `Window`),
-`AXLabel` (its Name), `AXUniqueId` (its AutomationId, when the app sets one),
-`title` on windows, `AXValue`, `className`, `enabled`, `actions`, and a
-`frame` in screenshot pixels. Selector flags are `--ax-unique-id`,
-`--ax-label`, `--ax-label-contains`, `--type`, `--title`, `--title-contains`
-and `--ax-value`, which also matches a number or `true`/`false` as the tree
-shows it. Every flag given must match, and exactly one element must match;
-otherwise the command fails with `element_not_found` or `ambiguous_selector`.
-`ax wait-for` alone accepts several matches and prints the first.
-A window title includes the app's name and may leave out a file's extension,
-such as `notes - Notepad` for `notes.txt`, so select windows with
-`--title-contains`. Copy values from the tree; the tree
+windows are in it too. Elements carry UI Automation's own property names, as
+Inspect.exe shows them: `ControlType` (such as `Button`, `Edit`, `Document`,
+`ListItem`, `MenuItem`, `Window`), `Name` (a window's Name is its title),
+`AutomationId` (when the app sets one; not always unique), `ClassName`,
+`Value` (a text field's text, left out for a password field), `RangeValue`,
+`ToggleState` (`On`, `Off`, `Indeterminate`), `ExpandCollapseState`,
+`WindowVisualState` (`Normal`, `Maximized`, `Minimized`), `IsEnabled`,
+`HasKeyboardFocus`, `IsSelected` and `ProcessId`, plus Limrun's `actions`,
+`children` and a `frame` in screenshot pixels. Selector flags are
+`--automation-id`, `--name`, `--name-contains`, `--control-type` (ignoring
+case), `--class-name` and `--value`, which matches the text or a `RangeValue`
+as text, such as `50`. Every flag given must match, and exactly one element
+must match; otherwise the command fails with `element_not_found` or
+`ambiguous_selector`. `ax wait-for` alone accepts several matches and prints
+the first. A window's Name includes the app's name and may leave out a file's
+extension, such as `notes - Notepad` for `notes.txt`, so select windows with
+`--control-type Window --name-contains`. Copy values from the tree; the tree
 can be large, so search it with `jq` or `grep`.
 
 `actions` lists what an element supports. Run them with `ax action` (`press`,
@@ -194,11 +198,11 @@ can be large, so search it with `jq` or `grep`.
 `showMenu` moves the mouse, with a right click at the element's center:
 
 ```bash
-lim windows ax action press --type Button --ax-label "OK"
-lim windows ax action showMenu --type ListItem --ax-label-contains "Invoice"
-lim windows ax focus --ax-unique-id emailField
-lim windows ax select --type TabItem --ax-label "Details"    # --deselect clears it
-lim windows ax expand --type TreeItem --ax-label "Documents" # also collapse
+lim windows ax action press --control-type Button --name "OK"
+lim windows ax action showMenu --control-type ListItem --name-contains "Invoice"
+lim windows ax focus --automation-id emailField
+lim windows ax select --control-type TabItem --name "Details"    # --deselect clears it
+lim windows ax expand --control-type TreeItem --name "Documents" # also collapse
 ```
 
 Text ranges count UTF-16 code units. Text fields and documents take these even
@@ -217,16 +221,14 @@ Menus, windows, and waiting:
 lim windows ax menu                                  # the menu bar of the window in front
 lim windows ax menu File --list                      # --app <name> for another running app
 lim windows ax menu Format "Word Wrap"               # opens each menu and presses the item
-lim windows ax window-frame 0,0,1280,760 --type Window --title-contains Notepad
-lim windows ax window-state maximized --type Window --title-contains Notepad   # minimized, maximized or normal
-lim windows ax wait-for --type Window --title-contains "Save As" --timeout 20  # --gone waits until nothing matches
+lim windows ax window-frame 0,0,1280,760 --control-type Window --name-contains Notepad
+lim windows ax window-state maximized --control-type Window --name-contains Notepad   # minimized, maximized or normal
+lim windows ax wait-for --control-type Window --name "Save As" --timeout 20  # --gone waits until nothing matches
 ```
 
 Use `ax menu` for menu bar commands rather than clicking through menus.
 Windows builds a submenu only while it is open, so listing menus opens each
-one briefly on the screen. A listed title can end with a tab and the item's
-shortcut, such as `Ctrl+Shift+S`; name the item without them.
-In a file dialog, such as Save As, type the full path into the file name box:
+one briefly on the screen. In a file dialog, such as Save As, type the full path into the file name box:
 the dialog may start in another folder. Apps with a ribbon or a command bar (Office, many
 newer apps) have no menu bar; use their buttons in the tree. Use `ax wait-for`
 instead of `sleep` after an action that opens a window or dialog; it fails
@@ -281,7 +283,7 @@ and confirm first if they may have unsaved work on the desktop.
 
 ## SDKs
 
-TypeScript (`@limrun/api` 0.93.0+) uses `client.windowsInstances` with
+TypeScript (`@limrun/api` 0.94.0+) uses `client.windowsInstances` with
 `create`, `list`, `get`, `update`, and `delete`, and
 `createClient({ instance })` for a guest client:
 
@@ -293,8 +295,8 @@ const win = await client.windowsInstances.create({ wait: true, spec: { inactivit
 const guest = await client.windowsInstances.createClient({ instance: win });
 const { exitCode } = await guest.run('Get-ComputerInfo -Property OsName');
 await guest.launchApp('notepad');
-await guest.axWaitForElement({ type: 'Window', titleContains: 'Notepad' });
-await guest.setElementValue('hello', { type: 'Document' });
+await guest.axWaitForElement({ ControlType: 'Window', NameContains: 'Notepad' });
+await guest.setElementValue('hello', { ControlType: 'Document' });
 await guest.axSelectMenuItem(['Format', 'Word Wrap']);
 const shot = await guest.screenshot(); // JPEG Buffer
 guest.disconnect();
@@ -309,12 +311,16 @@ methods `elementTree`, `focusedElement`, `tapElement`, `incrementElement`,
 `decrementElement`, and `ax*` methods such as `axPress`, `axAction`,
 `axFocus`, `axSelect`, `axSelectText`, `axReplaceText`, `axFindText`,
 `axSetFrame`, `axSetWindowState`, `axListMenuItems` and `axWaitForElement`.
+They take a `WindowsSelector` with the CLI's selector keys in UI Automation's
+spelling: `AutomationId`, `Name`, `NameContains`, `ControlType`, `ClassName`
+and `Value`.
 
-Go (v0.24.0+) uses `client.WindowsInstances` with `New`, `List`, `Get`,
+Go (v0.25.0+) uses `client.WindowsInstances` with `New`, `List`, `Get`,
 `Update`, `Delete`, and `CreateClient(instance)`, which returns a
 `windows.Client` with the same calls in Go style (`Run`, `Sync`, `PushFile`,
 `Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `ElementTree`,
-`TapElement`, `AXAction`, `AXSelectMenuItem`, and so on). Call `Close()` when
+`TapElement`, `AXAction`, `AXSelectMenuItem`, and so on), whose element
+methods take a `windows.Selector` with the same keys. Call `Close()` when
 done. Python has no Windows client; use the CLI.
 
 ## Show the desktop in a web app
