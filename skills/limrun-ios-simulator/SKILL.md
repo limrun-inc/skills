@@ -66,7 +66,7 @@ Read the matching file when the task needs it:
 
 - [Network and traffic](references/network.md): Reach local or private services, proxy or block traffic, and trust a CA certificate.
 - [Device state](references/device-state.md): App container files, camera, clipboard, user defaults, Darwin notifications, privacy permissions, keychain, keeping state between simulators, orientation and hardware keys.
-- [Debugging](references/debugging.md): App performance and LLDB.
+- [Debugging](references/debugging.md): App performance, call stack samples, memory reports, and LLDB.
 - [iPhone Duo](references/iphone-duo.md): Fold an iPhone Duo and check layouts on its screens.
 
 ## Choose the device model and iOS version
