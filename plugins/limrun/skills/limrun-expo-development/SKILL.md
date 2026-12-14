@@ -388,10 +388,11 @@ ASSET_NAME="<package>/<pr-or-session>.apk"
 lim gradle build . --task assembleRelease --upload "$ASSET_NAME"
 ```
 
-Preview URL (`platform=android` for APK assets):
+Preview URL:
 
 ```text
-https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios
+https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios      # .ipa or .app.zip
+https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=android  # .apk
 ```
 
 ## Gotchas
