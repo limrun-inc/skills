@@ -483,10 +483,9 @@ lim ios set env-from-secret --unset API_TOKEN
 ```
 
 The workload needs read permission on the secret. The CLI delegates it when
-authorized. To initialize a new secret from a file, run
-`lim secret create testing/api-token` and then
-`lim secret write testing/api-token --file ./token`. Check the intended name
-before writing. Avoid reading the value back or printing the environment.
+authorized. With CLI 0.78.2 or later, create a new secret from a file with
+`lim secret create testing/api-token --file ./token`. If the name already
+exists, the CLI leaves its value unchanged. Avoid printing the environment.
 
 ## Persisted session captures
 

@@ -65,8 +65,24 @@ and use HTTPS clone URLs. Git requests a short-lived token for each repository.
 To run GitHub CLI commands, bind the connection with
 `--env-from-secret GH_TOKEN=github-acme`.
 
-For other registries, bind an existing organization secret to the environment
+For other registries, bind an organization secret to the environment
 variable your project reads or supply a complete configuration file.
+If the secret doesn't exist, create it with its initial value in CLI 0.78.2
+or later. Choose the command that matches your input.
+
+```bash
+printf %s "$NPM_TOKEN" | lim secret create packages/npm --stdin
+lim secret create packages/npmrc --file ./ci.npmrc
+```
+
+Use one input per secret. A value argument also works but can appear in
+shell history. Values must be nonempty and at most 64 KiB. You need
+permission to create the secret and write its value. An existing name
+stops creation without changing the value. If creation succeeds but the
+write fails, retry with the ID from the error, for example
+`lim secret write "$SECRET_ID" --file ./ci.npmrc`.
+
+Bind the secret by name for one build or save the binding for later builds.
 
 ```bash
 lim xcode build . --env-from-secret NPM_TOKEN=packages/npm
