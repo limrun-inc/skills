@@ -4,6 +4,19 @@
 
 Reuse source files, dependencies, and DerivedData across Xcode instances.
 
+When the CLI creates a sandbox it derives a snapshot key from the Git origin
+and the synced project directory. Use a different `--snapshot-key` for each
+Xcode version or pass `--no-snapshot` to start from the image. Without a
+usable origin or an explicit key, the sandbox starts cold.
+
+Snapshots expire 30 days after publication by default. Pass `--snapshot-ttl 7d`
+for a seven-day lifetime. Saving restarts the interval. Restoring leaves it
+unchanged.
+
+If a download fails or the checksum differs, continue syncing and building
+on the same running sandbox. A successful build can replace the snapshot at
+termination. A lost status update alone is no reason to delete the sandbox.
+
 CLI **0.35.1 and earlier** use `--cache-*` instead of `--snapshot-*`, and
 `--wait-cache` instead of `--wait-snapshot`. The snapshot rename preserves
 the old flags as aliases.
@@ -44,6 +57,46 @@ See the [disk snapshot guide](https://docs.limrun.com/ios/snapshots) for skipped
 saves, cold builds, and SDK usage.
 
 ## Private dependency credentials
+
+For private GitHub dependencies, connect the Limrun GitHub App under **Secrets**
+in the console. Choose only the repositories the build needs. For an owner named
+`acme`, run `lim xcode create --permission 'secret:name/github-acme:read'`
+and use HTTPS clone URLs. Git requests a short-lived token for each repository.
+To run GitHub CLI commands, bind the connection with
+`--env-from-secret GH_TOKEN=github-acme`.
+
+For other registries, bind an organization secret to the environment
+variable your project reads or supply a complete configuration file.
+If the secret doesn't exist, create it with its initial value in CLI 0.78.2
+or later. Choose the command that matches your input.
+
+```bash
+printf %s "$NPM_TOKEN" | lim secret create packages/npm --stdin
+lim secret create packages/npmrc --file ./ci.npmrc
+```
+
+Use one input per secret. A value argument also works but can appear in
+shell history. Values must be nonempty and at most 64 KiB. You need
+permission to create the secret and write its value. An existing name
+stops creation without changing the value. If creation succeeds but the
+write fails, retry with the ID from the error, for example
+`lim secret write "$SECRET_ID" --file ./ci.npmrc`.
+
+Bind the secret by name for one build or save the binding for later builds.
+
+```bash
+lim xcode build . --env-from-secret NPM_TOKEN=packages/npm
+lim xcode build . --file-from-secret '~/.npmrc=packages/npmrc'
+lim xcode set file-from-secret '~/.npmrc=packages/npmrc'
+lim xcode set file-from-secret --unset '~/.npmrc'
+```
+
+Quote the destination to expand `~` in the sandbox. The workload reads the
+secret with delegated permission. It creates a private file and refuses to
+overwrite an existing file. Per-command files disappear when remote execution
+ends. Saved bindings refresh on the next command. Use one source per path.
+Avoid printing secret contents when diagnosing a failed install.
+
 
 Copy existing credential files with `--additional-file`, also supported by `sync`:
 

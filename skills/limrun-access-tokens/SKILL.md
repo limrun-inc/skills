@@ -96,6 +96,16 @@ For asset pattern delegation, organization roles, or workload-role permissions,
 consult [Permissions and access tokens](https://docs.limrun.com/access/permissions).
 An instance role controls what code inside the instance can access.
 
+## Install a named asset
+
+Use `lim ios install --asset-name releases/app.zip` or
+`lim android install --asset-name releases/app.apk`. The CLI adds a missing
+exact read grant to the live role and preserves existing grants. The change
+persists and requires permission to delegate the resulting role.
+For SDK installs, grant `asset:name/releases/app.zip:read` on the instance
+before calling `installAppByName`. Names under `appstore/` require an explicit
+`asset:*:read` grant. Confirm that broader access is intended.
+
 ## Choose the direction of federation
 
 ### Access Limrun from a workload outside Limrun
