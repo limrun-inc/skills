@@ -13,21 +13,21 @@ If your work email domain has SSO configured and verified, use **Continue with S
 
 ## Install
 
-The `lim` CLI installs the skills into whichever agent you use and keeps them updated:
+The [skills CLI](https://github.com/vercel-labs/skills) installs the skills into the folder each of your agents reads:
 
 ```bash
-lim skills install
+npx skills add limrun-inc/skills --skill '*' -y
 ```
 
-To repeat an installation, use `lim skills install --ref <version>` or pass a
-full 40-character commit SHA. Release versions accept an optional `v` prefix.
-Branch names are unsupported. Without `--ref`, the CLI fetches `main`.
-Save `source.commit` from the JSON result to reproduce the exact install.
+Add `-a claude-code`, `-a codex` or `-a cursor` to pick agents, and `-g` to
+install for your user instead of the project. Pin a release with
+`npx skills add limrun-inc/skills@v<version>`, and run `npx skills update` to
+get new versions.
 
 To connect store accounts for publishing from your computer, install the [App Store Connect skill](skills/limrun-app-store-connect/SKILL.md), the [Google Play Console skill](skills/limrun-play-console/SKILL.md), or both:
 
 ```bash
-lim skills install --skills limrun-app-store-connect --skills limrun-play-console
+npx skills add limrun-inc/skills --skill limrun-app-store-connect --skill limrun-play-console -y
 ```
 
 ### Alternatives
@@ -36,7 +36,7 @@ If you prefer your agent's own plugin or skills mechanism:
 
 | Agent | Command |
 |---|---|
-| skills CLI (any agent) | `npx skills add limrun-inc/skills` |
+| `lim` CLI | `lim skills install` |
 | Claude Code | `/plugin marketplace add limrun-inc/skills` then `/plugin install limrun@limrun` |
 | Codex CLI | `codex plugin marketplace add limrun-inc/skills` then `codex plugin install limrun` |
 | Antigravity CLI | `agy plugin install https://github.com/limrun-inc/skills` |
