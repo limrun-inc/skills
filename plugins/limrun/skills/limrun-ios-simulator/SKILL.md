@@ -117,7 +117,8 @@ Share the Console URL from create output as a Markdown link, such as
 `[Live simulator](<console-url>)`, and mention that it requires sign-in.
 Creation opens the Console URL by default. Use `--no-open` when you have no
 browser to show the user. With `--json`, creation returns `consoleUrl` without
-opening a browser. Signed stream URLs are omitted.
+opening a browser. Signed stream URLs are omitted, but `status.token` and
+`status.streamToken` are not, so keep the JSON out of logs and messages.
 
 Signed links open the shared device workspace without login. Full instance tokens
 show Inspect, Connect, and the logs, events, and network inspector. Stream-only
@@ -315,7 +316,9 @@ lim ios press-key @            # shifted symbols work directly
 
 `type` presses real keys, so text delegates fire and the field's own keyboard
 behavior applies (a default text field autocapitalizes the first letter, for
-example). To set a value verbatim with no keyboard behavior, use `ax set-value`:
+example). To set a value verbatim with no keyboard behavior, use `ax set-value`.
+It may not fire SwiftUI or React Native state updates (see Gotchas), so prefer
+`type` for fields that drive other UI:
 
 ```bash
 lim ios ax set-value "P@ssw0rd!" --focused              # into the focused field
@@ -337,6 +340,7 @@ touch:
 lim ios ax action cancel --ax-label "Edit Profile"     # escape: dismisses a sheet or modal, or goes back
 lim ios ax action scrollToVisible --ax-label "Terms"   # also press, increment, decrement
 lim ios ax increment --type Slider                     # also decrement
+lim ios ax tap --ax-unique-id qty-Increment            # a SwiftUI Stepper is two buttons: <id>-Increment and <id>-Decrement
 lim ios ax custom-action Delete --ax-label "Invoice 42"
 lim ios ax scroll-page down --type Table               # one page: up, down, left or right
 lim ios ax wait-for --ax-label "Saved" --timeout 20    # --gone waits until nothing matches
@@ -455,15 +459,12 @@ lim ios delete
   instance" above; pass `--id` when in doubt.
 - **`ax tree` can be large.** Pipe through `grep` / `jq` to extract what you
   need rather than dumping the whole tree into context.
-- **`type` / `perform typeText` may not drive SwiftUI (or React Native) state.**
-  Automated text injection sets the field's value through accessibility, which
-  does **not** always fire a SwiftUI `@Binding` / `onChange` the way a real
-  keystroke does. Symptom: the text appears in the field (and in `ax tree`),
-  but reactive UI tied to it doesn't update (a send button stays disabled, a
-  character counter doesn't move) and submit handlers see empty state. A real
-  keyboard on the live stream works. When automating, drive submit through a
-  tappable control (a button, a suggestion chip) rather than relying on text
-  bound to reactive state, or have the app expose a test affordance.
+- **`ax set-value` may not drive SwiftUI (or React Native) state.** The new
+  value shows in `ax tree`, but bound UI doesn't update (a total doesn't
+  change). Use `type` for text and `ax increment` / `ax decrement` for sliders.
+- **The simulator's region may not match yours.** Numbers and currency follow
+  the simulator's locale, so a total can read `US$ 33,80` instead of
+  `$33.80`. Compare the digits, not the formatting.
 - **Toolbar / nav-bar items aren't tappable by id.** See "Interacting with the
   app" above: read the `AXFrame` from `ax tree` and tap by coordinate.
 - **Bundle ID discovery.** If you don't know the bundle ID, run
