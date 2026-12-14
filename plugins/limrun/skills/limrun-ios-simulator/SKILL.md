@@ -33,6 +33,18 @@ Element commands live under `lim ios ax`: `tree`, `focused`, `tap`,
 The old names `element-tree`, `focused-element`, `tap-element` and `set-text`
 still work.
 
+## Automation output
+
+Use `--json` on commands that advertise it. Finite commands emit one JSON value;
+streams and watch modes emit newline-delimited JSON. Diagnostics go to stderr.
+Check the process exit status even when stdout contains JSON. Preserve response
+field names and types, and tolerate additional fields. See the
+[CLI JSON contract](https://github.com/limrun-inc/typescript-sdk/blob/main/packages/cli/JSON_OUTPUT.md).
+Device action results include `ok`, the resolved `instanceId`, and action details,
+such as `x`/`y` for taps and app identifiers for launch/terminate. Text entry
+reports `textLength` without echoing input. Optional selectors and display
+overrides appear when supplied.
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -59,10 +71,12 @@ Read the matching file when the task needs it:
 
 ## Choose the device model and iOS version
 
-`lim ios create` takes `--model iphone|iphone-se|iphone-17e|iphone-duo|ipad|watch`
+`lim ios create` takes `--model iphone|iphone-se|iphone-17e|iphone-16-pro-max|iphone-duo|ipad|ipad-pro-13|watch`
 (default `iphone`, an iPhone 16 Pro) and `--os-version 17|18|26|27`. For smaller
 screens, `iphone-se` is an iPhone SE (3rd generation) and `iphone-17e` an
-iPhone 17e. iPhone runs all four versions, as an iPhone 15 Pro on 17; iPad runs 26 and 27; iPhone SE,
+iPhone 17e. For iOS 27 App Store screenshots, use `iphone-16-pro-max` for
+6.9 inches or `ipad-pro-13` for 13 inches. Both run only iOS 27. The default
+iPhone runs all four versions, as an iPhone 15 Pro on 17; iPad runs 26 and 27; iPhone SE,
 iPhone 17e and iPhone Duo run 27; Apple Watch runs 26. The default is 26, or 27
 on the models that run only 27.
 
@@ -99,15 +113,11 @@ don't need to rebuild:
 lim ios create --attach
 ```
 
-If the create (or `lim xcode rbe --ios`) output includes a signed stream URL,
-share it with the user as a Markdown link, like
-`[Live simulator](<signed-stream-url>)`. If you have a browser the user can see,
-open the URL there and tell them. Otherwise pass `--no-open` to `create`: it
-skips opening the URL locally and still prints it for sharing.
-
-`lim xcode get` prints a Limrun console URL instead. It opens the same live
-view but requires a console login, so prefer the signed stream URL for sharing.
-If the console URL is all you have, share it and mention it needs login.
+Share the Console URL from create output as a Markdown link, such as
+`[Live simulator](<console-url>)`, and mention that it requires sign-in.
+Creation opens the Console URL by default. Use `--no-open` when you have no
+browser to show the user. With `--json`, creation returns `consoleUrl` without
+opening a browser. Signed stream URLs are omitted.
 
 Signed links open the shared device workspace without login. Full instance tokens
 show Inspect, Connect, and the logs, events, and network inspector. Stream-only
@@ -122,9 +132,8 @@ Create a new simulator:
 lim ios create
 ```
 
-Share the signed stream URL with the user as a Markdown link, like
-`[Live simulator](<signed-stream-url>)`. If you have a browser the user can see,
-open the URL there and tell them.
+Share the Console URL as `[Live simulator](<console-url>)` and mention that
+it requires sign-in.
 
 You can then run the following command to upload a bundle from local:
 
@@ -134,6 +143,13 @@ lim ios sync <path to .ipa file or .app folder>
 
 You can run the same command every time you need to install a new version of the
 bundle. It will patch with the difference and reload it in the simulator.
+
+### Install by asset name
+
+Run `lim ios install --asset-name releases/app.zip`. The CLI adds missing
+read permission for the named asset to the simulator role and keeps existing
+permissions. Catalog assets under `appstore/` require an explicit `asset:*:read`
+grant. Use a local archive or a trusted download URL if that grant is too broad.
 
 ## Targeting the right instance
 
@@ -253,6 +269,9 @@ lim ios ax tree
 ```
 
 ## Interacting with the app
+
+Tap and scroll in the app’s interface orientation. Use coordinates from the
+element tree directly, including when the app requests landscape orientation.
 
 Prefer tapping by accessibility id, then by label, then coordinates as a last
 resort:
@@ -384,12 +403,29 @@ lim asset push ${ASSET_NAME}
 echo "https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios"
 ```
 
-Once the command finishes, you can give the following URL to the user to
-click to open a simulator stream while the console installs this bundle.
+Once the command finishes, give the following URL to the user. It opens
+Playground at `/stream` with the app and launch settings filled in and automatically selects
+the organization that owns the linked apps. The user can edit the configuration
+and click Start. The console checks app availability before creating the simulator, then installs and launches the apps in order. The stream stays visible during
+installation, with the same Inspect, Connect, Stop, and inspector controls as
+other Playground devices. Existing `/preview` links redirect to `/stream` with their settings preserved.
+
+Keep the tab open until setup finishes. If installation, launch, or opening the URL
+fails, Resume setup retries the unfinished step on the same device and skips apps
+that already completed. After refreshing, the same tab offers Resume setup using
+its saved progress. Closing the tab can discard that progress. Stop cancels the
+remaining steps and terminates the device. Direct Playground launches behave the same way.
+
+If the link restores a saved simulator snapshot, keep the tab open during restoration.
+Refreshing before restoration completes requires stopping the device and reopening
+the link. Once restoration finishes, app setup can resume without restoring again.
 
 ```
 https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios
 ```
+
+The optional `model` parameter preselects `iphone`, `iphone-duo`, `ipad`, or
+`watch`. For example, append `&model=iphone-duo` to preselect iPhone Duo.
 
 For nonsecret iOS app configuration, append repeatable URL-encoded `env=KEY=VALUE`
 parameters, for example `&env=FEATURE_FLAG%3D1&env=API_URL%3Dhttps%3A%2F%2Fapi.example.com`.
@@ -436,3 +472,42 @@ lim ios delete
   `lim ios list-apps` after a successful install.
 - **Build errors are the build skill's job.** If the app isn't installing, the
   failure is upstream; go back to `limrun-bazel` / `limrun-xcode`.
+
+## Use a stored credential
+
+Bind a secret by name to a single app launch. Use `set` to reuse the binding
+on this instance and `--unset` to remove it.
+
+```bash
+lim ios launch-app com.example.app --env-from-secret API_TOKEN=testing/api-token
+lim ios set env-from-secret API_TOKEN=testing/api-token
+lim ios set env-from-secret --unset API_TOKEN
+```
+
+The workload needs read permission on the secret. The CLI delegates it when
+authorized. With CLI 0.78.2 or later, create a new secret from a file with
+`lim secret create testing/api-token --file ./token`. If the name already
+exists, the CLI leaves its value unchanged. Avoid printing the environment.
+
+## Persisted session captures
+
+Captures can be persisted to Limrun storage so they survive instance
+termination (default 3-day TTL, `--persist-ttl` up to 30 days). Start them at
+create time, or persist an ad-hoc recording with `record start --persist`:
+
+```bash
+lim ios create --record --app-logs com.example.app --events --persist-ttl 24h
+lim ios record start --persist --persist-ttl 24h
+```
+
+`--record` persists the full session video, `--app-logs <bundleId>` a
+timestamped JSONL log of that app, and `--events` a JSONL log of coalesced
+user actions (taps, drags, commands). Captures run until stopped or the
+instance terminates. List them any time, even after termination; `--json`
+includes a short-lived `downloadUrl` per entry:
+
+```bash
+lim ios recordings --id <instance-ID> --json
+lim ios app-logs --id <instance-ID> --json
+lim ios events --id <instance-ID> --json
+```
