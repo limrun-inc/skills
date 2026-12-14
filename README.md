@@ -2,7 +2,7 @@
 
 # Enable cloud agents to build mobile apps
 
-These skills let your coding agent use remote services like XCode, iOS Simulator and Android Emulator
+These skills let your coding agent use remote services like Xcode, iOS Simulator and Android Emulator
 without any change in its own environment. The repo also packages them, together with the
 [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp), as a plugin for every major
 agent platform.
