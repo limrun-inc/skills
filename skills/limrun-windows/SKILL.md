@@ -61,8 +61,8 @@ inactivity timeout is only a few minutes. For any session longer than that,
 pass `--inactivity-timeout` (and `--hard-timeout` if the default hard limit is
 too short). Both take durations like `10m` or `3h`. Other flags:
 `--jurisdiction us|eu`, `--name team/preview`, `--display-name`, repeatable
-`--label key=value`, repeatable `--permission` for the instance's role (see
-[Reach the user's cloud](#reach-the-users-cloud)), `--reuse-if-exists` (returns a running instance with the
+`--label key=value`, repeatable `--permission` for the instance's role,
+`--enable-identity-token` (see [Reach the user's cloud](#reach-the-users-cloud)), `--reuse-if-exists` (returns a running instance with the
 same `--name` or labels instead of creating one), and `--json` for the instance record plus `consoleUrl`
 (the region is `spec.region`).
 
@@ -104,9 +104,14 @@ forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
 ## Reach the user's cloud
 
 To reach the user's AWS, Google Cloud or Azure without a stored key, create the
-instance with `--permission 'idtoken:*:create'` (it can't be added later). Commands
-find a short-lived OIDC token at `$env:LIMRUN_IDENTITY_TOKEN_FILE`; point the cloud SDK at it, such as
-`AWS_WEB_IDENTITY_TOKEN_FILE`. Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
+instance with `--enable-identity-token` (it can't be added later), then
+point the cloud SDK at its token. The instance fills in the quoted reference:
+
+```bash
+lim windows setenv AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME AWS_WEB_IDENTITY_TOKEN_FILE='$LIMRUN_IDENTITY_TOKEN_FILE'
+```
+
+Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Files
 

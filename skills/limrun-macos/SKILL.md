@@ -72,7 +72,8 @@ Other flags:
 - `--reuse-if-exists`: return an existing instance with matching labels
   instead of creating a new one. Its permissions stay unchanged.
 - `--permission <permission>`: repeatable permission for the instance, such as
-  an asset grant or `idtoken:*:create` ([Reach the user's cloud](#reach-the-users-cloud)).
+  an asset grant.
+- `--enable-identity-token`: see [Reach the user's cloud](#reach-the-users-cloud).
 - `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
@@ -159,12 +160,30 @@ It uses the first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
 (or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
 forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
 
+## Read a secret inside the instance
+
+Grant only the secret the command needs. With `lim` 0.78.4 or later installed
+in the guest, save the value to a new private file so it stays out of logs.
+
+```bash
+lim macos create --permission 'secret:name/packages/npm-token:read'
+lim macos run -- lim secret read packages/npm-token --output npm-token
+```
+
+The guest uses its instance role without a login. An explicit `--api-key` or
+`LIM_API_KEY` inside the guest overrides that role. Remove the file after use.
+
 ## Reach the user's cloud
 
 To reach the user's AWS, Google Cloud or Azure without a stored key, create the
-instance with `--permission 'idtoken:*:create'` (it can't be added later). Commands
-find a short-lived OIDC token at `$LIMRUN_IDENTITY_TOKEN_FILE`; point the cloud SDK at it, such as
-`AWS_WEB_IDENTITY_TOKEN_FILE`. Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
+instance with `--enable-identity-token` (it can't be added later), then
+point the cloud SDK at its token. The instance fills in the quoted reference:
+
+```bash
+lim macos setenv AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME AWS_WEB_IDENTITY_TOKEN_FILE='$LIMRUN_IDENTITY_TOKEN_FILE'
+```
+
+Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Files
 

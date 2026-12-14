@@ -213,9 +213,14 @@ variables referenced by the configuration.
 ## Reach the user's cloud
 
 To reach the user's AWS, Google Cloud or Azure without a stored key, create the
-sandbox with `--permission 'idtoken:*:create'` (it can't be added later). Commands
-find a short-lived OIDC token at `$LIMRUN_IDENTITY_TOKEN_FILE`; point the cloud SDK at it, such as
-`AWS_WEB_IDENTITY_TOKEN_FILE`. Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
+sandbox with `--enable-identity-token` (it can't be added later), then
+point the cloud SDK at its token. The sandbox fills in the quoted reference:
+
+```bash
+lim gradle setenv AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME AWS_WEB_IDENTITY_TOKEN_FILE='$LIMRUN_IDENTITY_TOKEN_FILE'
+```
+
+Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Private networks
 
