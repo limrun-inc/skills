@@ -37,28 +37,50 @@ lim agent-feedback "What you tried, including commands and errors, and what went
 
 ## Choose permissions
 
-For an existing instance, use its returned ID exactly:
+Use the ID returned by the API. Keep its prefix when you form the permission.
 
-| Instance | Resource and ID prefix | Accepted actions |
+| Instance | Resource | ID prefix |
 | --- | --- | --- |
-| iOS simulator | `ios`, `ios_` | `stream`, `all` |
-| Android emulator | `android`, `android_` | `stream`, `all` |
-| Xcode sandbox | `xcode`, `sandbox_` | `all` |
-| Gradle sandbox | `gradle`, `gradle_` | `all` |
+| iOS | `ios` | `ios_` |
+| Android | `android` | `android_` |
+| Xcode | `xcode` | `xcode_` or `sandbox_` |
+| Gradle | `gradle` | `gradle_` |
+| macOS | `macos` | `macos_` |
+| Windows | `windows` | `windows_` |
 
-`stream` permits interactive streaming, including touch and typing. Give the
-client the token and `status.endpointWebSocketUrl`. It cannot install or
-explicitly launch apps, use the device API or ADB, or fetch the instance record.
+For example, pass `--permission "xcode:$INSTANCE_ID:control"` for either
+generation of Xcode ID. Give the client the instance's `status.apiUrl`.
 
-`all` permits full control through the instance's endpoints, including streaming
-where supported. Give a device or build client the token and `status.apiUrl`.
-Have the trusted backend supply the endpoint URL alongside either token; access
-tokens are not a replacement for an API key across all SDK methods.
+- Use `read` to get the record without a control token.
+- Use `watch` to view a device or `stream` for interactive streaming.
+  Pass `status.endpointWebSocketUrl` alongside the token.
+- Use `control` for runtime operations such as installing and launching an app.
+  The caller needs separate permissions to create, update or delete an instance.
+- Use `all` only when the recipient needs every supported action. An
+  organization-wide grant such as `android:*:create` allows creation across
+  folders. A role change also requires permission to delegate the full role.
 
-Instance grants require a concrete ID. They do not grant organization-wide
-listing, instance creation, deletion, or role updates. Access-token create
-rejects instance `read`, `work`, and `tunnel` actions; the latter two belong to
-specialized build and private-tunnel flows.
+### Grant access to a folder
+
+A name can match multiple instances. `android:name/ci/checkout:read` covers
+that exact name. `android:name/ci/*:read` also covers nested names such as
+`ci/pr-7/checkout`. End a folder target with `/*`. Name targets accept
+`read` and `all`, plus `watch` and `stream` on devices.
+
+To let an agent manage only Android instances in a CI folder, run
+
+```bash
+lim access-token create --permission 'android:name/ci/*:all' --ttl-seconds 900 --json
+```
+
+With this grant, set `metadata.name` inside `ci/` or leave it out for
+`ci/<instance-id>`. A credential restricted to multiple folders needs an
+explicit name. To delegate a name, hold the same name, a containing folder
+or the resource wildcard with the needed action. Use the token from the
+instance response for the instance's own endpoints. A name grant works
+through the management API.
+
+### Other resources
 
 Other accepted grants include:
 
@@ -72,8 +94,40 @@ Other accepted grants include:
 
 For asset pattern delegation, organization roles, or workload-role permissions,
 consult [Permissions and access tokens](https://docs.limrun.com/access/permissions).
-Workload roles grant asset access from inside an instance; they do not grant
-another client control of it.
+An instance role controls what code inside the instance can access.
+
+## Choose the direction of federation
+
+### Access Limrun from a workload outside Limrun
+
+Configure a [provider and binding](https://docs.limrun.com/access/workload-identity-federation)
+for the workload's issuer, audience and claims. Grant only the permissions the
+job needs. To let the job delegate tokens, also grant `accesstoken:*:all`.
+
+Run the following in the job with a rotating OIDC token file. Omit
+`--api-key` and unset `LIM_API_KEY` because an explicit key takes precedence.
+The CLI exchanges the workload token for short-lived access and reads the
+file again on renewal. Check the organization and permissions before use.
+
+```bash
+export LIMRUN_WORKLOAD_IDENTITY_TOKEN_FILE=/var/run/identity/token
+export LIMRUN_WORKLOAD_IDENTITY_BINDING_ID=binding_REPLACE_ME
+lim whoami --json
+```
+
+TypeScript also accepts `new Limrun({ workloadTokenFile, bindingId })`.
+A delegated token expires no later than the credential used to create it.
+
+### Access an external service from a Limrun instance
+
+Configure the service to trust the Limrun issuer and restrict the audience
+and subject to your workload. On supported instances, grant
+`idtoken:*:create` at creation, for example
+`lim xcode create --permission 'idtoken:*:create'`. This choice is fixed
+for the instance. Inside the workload, read the token from the path in
+`LIMRUN_IDENTITY_TOKEN_FILE` when exchanging it at the external service.
+Read the file again for each exchange so rotation takes effect. Never print
+the token or use it as a Limrun API key.
 
 ## Create and revoke with the CLI
 
@@ -84,7 +138,7 @@ lim access-token create \
   --json
 ```
 
-Use `all` for full instance control. Repeat `--permission` to combine grants,
+Use `control` for runtime control. Repeat `--permission` to combine grants,
 for example an asset read permission and `device:*:install`.
 
 The JSON response includes `id`, `token`, `permissions`, and `expiresAt`.
@@ -129,7 +183,6 @@ authenticate with the API key in the Authorization Bearer header.
 Tokens created with an API key or CLI login default to one hour.
 `--ttl-seconds` and `ttlSeconds` accept integers from 1 through 14,400.
 
-The management and registry APIs check revocation after it propagates. Instance
-endpoints verify tokens offline and continue accepting them until expiry or
-instance termination. Revocation does not close existing connections or
-terminate the instance. Choose the lifetime with these limits in mind.
+Revocation affects the individual token after propagation. It leaves the
+parent credential, previously issued children and running instances intact.
+Use short lifetimes and close active sessions separately.
