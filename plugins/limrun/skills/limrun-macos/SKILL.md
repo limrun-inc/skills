@@ -72,7 +72,8 @@ Other flags:
 - `--reuse-if-exists`: return an existing instance with matching labels
   instead of creating a new one. Its permissions stay unchanged.
 - `--permission <permission>`: repeatable permission for the instance, such as
-  an asset grant or `idtoken:*:create` ([Reach the user's cloud](#reach-the-users-cloud)).
+  an asset grant.
+- `--enable-identity-token`: see [Reach the user's cloud](#reach-the-users-cloud).
 - `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
@@ -162,9 +163,14 @@ forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
 ## Reach the user's cloud
 
 To reach the user's AWS, Google Cloud or Azure without a stored key, create the
-instance with `--permission 'idtoken:*:create'` (it can't be added later). Commands
-find a short-lived OIDC token at `$LIMRUN_IDENTITY_TOKEN_FILE`; point the cloud SDK at it, such as
-`AWS_WEB_IDENTITY_TOKEN_FILE`. Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
+instance with `--enable-identity-token` (it can't be added later), then
+point the cloud SDK at its token. The instance fills in the quoted reference:
+
+```bash
+lim macos setenv AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME AWS_WEB_IDENTITY_TOKEN_FILE='$LIMRUN_IDENTITY_TOKEN_FILE'
+```
+
+Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Files
 
