@@ -129,6 +129,30 @@ for cold builds, skipped saves, and SDK usage.
 
 ## Private dependency credentials
 
+For private GitHub dependencies, connect the Limrun GitHub App under **Secrets**
+in the console. Choose only the repositories the build needs. For an owner named
+`acme`, run `lim gradle create --permission 'secret:name/github-acme:read'`
+and use HTTPS clone URLs. Git requests a short-lived token for each repository.
+To run GitHub CLI commands, bind the connection with
+`--env-from-secret GH_TOKEN=github-acme`.
+
+For other registries, bind an existing organization secret to the environment
+variable your project reads or supply a complete configuration file.
+
+```bash
+lim gradle build . --env-from-secret NPM_TOKEN=packages/npm
+lim gradle build . --file-from-secret '~/.npmrc=packages/npmrc'
+lim gradle set file-from-secret '~/.npmrc=packages/npmrc'
+lim gradle set file-from-secret --unset '~/.npmrc'
+```
+
+Quote the destination to expand `~` in the sandbox. The workload reads the
+secret with delegated permission. It creates a private file and refuses to
+overwrite an existing file. Per-command files disappear when remote execution
+ends. Saved bindings refresh on the next command. Use one source per path.
+Avoid printing secret contents when diagnosing a failed install.
+
+
 Copy existing credential files with `--additional-file`, also supported by `sync`:
 
 ```bash

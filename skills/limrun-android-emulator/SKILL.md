@@ -357,3 +357,20 @@ lim android delete <android-instance-id>
   instance" above; pass `--id` when in doubt.
 - **Build errors are the build skill's job.** If the APK isn't building, the
   failure is upstream; go back to **limrun-gradle**.
+
+## Use a stored credential
+
+Bind a secret by name to a single shell command. Use `set` to reuse the binding
+on this instance and `--unset` to remove it.
+
+```bash
+lim android adb-shell --env-from-secret API_TOKEN=testing/api-token -- sh -c 'test -n "$API_TOKEN"'
+lim android set env-from-secret API_TOKEN=testing/api-token
+lim android set env-from-secret --unset API_TOKEN
+```
+
+The workload needs read permission on the secret. The CLI delegates it when
+authorized. To initialize a new secret from a file, run
+`lim secret create testing/api-token` and then
+`lim secret write testing/api-token --file ./token`. Check the intended name
+before writing. Avoid reading the value back or printing the environment.

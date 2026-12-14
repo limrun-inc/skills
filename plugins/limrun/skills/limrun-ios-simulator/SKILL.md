@@ -434,3 +434,20 @@ lim ios delete
   `lim ios list-apps` after a successful install.
 - **Build errors are the build skill's job.** If the app isn't installing, the
   failure is upstream; go back to `limrun-bazel` / `limrun-xcode`.
+
+## Use a stored credential
+
+Bind a secret by name to a single app launch. Use `set` to reuse the binding
+on this instance and `--unset` to remove it.
+
+```bash
+lim ios launch-app com.example.app --env-from-secret API_TOKEN=testing/api-token
+lim ios set env-from-secret API_TOKEN=testing/api-token
+lim ios set env-from-secret --unset API_TOKEN
+```
+
+The workload needs read permission on the secret. The CLI delegates it when
+authorized. To initialize a new secret from a file, run
+`lim secret create testing/api-token` and then
+`lim secret write testing/api-token --file ./token`. Check the intended name
+before writing. Avoid reading the value back or printing the environment.
