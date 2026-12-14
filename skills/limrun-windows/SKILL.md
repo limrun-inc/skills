@@ -1,6 +1,6 @@
 ---
 name: limrun-windows
-description: "Create and drive Limrun Windows instances (full Windows virtual machines in the cloud) with `lim windows` or the SDKs: run PowerShell commands, sync folders and push or pull files, open SSH, forward ports into the VM, install apps from .msi or .exe installers, list, launch and stop apps, screenshot, click, type and scroll on the desktop, read the UI Automation element tree and act on elements, windows and menu bar items by selector, trust a CA, and show or embed the desktop in a browser. Use when the user wants a cloud Windows machine, a Windows VM or desktop, to run something on Windows, or to test a Windows app's UI."
+description: "Create and drive Limrun Windows instances (full Windows virtual machines in the cloud) with `lim windows` or the SDKs: run PowerShell commands, sync folders and push or pull files, open SSH, forward ports into the VM, install apps from .msi or .exe installers, list, launch and stop apps, screenshot, click, type and scroll on the desktop, read the UI Automation element tree and act on elements, windows and menu bar items by selector, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Windows machine, a Windows VM or desktop, to run something on Windows, or to test a Windows app's UI."
 user-invocable: true
 ---
 
@@ -62,7 +62,8 @@ pass `--inactivity-timeout` (and `--hard-timeout` if the default hard limit is
 too short). Both take durations like `10m` or `3h`. Other flags:
 `--jurisdiction us|eu`, `--name team/preview`, `--display-name`, repeatable
 `--label key=value`, repeatable `--permission` for the instance's role,
-`--enable-identity-token` (see [Reach the user's cloud](#reach-the-users-cloud)), `--reuse-if-exists` (returns a running instance with the
+`--enable-identity-token` (see [Reach the user's cloud](#reach-the-users-cloud)), the snapshot flags (see
+[Keep the disk](#keep-the-disk-between-instances)), `--reuse-if-exists` (returns a running instance with the
 same `--name` or labels instead of creating one), and `--json` for the instance record plus `consoleUrl`
 (the region is `spec.region`).
 
@@ -281,6 +282,37 @@ lim windows ca add ./proxy-ca.pem
 `127.0.0.1`, `::1` or all interfaces. It backgrounds and prints a PID; TCP
 only. `ca add` trusts a PEM CA machine-wide.
 
+## Keep the disk between instances
+
+```bash
+lim windows create --snapshot-key my-pc                    # restore my-pc if saved, save on exit
+lim windows create --snapshot-key pc/feature --snapshot-restore-keys "pc/feature,pc/main"
+lim windows create --snapshot-key my-pc --snapshot-exclude-paths '~\**\node_modules,C:\work\app\.env'
+lim windows create --snapshot-key my-pc --snapshot-encryption-key "$KEY"   # or LIM_SNAPSHOT_ENCRYPTION_KEY
+lim windows delete --wait-snapshot                         # wait until the save publishes
+lim windows snapshot list --prefix pc/
+lim windows snapshot get my-pc
+lim windows snapshot delete my-pc
+```
+
+A snapshot keeps what the VM changed: installed apps and tools, services,
+scheduled tasks, machine certificates, environment variables, and the user's
+files and settings. Store apps aren't kept. Restore keys are tried in order,
+exact name first, then the newest name with that prefix; a snapshot saved on
+another Windows build or image lineage is skipped. If nothing restores, the
+instance starts clean and `create` prints why. The restore ends with the user
+signed out and back in, which the desktop stream doesn't show. The CLI grants
+the instance the asset permissions it needs.
+
+`--snapshot-exclude-paths` leaves files or folders out of the save: absolute
+on `C:` or relative to the user's profile with `~`; `*`, `?`, `[...]` within a
+segment, `**` for any depth; case-insensitive. `--snapshot-encryption-key` is a
+base64 key of 32 bytes, such as `openssl rand -base64 32`; Limrun keeps no copy,
+so the same key must come with every restore of that snapshot, and a lost key
+makes it unreadable.
+
+Snapshots need `lim` X.Y.Z or later.
+
 ## List, get, and delete
 
 ```bash
@@ -291,8 +323,9 @@ lim windows get [ID]                   # details and console URL
 lim windows delete [ID]
 ```
 
-Deleting discards the instance's disk, so delete only when the user is done,
-and confirm first if they may have unsaved work on the desktop.
+Deleting discards the instance's disk unless it has a snapshot key, so delete
+only when the user is done, and confirm first if they may have unsaved work on
+the desktop.
 
 ## SDKs
 
@@ -328,13 +361,20 @@ They take a `WindowsSelector` with the CLI's selector keys in UI Automation's
 spelling: `AutomationId`, `Name`, `NameContains`, `ControlType`, `ClassName`
 and `Value`.
 
+`restoreSnapshot({ key, restoreKeys, excludePaths, encryptionKey, onProgress })`
+(`@limrun/api` X.Y.Z+) restores a snapshot once the instance is ready and sets
+the key it saves under when deleted. Unlike the CLI, the SDK doesn't grant
+the role: create the instance with `asset:name/<key>*:read` and
+`asset:name/<key>:create`, `upload` and `update` in `spec.role.permissions`.
+
 Go (v0.25.0+) uses `client.WindowsInstances` with `New`, `List`, `Get`,
 `Update`, `Delete`, and `CreateClient(instance)`, which returns a
 `windows.Client` with the same calls in Go style (`Run`, `Sync`, `PushFile`,
 `Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `ElementTree`,
 `TapElement`, `AXAction`, `AXSelectMenuItem`, and so on), whose element
-methods take a `windows.Selector` with the same keys. Call `Close()` when
-done. Python has no Windows client; use the CLI.
+methods take a `windows.Selector` with the same keys, and
+`RestoreSnapshot(ctx, windows.RestoreSnapshotOptions{...})` (vX.Y.Z+) for
+snapshots. Call `Close()` when done. Python has no Windows client; use the CLI.
 
 ## Show the desktop in a web app
 
@@ -354,7 +394,7 @@ backend and don't send it to the browser.
 
 ## Not available on Windows yet
 
-Screen and speaker recording, app logs, performance captures, disk snapshots,
-destination tunnels and egress headers, and audio input are macOS features
+Screen and speaker recording, app logs, performance captures, destination
+tunnels and egress headers, and audio input are macOS features
 that Windows instances don't have yet. Say so when the user asks for one, and
 offer screenshots or `lim windows run` output instead.
