@@ -160,6 +160,19 @@ It uses the first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
 (or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
 forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
 
+## Read a secret inside the instance
+
+Grant only the secret the command needs. With `lim` 0.78.4 or later installed
+in the guest, save the value to a new private file so it stays out of logs.
+
+```bash
+lim macos create --permission 'secret:name/packages/npm-token:read'
+lim macos run -- lim secret read packages/npm-token --output npm-token
+```
+
+The guest uses its instance role without a login. An explicit `--api-key` or
+`LIM_API_KEY` inside the guest overrides that role. Remove the file after use.
+
 ## Reach the user's cloud
 
 To reach the user's AWS, Google Cloud or Azure without a stored key, create the
