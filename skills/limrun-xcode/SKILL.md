@@ -239,22 +239,10 @@ Use the remote `$TMPDIR` for temporary files instead of `/tmp` or `/private/tmp`
 
 ## Reach the user's cloud
 
-To let builds and commands reach the user's AWS, Google Cloud or Azure account without
-storing a cloud key, create the sandbox with `--permission 'idtoken:*:create'`.
-Limrun then keeps a short-lived OpenID Connect token in the file that
-`LIMRUN_IDENTITY_TOKEN_FILE` names. The permission is fixed at creation; a
-running sandbox can't gain it. Point the cloud SDK at the file, for AWS:
-
-```bash
-lim xcode create --permission 'idtoken:*:create'
-lim xcode setenv AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME
-lim xcode run -- 'AWS_WEB_IDENTITY_TOKEN_FILE="$LIMRUN_IDENTITY_TOKEN_FILE" ./scripts/upload.sh'
-```
-
-The single quotes leave the variable for the sandbox to expand. The user's cloud
-must trust the organization's issuer first: the console's Settings > Identity
-tokens page shows it with setup for each cloud. See
-[Identity tokens](https://docs.limrun.com/access/identity-tokens).
+To reach the user's AWS, Google Cloud or Azure without a stored key, create the
+sandbox with `--permission 'idtoken:*:create'` (it can't be added later). Commands
+find a short-lived OIDC token at `$LIMRUN_IDENTITY_TOKEN_FILE`; point the cloud SDK at it, such as
+`AWS_WEB_IDENTITY_TOKEN_FILE`. Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Run on a simulator
 
