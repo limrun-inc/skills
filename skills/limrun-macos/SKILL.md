@@ -71,7 +71,8 @@ Other flags:
 - `--label key=value`: repeatable metadata label.
 - `--reuse-if-exists`: return an existing instance with matching labels
   instead of creating a new one. Its permissions stay unchanged.
-- `--permission <permission>`: repeatable asset permission for the instance.
+- `--permission <permission>`: repeatable permission for the instance, such as
+  an asset grant or `idtoken:*:create` ([Reach the user's cloud](#reach-the-users-cloud)).
 - `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
@@ -135,6 +136,25 @@ ssh -p 2222 limrun@localhost
 It uses the first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
 (or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
 forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
+
+## Reach the user's cloud
+
+To let commands in the VM reach the user's AWS, Google Cloud or Azure account without
+storing a cloud key, create the instance with `--permission 'idtoken:*:create'`.
+Limrun then keeps a short-lived OpenID Connect token in the file that
+`LIMRUN_IDENTITY_TOKEN_FILE` names. The permission is fixed at creation; a
+running instance can't gain it. Point the cloud SDK at the file, for AWS:
+
+```bash
+lim macos create --permission 'idtoken:*:create'
+lim macos setenv AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME
+lim macos run -- 'AWS_WEB_IDENTITY_TOKEN_FILE="$LIMRUN_IDENTITY_TOKEN_FILE" ./scripts/upload.sh'
+```
+
+The single quotes leave the variable for the instance to expand. The user's cloud
+must trust the organization's issuer first: the console's Settings > Identity
+tokens page shows it with setup for each cloud. See
+[Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Files
 
