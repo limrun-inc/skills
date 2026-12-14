@@ -141,6 +141,13 @@ Remote `~/` targets the sandbox home; other destinations are workspace-relative.
 Repeat the flags on later syncs to retain the files. Pass `--env` for environment
 variables referenced by the configuration.
 
+## Reach the user's cloud
+
+To reach the user's AWS, Google Cloud or Azure without a stored key, create the
+sandbox with `--permission 'idtoken:*:create'` (it can't be added later). Commands
+find a short-lived OIDC token at `$LIMRUN_IDENTITY_TOKEN_FILE`; point the cloud SDK at it, such as
+`AWS_WEB_IDENTITY_TOKEN_FILE`. Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
+
 ## Private networks
 
 When a Maven repository or the Gradle build cache is reachable only inside the

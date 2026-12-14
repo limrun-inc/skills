@@ -237,6 +237,13 @@ Commands are one-shot and non-interactive. There is no TTY or stdin channel.
 
 Use the remote `$TMPDIR` for temporary files instead of `/tmp` or `/private/tmp`.
 
+## Reach the user's cloud
+
+To reach the user's AWS, Google Cloud or Azure without a stored key, create the
+sandbox with `--permission 'idtoken:*:create'` (it can't be added later). Commands
+find a short-lived OIDC token at `$LIMRUN_IDENTITY_TOKEN_FILE`; point the cloud SDK at it, such as
+`AWS_WEB_IDENTITY_TOKEN_FILE`. Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
+
 ## Run on a simulator
 
 When the user needs to run or interact with the app, prefer attaching a simulator

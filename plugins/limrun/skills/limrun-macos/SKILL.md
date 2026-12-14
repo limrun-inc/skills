@@ -71,7 +71,8 @@ Other flags:
 - `--label key=value`: repeatable metadata label.
 - `--reuse-if-exists`: return an existing instance with matching labels
   instead of creating a new one. Its permissions stay unchanged.
-- `--permission <permission>`: repeatable asset permission for the instance.
+- `--permission <permission>`: repeatable permission for the instance, such as
+  an asset grant or `idtoken:*:create` ([Reach the user's cloud](#reach-the-users-cloud)).
 - `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
@@ -135,6 +136,13 @@ ssh -p 2222 limrun@localhost
 It uses the first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
 (or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
 forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
+
+## Reach the user's cloud
+
+To reach the user's AWS, Google Cloud or Azure without a stored key, create the
+instance with `--permission 'idtoken:*:create'` (it can't be added later). Commands
+find a short-lived OIDC token at `$LIMRUN_IDENTITY_TOKEN_FILE`; point the cloud SDK at it, such as
+`AWS_WEB_IDENTITY_TOKEN_FILE`. Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Files
 
