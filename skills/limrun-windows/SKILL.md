@@ -61,7 +61,8 @@ inactivity timeout is only a few minutes. For any session longer than that,
 pass `--inactivity-timeout` (and `--hard-timeout` if the default hard limit is
 too short). Both take durations like `10m` or `3h`. Other flags:
 `--jurisdiction us|eu`, `--name team/preview`, `--display-name`, repeatable
-`--label key=value`, `--reuse-if-exists` (returns a running instance with the
+`--label key=value`, repeatable `--permission` for the instance's role (see
+[Reach the user's cloud](#reach-the-users-cloud)), `--reuse-if-exists` (returns a running instance with the
 same `--name` or labels instead of creating one), and `--json` for the instance record plus `consoleUrl`
 (the region is `spec.region`).
 
@@ -99,6 +100,25 @@ it adds `-i <key>` when the key is not one ssh tries by default. It uses the
 first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
 (or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
 forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
+
+## Reach the user's cloud
+
+To let commands in the VM reach the user's AWS, Google Cloud or Azure account
+without storing a cloud key, create the instance with
+`--permission 'idtoken:*:create'`. Limrun then keeps a short-lived OpenID
+Connect token in the file that the machine variable
+`LIMRUN_IDENTITY_TOKEN_FILE` names. The permission is fixed at creation; a
+running instance can't gain it. Point the cloud SDK at the file, for AWS:
+
+```bash
+lim windows create --permission 'idtoken:*:create'
+lim windows run -- '$env:AWS_ROLE_ARN="arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME"; $env:AWS_WEB_IDENTITY_TOKEN_FILE=$env:LIMRUN_IDENTITY_TOKEN_FILE; .\upload.ps1'
+```
+
+The single quotes leave the PowerShell variables for the VM to expand. The
+user's cloud must trust the organization's issuer first: the console's
+Settings > Identity tokens page shows it with setup for each cloud. See
+[Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Files
 
