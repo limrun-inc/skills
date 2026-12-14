@@ -35,6 +35,22 @@ To disconnect the emulator from its build sandbox and stop automatic installatio
 `lim gradle detach-emulator --id <gradle-instance-id>`. Both instances,
 installed apps, and retained builds remain available. Repeated detach requests succeed.
 
+## Automation output
+
+Use `--json` on commands that advertise it. Non-streaming commands emit one JSON value;
+streams and watch modes emit newline-delimited JSON. Diagnostics go to stderr.
+Check the process exit status even when stdout contains JSON. Preserve response
+field names and types, and tolerate additional fields. See the
+[CLI JSON contract](https://github.com/limrun-inc/typescript-sdk/blob/main/packages/cli/JSON_OUTPUT.md).
+
+`lim gradle build --json` streams NDJSON: `{type:"stdout",line}` and
+`{type:"stderr",line}` events, then one `{type:"result",instanceId,...}`
+event carrying the SDK execution result. Select `.type == "result"` to read
+`exitCode`, `status`, and optional `timedOut`/`incomplete` fields. A timeout can
+leave remote work running. CLI diagnostics stay on stderr. Detached builds
+still return one acknowledgement object.
+`run`, `tools`, and mise `use` include captured `stdout` and `stderr`.
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -91,11 +107,24 @@ Omitting the flag keeps the installed Expo CLI's default.
 For iterating on an Expo app with Metro and hot reload rather than plain
 builds, use **`limrun-expo-development`**.
 
+## Reuse build outputs
+
+Keep the same sandbox for repeated builds. Managed builds start a new JVM
+with `--no-daemon` and retain disk caches. Gradle task caching defaults to
+on unless the project sets `org.gradle.caching=false`. For CMake builds,
+`--env CCACHE_DISABLE=1` bypasses the C/C++ compiler cache.
+Commands you invoke through `lim gradle run` use your own Gradle settings.
+
 ## Disk snapshots
 
 Reuse the synced project, Gradle caches, ccache, and installed SDK packages
-across Gradle sandboxes. Snapshots are opt-in: without a snapshot key, a new
-sandbox starts from the image. Requires CLI 0.59.0 or later.
+across Gradle sandboxes. When the CLI creates a sandbox, it derives the key
+from the Git origin and project directory. Pass `--snapshot-key` to choose a
+key or `--no-snapshot` to disable snapshots. Without a usable Git origin or
+an explicit key, the sandbox starts from the image.
+
+Pass `--snapshot-ttl 7d` to expire a snapshot seven days after publication.
+The default is 30 days. Each save starts a new TTL. Restores leave the deadline unchanged.
 
 From the project directory, create with a snapshot key, build, then delete:
 
@@ -192,6 +221,27 @@ npm, and git through `HTTPS_PROXY`. A proxy the build sets itself, through
 `--env` or `systemProp` in `gradle.properties`, takes precedence. Connections
 that ignore proxy settings, such as JDBC or git over SSH, never reach the tunnel.
 
+## Recover from a failed build
+
+Read the final command's diagnostics and check its exit code. The CLI can
+suggest fixes on stderr. A hint does not change the exit status or JSON output.
+Use the flag that matches the error. For example, if the build can't find
+a required file ignored by Git, pass `--include` with a pattern relative to
+the sync root.
+
+For a tool version mismatch, list available versions, then select the one
+used by the project. To keep the choice for new sandboxes, pin it in
+`mise.limrun.toml`.
+
+```bash
+lim gradle run -- mise ls-remote pnpm
+lim gradle use pnpm@10.13.1
+lim gradle tools install
+```
+
+Use `lim gradle build . --env APP_ENV=staging` for one build or
+`lim gradle setenv APP_ENV=staging` to keep the setting on the same sandbox.
+
 ## Detached builds and logs
 
 Use `--detach` to return once the build is accepted; a webhook is optional.
@@ -256,8 +306,8 @@ lim android create --no-open --no-connect
 lim gradle attach-emulator <android-instance-id> --id <gradle-instance-id>
 ```
 
-Reuse an existing emulator when one is already running. Share its signed stream
-URL as a Markdown link, such as `[Live emulator](<signed-stream-url>)`.
+Reuse an existing emulator when one is already running. Share its Console URL
+as `[Live emulator](<console-url>)` and mention that it requires sign-in.
 
 Use `lim gradle build . --upload myapp.apk` when you also need a reusable asset.
 Build uploads default to a 14-day TTL: each build pushes the asset's expiry
@@ -412,3 +462,22 @@ builder; see the repository for inputs and workflow examples.
   files (including nested ones) are honored. Use `--ignore <regex>` for other
   large local artifacts and `--include <regex>` to force-sync gitignored
   inputs the build needs.
+
+## Scoped workload uploads
+
+For `lim gradle build . --upload releases/app.apk`, the CLI requests
+`create`, `upload` and `update` for that exact asset name. On an existing
+sandbox it preserves the other permissions. The caller must be able to
+update the instance and delegate the resulting role. Reuse by label alone
+doesn't grant access.
+
+In the SDK, set `spec.role.permissions` to include
+`asset:name/releases/app.apk:create`, `asset:name/releases/app.apk:upload`
+and `asset:name/releases/app.apk:update`. Set the upload target to
+`name/releases/app.apk`. Uploading to an existing asset ID needs no create grant.
+Updating expiry and metadata needs `update`. Downloading needs `read`.
+An explicit upload token takes precedence and a denial stops the upload.
+
+Use literal names. In a permission, `*` and `?` match across slashes and colons.
+Delegating a pattern requires the standalone asset wildcard for that action.
+The CLI rejects pattern characters in automatic grants.

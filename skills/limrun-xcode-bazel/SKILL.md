@@ -73,11 +73,9 @@ lim xcode get             # is a simulator already attached?
 lim ios create --attach   # attach one
 ```
 
-Add `--no-open` when you have no browser to show the user; it skips opening
-the stream URL locally and still prints it for sharing.
-
-If the attach output includes a signed stream URL, share it with the user as a
-Markdown link, such as `[Live simulator](<signed-stream-url>)`.
+Creation prints a Console URL and opens it by default. Use `--no-open` to skip
+browser opening, or `--json` to receive the URL as `consoleUrl`. Share it as
+`[Live simulator](<console-url>)` and mention that it requires sign-in.
 
 With a simulator attached, every successful `--config=limrun` build automatically
 reinstalls and relaunches the app, no separate install step:
@@ -113,14 +111,16 @@ lim xcode rbe upload preview/my-app --ttl 24h                # one-shot: the new
 - `--auto-upload` holds for the tunnel's lifetime: each successful
   `--config=limrun` build re-uploads the app under that asset name, no
   post-build step. Upload results land in `.limrun/rbe.log`.
-- `rbe upload` runs from the workspace root and needs a background tunnel
-  plus at least one successful build; it errors otherwise.
-- TTLs are Go durations (`24h`, `30m`; `1d` is invalid) and optional; each
-  upload without one pushes the asset's expiry to 14 days from that upload.
-- To change the `--auto-upload` config of a running tunnel, `--stop` and
-  re-run; the CLI refuses a mismatched re-arm instead of silently ignoring it.
-- Preview an uploaded app in a browser at
-  `https://console.limrun.com/preview?asset=<name>&platform=ios`.
+- `--auto-upload` adds exact-name create, upload, and expiry-update permissions
+  to a new instance, or conditionally updates the existing instance's live role at
+  tunnel startup. It preserves other grants. Additional creation grants use `--permission`.
+- `lim xcode rbe upload <name>` requires a live background tunnel for the workspace
+  and a successful build. It adds the required grants to that instance before upload.
+- The caller must control the instance and be able to delegate the resulting role.
+- The instance PATCH API can separately replace customer labels with `metadata.labels`,
+  using the same live ETag. `{}` clears labels; omitting permissions preserves the role.
+  The daemon requests fresh workload credentials for each upload; the CLI passes no
+  temporary access token. Existing signed upload URL behavior is unchanged.
 
 ## Teardown
 

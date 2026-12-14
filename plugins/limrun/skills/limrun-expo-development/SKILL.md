@@ -46,6 +46,11 @@ Derive:
 - `BRANCH` from `git branch --show-current`, falling back to `main`
 - `ASSET_NAME="${BUNDLE_ID}/${BRANCH}-debug.zip"` on iOS, `ASSET_NAME="${PACKAGE}/${BRANCH}-debug.apk"` on Android
 
+For iOS, new CLI-created Xcode instances use the Git project snapshot key by
+default. Keep that default unless the workflow needs separate saved state;
+**limrun-xcode** covers explicit keys, opt-out, and publication at termination.
+A restored snapshot does not make an old uploaded dev-client asset current.
+
 ## Ensure Dev Client
 
 Expo development builds require `expo-dev-client`. If it is missing from `package.json`, add it:
@@ -78,6 +83,7 @@ When reusing the asset, create or reuse a device and install it:
 lim ios create \
   --reuse-if-exists \
   --install-asset "$ASSET_NAME" \
+  --no-open \
   --label repo=<repo> \
   --label agent=<agent>
 
@@ -113,7 +119,7 @@ fetches it server-side):
 
 ```bash
 lim gradle build . --upload "$ASSET_NAME"
-lim android install-app "<Download URL from the build output>" --id <android-instance-id>
+lim android install "<Download URL from the build output>" --id <android-instance-id>
 ```
 
 ### Fresh build on iOS
@@ -146,8 +152,9 @@ lim ios create --attach \
   --label agent=<agent>
 ```
 
-Add `--no-open` to any `create` when you have no browser to show the user; it
-skips opening the stream URL and leaves the URL in the output to share.
+Pass `--no-open` when you have no browser to show the user. Share the printed
+Console URL and mention that it requires sign-in. With `--json`, the URL is
+available as `consoleUrl` and no browser opens.
 
 If an iOS simulator is already running from a reused asset and a later native rebuild becomes necessary, attach that same simulator instead of creating a second one:
 
@@ -217,7 +224,25 @@ If opening fails and the primary scheme came from `scheme`, retry once with
 `exp+${SLUG}`. On a fresh instance, the iOS dev-menu onboarding sheet can
 consume the first deep link; tap through it and open the URL again.
 
-For Expo Go, replace `--dev-client` with `--go`, then open:
+For Expo Go, replace `--dev-client` with `--go`. Limrun simulators do not come
+with Expo Go, so install the Expo Go build that matches the project's Expo SDK.
+List the catalog builds and pass the matching one when you create the simulator:
+
+```bash
+lim asset list --include-app-store --name-prefix appstore/Expo-Go
+lim ios create --install-asset "appstore/<matching Expo Go asset>"
+```
+
+If the simulator already exists, or the catalog has no build for the SDK,
+install Expo's own release instead, replacing `<version>` with the Expo Go
+version for the SDK:
+
+```bash
+lim ios install --id <ios-instance-id> \
+  "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-<version>/Expo-Go-<version>.tar.gz"
+```
+
+Then open the project:
 
 ```bash
 lim ios open-url \

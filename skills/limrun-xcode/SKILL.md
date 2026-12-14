@@ -31,6 +31,22 @@ lim xcode build --help
 lim xcode run --help
 ```
 
+## Automation output
+
+Use `--json` on commands that advertise it. Non-streaming commands emit one JSON value;
+streams and watch modes emit newline-delimited JSON. Diagnostics go to stderr.
+Check the process exit status even when stdout contains JSON. Preserve response
+field names and types, and tolerate additional fields. See the
+[CLI JSON contract](https://github.com/limrun-inc/typescript-sdk/blob/main/packages/cli/JSON_OUTPUT.md).
+
+`lim xcode build --json` streams NDJSON: `{type:"stdout",line}` and
+`{type:"stderr",line}` events, then one `{type:"result",instanceId,...}`
+event carrying the SDK execution result. Select `.type == "result"` to read
+`exitCode`, `status`, and optional `timedOut`/`incomplete` fields. A timeout can
+leave remote work running. CLI diagnostics stay on stderr. Detached builds
+still return one acknowledgement object.
+`run`, `tools`, and mise `use` include captured `stdout` and `stderr`.
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -55,6 +71,9 @@ Read the matching file when the task needs it:
 - [Project setup](references/project-setup.md): Disk snapshots, private dependency credentials, developer tool versions, downloading sandbox files and XcodeGen projects.
 
 ## Build
+
+Use `lim xcode build . --clean` to recompile from a clean build folder on
+a warm sandbox, for example to collect compiler warnings.
 
 Instead of `xcodebuild`, build with:
 
@@ -84,6 +103,27 @@ For Expo SDK 57 and later, add `--expo-no-clean` to pass `--no-clean` to
 prebuild and preserve the existing `ios/` directory. This flag does not force
 prebuild to run; combine it with `--expo-force-prebuild` when needed.
 Omitting the flag keeps the installed Expo CLI's default.
+
+## Recover from a failed build
+
+Read the final command's diagnostics and check its exit code. The CLI can
+suggest fixes on stderr. A hint does not change the exit status or JSON output.
+Use the flag that matches the error. For example, if the build can't find
+a required file ignored by Git, pass `--include` with a pattern relative to
+the sync root.
+
+For a tool version mismatch, list available versions, then select the one
+used by the project. To keep the choice for new sandboxes, pin it in
+`mise.limrun.toml`.
+
+```bash
+lim xcode run -- mise ls-remote pnpm
+lim xcode use pnpm@10.13.1
+lim xcode tools install
+```
+
+Use `lim xcode build . --env APP_ENV=staging` for one build or
+`lim xcode setenv APP_ENV=staging` to keep the setting on the same sandbox.
 
 ### Detached builds and logs
 
@@ -257,11 +297,9 @@ lim xcode get             # is a simulator already attached?
 lim ios create --attach   # attach one (installs the last build immediately)
 ```
 
-Add `--no-open` when you have no browser to show the user; it skips opening
-the stream URL locally and still prints it for sharing.
-
-If the attach output includes a signed stream URL, share it with the user as a
-Markdown link, such as `[Live simulator](<signed-stream-url>)`.
+Creation prints a Console URL and opens it by default. Use `--no-open` to skip
+browser opening, or `--json` to receive the URL as `consoleUrl`. Share it as
+`[Live simulator](<console-url>)` and mention that it requires sign-in.
 
 When a simulator is attached, every successful `lim xcode build` automatically
 reinstalls and relaunches the app, no separate install step. To tap, type, read
@@ -407,3 +445,29 @@ https://console.limrun.com/stream?asset=${ASSET_NAME}&platform=ios
   p12 lacks its CA chain, so re-export it with the chain; `code signature
   verification failed` means the platform's post-sign check rejected the
   artifact, which is not a code problem, so retry or report it.
+
+## Scoped workload uploads
+
+For `lim xcode build . --upload releases/app.zip`, the CLI requests
+`create`, `upload` and `update` for that exact asset name. On an existing
+sandbox it preserves the other permissions. The caller must be able to
+update the instance and delegate the resulting role. Reuse by label alone
+doesn't grant access.
+
+In the SDK, set `spec.role.permissions` to include
+`asset:name/releases/app.zip:create`, `asset:name/releases/app.zip:upload`
+and `asset:name/releases/app.zip:update`. Set the upload target to
+`name/releases/app.zip`. Uploading to an existing asset ID needs no create grant.
+Updating expiry and metadata needs `update`. Downloading needs `read`.
+An explicit upload token takes precedence and a denial stops the upload.
+
+Use literal names. In a permission, `*` and `?` match across slashes and colons.
+Delegating a pattern requires the standalone asset wildcard for that action.
+The CLI rejects pattern characters in automatic grants.
+
+Xcode reads metadata from the app bundle. Supply missing fields with
+`--upload-option`, for example
+`lim xcode build . --upload releases/app.zip --upload-option deeplink=myapp`.
+The option also accepts `displayName`, `bundleIdentifier`, `shortVersion`
+and `buildVersion`. Bundle values take precedence. Use the same option with
+`lim asset push` for an existing archive.

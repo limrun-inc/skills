@@ -4,6 +4,19 @@
 
 Reuse source files, dependencies, and DerivedData across Xcode instances.
 
+When the CLI creates a sandbox it derives a snapshot key from the Git origin
+and the synced project directory. Use a different `--snapshot-key` for each
+Xcode version or pass `--no-snapshot` to start from the image. Without a
+usable origin or an explicit key, the sandbox starts cold.
+
+Snapshots expire 30 days after publication by default. Pass `--snapshot-ttl 7d`
+for a seven-day lifetime. Saving restarts the interval. Restoring leaves it
+unchanged.
+
+If a download fails or the checksum differs, continue syncing and building
+on the same running sandbox. A successful build can replace the snapshot at
+termination. A lost status update alone is no reason to delete the sandbox.
+
 CLI **0.35.1 and earlier** use `--cache-*` instead of `--snapshot-*`, and
 `--wait-cache` instead of `--wait-snapshot`. The snapshot rename preserves
 the old flags as aliases.

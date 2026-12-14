@@ -19,6 +19,11 @@ The `lim` CLI installs the skills into whichever agent you use and keeps them up
 lim skills install
 ```
 
+To repeat an installation, use `lim skills install --ref <version>` or pass a
+full 40-character commit SHA. Release versions accept an optional `v` prefix.
+Branch names are unsupported. Without `--ref`, the CLI fetches `main`.
+Save `source.commit` from the JSON result to reproduce the exact install.
+
 To connect store accounts for publishing from your computer, install the [App Store Connect skill](skills/limrun-app-store-connect/SKILL.md), the [Google Play Console skill](skills/limrun-play-console/SKILL.md), or both:
 
 ```bash

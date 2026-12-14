@@ -27,6 +27,22 @@ Install if needed: `npm install --global lim`. Auth is `lim login` or
 the commands in this skill are verified, but if a flag errors or you need one
 not shown here, check `lim android <subcommand> --help` instead of guessing.
 
+## Automation output
+
+Use `--json` on commands that advertise it. Finite commands emit one JSON value;
+streams and watch modes emit newline-delimited JSON. Diagnostics go to stderr.
+Check the process exit status even when stdout contains JSON. Preserve response
+field names and types, and tolerate additional fields. See the
+[CLI JSON contract](https://github.com/limrun-inc/typescript-sdk/blob/main/packages/cli/JSON_OUTPUT.md).
+Device action results include `ok`, the resolved `instanceId`, and action details,
+such as `x`/`y` for taps and app identifiers for launch/terminate. Text entry
+reports `textLength` without echoing input. Optional selectors and display
+overrides appear when supplied.
+
+`lim android create --json` returns the instance resource even with the default
+background ADB tunnel. Use `--no-connect` to skip the tunnel, not to fix JSON.
+Read the instance ID from `.metadata.id`.
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -53,10 +69,8 @@ Read the matching file when the task needs it:
 
 You can build with Limrun's remote Gradle service and have the APK installed
 on a fresh emulator automatically, or install a pre-built local APK or a URL.
-One default to know first: `lim android create` opens an ADB tunnel
-(`--connect`) and a browser tab with the live stream (`--open`) unless told
-otherwise. As an agent, pass `--no-open` always, and `--no-connect` unless you
-need adb right away.
+`lim android create` starts an ADB tunnel by default. Pass `--no-connect`
+unless you need adb right away. Pass `--no-open` to skip opening the Console URL.
 
 ### Build and install
 
@@ -78,11 +92,11 @@ Reuse an existing emulator when one is already running. Use Asset Storage when
 you need a reusable APK for other instances.
 
 Create blocks until the instance is ready to drive; no boot wait is needed.
-The create output includes a signed stream URL; share it with the user as a
-Markdown link, like `[Live emulator](<signed-stream-url>)`. If you have a
-browser the user can see, open the URL there and tell them. Create also
-prints a console URL: it opens the same live view but requires a console
-login, so prefer the signed stream URL for sharing.
+Share the Console URL from create output as `[Live emulator](<console-url>)`
+and mention that it requires sign-in. Creation opens the Console URL by
+default. Pass `--no-open` when you have no browser to show the user. With
+`--json`, creation returns `consoleUrl` without opening a browser. Signed
+stream URLs are omitted.
 
 Signed links open the shared device workspace without login. Full instance tokens
 show Inspect, Connect, and the logs, events, and network inspector. Stream-only
@@ -101,14 +115,17 @@ Create a new emulator, then install a local file or a URL:
 
 ```bash
 lim android create --no-open --no-connect
-lim android install-app ./app-debug.apk
-lim android install-app https://example.com/app.apk
+lim android install ./app-debug.apk
+lim android install --asset-name releases/app.apk
+lim android install https://example.com/app.apk
 ```
 
 A local path is uploaded to Limrun Asset Storage first; a URL is fetched by
 the instance itself, which is much faster for large APKs than uploading from
-your machine. `install-app` returns as soon as the app is sent; the install
-finishes in the background within seconds. Newly installed apps land in the
+your machine. Local uploads and `--asset-name` install by name after the CLI
+adds a missing asset read grant to the instance role. Existing grants are
+preserved; the caller must be allowed to delegate the updated role.
+`install` waits for the instance to report the installation result. Newly installed apps land in the
 app drawer, not the home screen, so don't look for their icon; just launch
 the app with `lim android launch-app <package> --detach` (without `--detach`
 it blocks watching the app until it exits), or confirm with
@@ -337,9 +354,8 @@ lim android delete <android-instance-id>
   ARM command-line binaries are not supported under translation.
 - **Selectors match exactly.** `tap-element --text` and `find-element --text`
   need the full, exact string from `element-tree`; substrings match nothing.
-- **`install-app` returns before the install finishes.** The app lands a few
-  seconds later; verify with `find-element` or `pm list packages` before
-  launching. Prefer `install-app <URL>` or `create --install-asset` over raw
+- **Verify the installed app.** Use `find-element` or `pm list packages` to
+  confirm the package name before launching. Prefer `install <URL>` or `create --install-asset` over raw
   `adb install`: a big APK over `adb install` streams with zero progress
   output and looks hung for minutes, and killing it mid-stream corrupts the
   install.
@@ -374,3 +390,26 @@ authorized. To initialize a new secret from a file, run
 `lim secret create testing/api-token` and then
 `lim secret write testing/api-token --file ./token`. Check the intended name
 before writing. Avoid reading the value back or printing the environment.
+
+## Persisted session captures
+
+Captures can be persisted to Limrun storage so they survive instance
+termination (default 3-day TTL, `--persist-ttl` up to 30 days). Start them at
+create time, or persist an ad-hoc recording with `record start --persist`:
+
+```bash
+lim android create --record --app-logs com.example.app --events --persist-ttl 24h
+lim android record start --persist --persist-ttl 24h
+```
+
+`--record` persists the full session video, `--app-logs <packageName>` a
+timestamped JSONL logcat capture of that app, and `--events` a JSONL log of
+coalesced user actions (taps, drags, commands). Captures run until stopped or
+the instance terminates. List them any time, even after termination; `--json`
+includes a short-lived `downloadUrl` per entry:
+
+```bash
+lim android recordings --id <instance-ID> --json
+lim android app-logs --id <instance-ID> --json
+lim android events --id <instance-ID> --json
+```
