@@ -311,7 +311,7 @@ base64 key of 32 bytes, such as `openssl rand -base64 32`; Limrun keeps no copy,
 so the same key must come with every restore of that snapshot, and a lost key
 makes it unreadable.
 
-Snapshots need `lim` X.Y.Z or later.
+Snapshots need `lim` 0.79.0 or later.
 
 ## List, get, and delete
 
@@ -362,7 +362,7 @@ spelling: `AutomationId`, `Name`, `NameContains`, `ControlType`, `ClassName`
 and `Value`.
 
 `restoreSnapshot({ key, restoreKeys, excludePaths, encryptionKey, onProgress })`
-(`@limrun/api` X.Y.Z+) restores a snapshot once the instance is ready and sets
+(`@limrun/api` 0.97.0+) restores a snapshot once the instance is ready and sets
 the key it saves under when deleted. Unlike the CLI, the SDK doesn't grant
 the role: create the instance with `asset:name/<key>*:read` and
 `asset:name/<key>:create`, `upload` and `update` in `spec.role.permissions`.
@@ -373,7 +373,7 @@ Go (v0.25.0+) uses `client.WindowsInstances` with `New`, `List`, `Get`,
 `Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `ElementTree`,
 `TapElement`, `AXAction`, `AXSelectMenuItem`, and so on), whose element
 methods take a `windows.Selector` with the same keys, and
-`RestoreSnapshot(ctx, windows.RestoreSnapshotOptions{...})` (vX.Y.Z+) for
+`RestoreSnapshot(ctx, windows.RestoreSnapshotOptions{...})` (v0.27.0+) for
 snapshots. Call `Close()` when done. Python has no Windows client; use the CLI.
 
 ## Show the desktop in a web app
