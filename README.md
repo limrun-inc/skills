@@ -16,7 +16,7 @@ If your work email domain has SSO configured and verified, use **Continue with S
 The [skills CLI](https://github.com/vercel-labs/skills) installs the skills into the folder each of your agents reads:
 
 ```bash
-npx -y skills add limrun-inc/skills
+npx -y skills add limrun-inc/skills -y
 ```
 
 Add `-a claude-code`, `-a codex` or `-a cursor` to pick agents, and `-g` to
@@ -27,7 +27,7 @@ get new versions.
 To connect store accounts for publishing from your computer, install the [App Store Connect skill](skills/limrun-app-store-connect/SKILL.md), the [Google Play Console skill](skills/limrun-play-console/SKILL.md), or both:
 
 ```bash
-npx -y skills add limrun-inc/skills --skill limrun-app-store-connect --skill limrun-play-console
+npx -y skills add limrun-inc/skills -y --skill limrun-app-store-connect --skill limrun-play-console
 ```
 
 ### Alternatives
