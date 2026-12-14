@@ -25,6 +25,27 @@ a device's budget.
 To keep the samples of a whole test run, create the instance with
 `lim ios create --perf` and list the saved files with `lim ios perf-captures`.
 
+When the figures show high CPU or growing memory, ask the running app what it
+is doing. Both commands read the app without relaunching it, take the app
+launched last when `--app` is left out, and need `lim` 0.77.0 or later.
+
+```bash
+lim ios perf-stacks --app <bundle-id>                  # every thread's call tree over 5 seconds, busiest calls first
+lim ios perf-stacks --app <bundle-id> --duration 15s   # sample longer, up to 30s
+lim ios perf-memory --app <bundle-id>                  # footprint and leak totals, then the leaks, heap by class and memory regions
+```
+
+In a stack sample, the "Sort by top of stack" list near the end counts the
+functions found running most often: start reading there. Idle threads put wait
+calls such as `__psynch_cvwait` and `kevent` at its top, so look past them to
+the app's own functions, then find their callers in the call graph. In a memory
+report, the leaks list shows each leaked allocation, and the heap by class shows
+which types hold the most memory, largest first. Only one sample or report runs
+on an instance at a time; a second call fails until the first returns. A report
+over 4 MiB is cut and ends with `[report cut at 4 MiB]`, while the leak totals
+still count every leak. Use `--json` to get the same fields as the SDK's
+`sampleStacks()` and `memoryReport()`.
+
 ## Debugging with LLDB
 
 `lim ios lldb` attaches LLDB to a running app. LLDB runs next to the simulator,
