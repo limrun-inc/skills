@@ -487,7 +487,11 @@ The guest client also has `sync`, `pushFile`, `pull`, `listFiles`,
 simulator's `apiUrl` and `token`, for `Ios.createInstanceClient`), and
 `restoreSnapshot({ key, restoreKeys, excludePaths, encryptionKey, onProgress })`
 (the instance's role then needs `asset:name/<key>*:read` and create, upload
-and update on `asset:name/<key>`).
+and update on `asset:name/<key>`). The keys can also go in the create, as
+`spec.snapshot: { key, restoreKeys }` (`Snapshot` in Go): a create whose role
+cannot save the key then fails with HTTP 403, and `restoreSnapshot({})`
+restores the keys of the create. This needs `@limrun/api` 0.100.0 or Go
+v0.30.0.
 
 Element methods match the CLI: `elementTree`, `focusedElement`, `tapElement`,
 `setElementValue`, `incrementElement`, `decrementElement`, and `ax*` methods
