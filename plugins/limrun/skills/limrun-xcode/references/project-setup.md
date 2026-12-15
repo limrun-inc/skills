@@ -73,8 +73,8 @@ lim xcode build . --id "$XCODE_ID" --scheme MyApp --snapshot-encryption-key "$KE
 `lim xcode create`, `build`, `sync` and `run`, and `lim run` for an iOS
 project, take `--snapshot-encryption-key`; `lim ios create --xcode` takes
 `--xcode-snapshot-encryption-key`. They read the key only from the flag, never
-from `LIM_SNAPSHOT_ENCRYPTION_KEY`. Pass it to every command that names the
-sandbox: a restarted sandbox forgets it and saves nothing until it gets it
+from `LIM_SNAPSHOT_ENCRYPTION_KEY`. Pass it to every build, sync and run
+command: a restarted sandbox forgets it and saves nothing until it gets it
 again. Limrun keeps no copy. A wrong key fails the restore with `key_mismatch`
 and the sandbox skips its save, so the stored snapshot stays as it was.
 `--snapshot-ttl` and restore keys work as without a key; the CLI refuses it with
