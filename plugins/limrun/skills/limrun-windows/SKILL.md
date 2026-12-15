@@ -368,6 +368,10 @@ and `Value`.
 the key it saves under when deleted. Unlike the CLI, the SDK doesn't grant
 the role: create the instance with `asset:name/<key>*:read` and
 `asset:name/<key>:create`, `upload` and `update` in `spec.role.permissions`.
+The keys can also go in the create, as `spec.snapshot: { key, restoreKeys }`
+(`Snapshot` in Go): a create whose role cannot save the key then fails with
+HTTP 403, and `restoreSnapshot({})` restores the keys of the create. This
+needs `@limrun/api` 0.100.0 or Go v0.30.0.
 
 Go (v0.25.0+) uses `client.WindowsInstances` with `New`, `List`, `Get`,
 `Update`, `Delete`, and `CreateClient(instance)`, which returns a
