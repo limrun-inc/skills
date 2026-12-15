@@ -153,6 +153,15 @@ Keys use letters, digits, and `. _ - + / : @ #`, up to 248 characters, and
 can't start with `users/` or `shared/`. Manage saved snapshots with
 `lim gradle snapshot list --prefix <prefix>`, `get <key>`, and `delete <key>`.
 
+A snapshot saved under `<key>` is the asset `shared/<key>`. With an access
+token or a limited API key, the credential that creates the sandbox needs
+`asset:name/shared/<key>:read` to restore, and `upload` plus `create` or
+`update` on the same name to save. A prefix match restores the newest
+snapshot under the restore key that the credential may read, so a pattern
+such as `asset:name/shared/<prefix>*:read` covers it.
+Without them the sandbox starts cold or skips the save, and `--snapshot-key`
+on an existing sandbox returns 403.
+
 To encrypt a snapshot, pass a key of 32 random bytes in standard base64, such
 as the output of `openssl rand -base64 32`, when the sandbox is created:
 

@@ -154,6 +154,11 @@ so the previous snapshot stays. With `--xcode`, `--snapshot-key` still names the
 simulator snapshot; the Xcode sandbox's disk snapshot takes
 `--xcode-snapshot-key`.
 
+A snapshot saved under `<key>` is the asset `shared/<key>`. With an access
+token or a limited API key, `lim ios create --snapshot-key` returns 403 unless
+the credential can create every iOS instance (`ios:*:create`) and holds
+`read`, `upload`, and `create` or `update` on `asset:name/shared/<key>`.
+
 To encrypt the snapshot, pass a key of 32 random bytes in standard base64,
 such as the output of `openssl rand -base64 32`, with the snapshot key:
 
