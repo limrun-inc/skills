@@ -158,7 +158,7 @@ To encrypt the snapshot, pass a base64 key of 32 bytes, such as
 `openssl rand -base64 32`, with the snapshot key:
 
 ```bash
-lim ios create --snapshot-key myapp-signed-in --snapshot-encryption-key "$KEY"   # or LIM_SNAPSHOT_ENCRYPTION_KEY
+lim ios create --snapshot-key myapp-signed-in --snapshot-encryption-key "$KEY"   # not read from LIM_SNAPSHOT_ENCRYPTION_KEY
 ```
 
 Limrun keeps no copy, so the same key must come with every restore of that
