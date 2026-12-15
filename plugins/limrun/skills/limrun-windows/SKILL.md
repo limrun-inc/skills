@@ -309,7 +309,9 @@ on `C:` or relative to the user's profile with `~`; `*`, `?`, `[...]` within a
 segment, `**` for any depth; case-insensitive. `--snapshot-encryption-key` is a
 base64 key of 32 bytes, such as `openssl rand -base64 32`; Limrun keeps no copy,
 so the same key must come with every restore of that snapshot, and a lost key
-makes it unreadable.
+makes it unreadable. A restore without the key or with another one fails
+(`key_missing`, `key_mismatch`), and the instance then skips its save, so the
+encrypted snapshot stays as it was.
 
 Snapshots need `lim` 0.79.0 or later.
 
