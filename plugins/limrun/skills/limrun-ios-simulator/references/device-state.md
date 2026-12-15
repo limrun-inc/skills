@@ -154,6 +154,25 @@ so the previous snapshot stays. With `--xcode`, `--snapshot-key` still names the
 simulator snapshot; the Xcode sandbox's disk snapshot takes
 `--xcode-snapshot-key`.
 
+To encrypt the snapshot, pass a base64 key of 32 bytes, such as
+`openssl rand -base64 32`, with the snapshot key:
+
+```bash
+lim ios create --snapshot-key myapp-signed-in --snapshot-encryption-key "$KEY"   # or LIM_SNAPSHOT_ENCRYPTION_KEY
+```
+
+Limrun keeps no copy, so the same key must come with every restore of that
+snapshot, and a lost key makes it unreadable. A restore without the key or
+with another one fails (`key_missing`, `key_mismatch`) and the instance then
+skips its save, so the encrypted snapshot stays as it was. An unencrypted
+snapshot restored with a key is saved encrypted. In the TypeScript SDK, create
+the instance without a snapshot key in its spec, with read, create, upload and
+update on `asset:name/shared/<key>` in `spec.role.permissions`, then call
+`restoreSnapshot({ key, encryptionKey })` on the `Ios.createInstanceClient`
+client before changing anything. Encryption needs `lim` X.Y.Z or `@limrun/api`
+X.Y.Z or later.
+<!-- TODO(release): replace both X.Y.Z with the first lim and @limrun/api versions that encrypt simulator snapshots. -->
+
 Manage saved snapshots:
 
 ```bash
