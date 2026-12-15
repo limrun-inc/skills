@@ -104,7 +104,8 @@ needs asset permissions on that name. A credential with the full admin or
 member role already holds them.
 
 - To restore a key, grant `asset:name/shared/<key>:read`. A restore key that
-  matches by prefix needs `asset:*:read`. Without it only the exact key restores.
+  matches by prefix restores the newest snapshot under it that the credential
+  may read, so a pattern such as `asset:name/shared/<prefix>*:read` is enough.
 - To save under a key, grant `asset:name/shared/<key>:upload` plus `create`
   or `update`. Grant both for a key that is saved more than once.
 
