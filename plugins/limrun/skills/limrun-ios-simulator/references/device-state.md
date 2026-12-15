@@ -169,9 +169,8 @@ snapshot restored with a key is saved encrypted. In the TypeScript SDK, create
 the instance without a snapshot key in its spec, with read, create, upload and
 update on `asset:name/shared/<key>` in `spec.role.permissions`, then call
 `restoreSnapshot({ key, encryptionKey })` on the `Ios.createInstanceClient`
-client before changing anything. Encryption needs `lim` X.Y.Z or `@limrun/api`
-X.Y.Z or later.
-<!-- TODO(release): replace both X.Y.Z with the first lim and @limrun/api versions that encrypt simulator snapshots. -->
+client before changing anything. Encryption needs `lim` 0.80.0, `@limrun/api`
+0.99.0, or the Go SDK v0.29.0 or later.
 
 Manage saved snapshots:
 
