@@ -153,6 +153,21 @@ Keys use letters, digits, and `. _ - + / : @ #`, up to 248 characters, and
 can't start with `users/` or `shared/`. Manage saved snapshots with
 `lim gradle snapshot list --prefix <prefix>`, `get <key>`, and `delete <key>`.
 
+To encrypt a snapshot, pass a key of 32 random bytes in standard base64, such
+as the output of `openssl rand -base64 32`, when the sandbox is created:
+
+```bash
+lim gradle create --snapshot-key myapp-main --snapshot-encryption-key "$KEY"
+```
+
+`lim gradle create`, `lim run`, and `lim gradle build` or `lim gradle sync`
+when they create the sandbox take the key from the flag or from
+`LIM_SNAPSHOT_ENCRYPTION_KEY`, including for the Git-derived key and restore
+keys. Pass the same key on every restore; Limrun keeps no copy. A wrong key
+fails the restore with `key_mismatch` and the sandbox skips its save, so the
+stored snapshot stays as it was. An encrypted snapshot always expires 30 days
+after its last save; `--snapshot-ttl` does not apply to it.
+
 See the [Gradle disk snapshot guide](https://docs.limrun.com/android/snapshots)
 for cold builds, skipped saves, and SDK usage.
 
