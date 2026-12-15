@@ -53,6 +53,13 @@ When `lim ios create --xcode` creates the sandbox, its snapshot flags are
 names the simulator snapshot (installed apps and their data), not the build
 workspace.
 
+A snapshot saved under `<key>` is the asset `shared/<key>`. With an access
+token or a limited API key, the credential that creates the sandbox needs
+`asset:name/shared/<key>:read` to restore, and `upload` plus `create` or
+`update` on the same name to save. A prefix match needs `asset:*:read`.
+Without them the sandbox starts cold or saves nothing, and `--snapshot-key`
+on an existing sandbox returns 403.
+
 See the [disk snapshot guide](https://docs.limrun.com/ios/snapshots) for skipped
 saves, cold builds, and SDK usage.
 

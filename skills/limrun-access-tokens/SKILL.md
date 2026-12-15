@@ -96,6 +96,41 @@ For asset pattern delegation, organization roles, or workload-role permissions,
 consult [Permissions and access tokens](https://docs.limrun.com/access/permissions).
 An instance role controls what code inside the instance can access.
 
+### Let a token use snapshots
+
+A Gradle or Xcode disk snapshot, or an iOS simulator snapshot, saved under
+`<key>` is the asset `shared/<key>`. The credential that creates the instance
+needs asset permissions on that name. A credential with the full admin or
+member role already holds them.
+
+- To restore a key, grant `asset:name/shared/<key>:read`. A restore key that
+  matches by prefix needs `asset:*:read`. Without it only the exact key restores.
+- To save under a key, grant `asset:name/shared/<key>:upload` plus `create`
+  or `update`. Grant both for a key that is saved more than once.
+
+A Gradle or Xcode create succeeds without these permissions, but the sandbox
+restores only what the credential can read and does not save under a key
+the credential cannot save.
+`lim ios create --snapshot-key` returns 403 unless the credential holds read
+and the save permissions on the key and can create every iOS instance, for
+example with `ios:*:create`. `--snapshot-key` on an existing Xcode or Gradle
+sandbox returns 403 without the save permissions.
+
+To let an agent manage Gradle sandboxes in one folder and restore one shared
+snapshot, run
+
+```bash
+lim access-token create \
+  --permission 'gradle:name/tasks/42/*:all' \
+  --permission 'asset:name/shared/myapp-main:read' \
+  --ttl-seconds 900 --json
+```
+
+A sandbox this token creates with the restore key `myapp-main` restores that
+snapshot. It cannot restore another key, and it saves nothing. Add read,
+upload, create and update on `asset:name/shared/myapp-task-42` to let the
+agent keep a snapshot of its own.
+
 ## Install a named asset
 
 Use `lim ios install --asset-name releases/app.zip` or
