@@ -62,6 +62,24 @@ such as `asset:name/shared/<prefix>*:read` covers it.
 Without them the sandbox starts cold or saves nothing, and `--snapshot-key`
 on an existing sandbox returns 403.
 
+To encrypt the snapshot, pass a key of 32 random bytes in standard base64, such
+as the output of `openssl rand -base64 32`:
+
+```bash
+XCODE_ID=$(lim xcode create --quiet --snapshot-encryption-key "$KEY")
+lim xcode build . --id "$XCODE_ID" --scheme MyApp --snapshot-encryption-key "$KEY"
+```
+
+`lim xcode create`, `build`, `sync` and `run`, and `lim run` for an iOS
+project, take `--snapshot-encryption-key`; `lim ios create --xcode` takes
+`--xcode-snapshot-encryption-key`. They read the key only from the flag, never
+from `LIM_SNAPSHOT_ENCRYPTION_KEY`. Pass it to every build, sync and run
+command: a restarted sandbox forgets it and saves nothing until it gets it
+again. Limrun keeps no copy. A wrong key fails the restore with `key_mismatch`
+and the sandbox skips its save, so the stored snapshot stays as it was.
+`--snapshot-ttl` and restore keys work as without a key; the CLI refuses it with
+`--no-snapshot` on a new sandbox and with `--reuse-if-exists`.
+
 See the [disk snapshot guide](https://docs.limrun.com/ios/snapshots) for skipped
 saves, cold builds, and SDK usage.
 

@@ -175,7 +175,8 @@ when they create the sandbox take the key from the flag or from
 keys. Pass the same key on every restore; Limrun keeps no copy. A wrong key
 fails the restore with `key_mismatch` and the sandbox skips its save, so the
 stored snapshot stays as it was. An encrypted snapshot always expires 30 days
-after its last save; `--snapshot-ttl` does not apply to it.
+after its last save, so the CLI refuses `--snapshot-ttl` and `--no-snapshot`
+with the key, even when it comes from the variable.
 
 See the [Gradle disk snapshot guide](https://docs.limrun.com/android/snapshots)
 for cold builds, skipped saves, and SDK usage.
