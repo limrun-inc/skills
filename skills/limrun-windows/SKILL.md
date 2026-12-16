@@ -1,6 +1,6 @@
 ---
 name: limrun-windows
-description: "Create and drive Limrun Windows instances (full Windows virtual machines in the cloud) with `lim windows` or the SDKs: run PowerShell commands, sync folders and push or pull files, open SSH, forward ports into the VM, install apps from .msi or .exe installers, list, launch and stop apps, screenshot, click, type and scroll on the desktop, read the UI Automation element tree and act on elements, windows and menu bar items by selector, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Windows machine, a Windows VM or desktop, to run something on Windows, or to test a Windows app's UI."
+description: "Create and drive Limrun Windows instances (full Windows virtual machines in the cloud) with `lim windows` or the SDKs: run PowerShell commands, sync folders and push or pull files, open SSH, forward ports into the VM, install apps from installers, app folders or uploaded assets, list, launch and stop apps, screenshot, record, click, type and scroll on the desktop, read the UI Automation element tree and act on elements, windows and menu bar items by selector, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Windows machine, a Windows VM or desktop, to run something on Windows, or to test a Windows app's UI."
 user-invocable: true
 ---
 
@@ -17,7 +17,7 @@ Never use the local machine for this; work on the instance. Move files with
 ## Auth and CLI
 
 Install if needed: `npm install --global lim`. These commands need `lim`
-0.78.0 or later; run `npm install --global lim@latest` if a `lim windows`
+0.82.0 or later; run `npm install --global lim@latest` if a `lim windows`
 subcommand is unknown. Auth is `lim login` or `LIM_API_KEY` (it may already be
 set in the user's environment even when `.env` and the shell do not show it;
 check before asking for it). If a flag errors or you need one not shown here,
@@ -150,6 +150,8 @@ lim windows press-key s --modifier control
 lim windows press-key r --modifier meta   # the Windows key
 lim windows scroll down --amount 600 --coordinate 640,400
 lim windows drag --from 200,300 --to 600,300 --duration 500   # alias: swipe
+lim windows record start             # prints the recording ID
+lim windows record stop -o run.mp4   # stops the latest recording and downloads it
 ```
 
 `press-key` takes a letter or digit, `enter`, `tab`, `space`, `backspace`,
@@ -259,16 +261,24 @@ lim windows list-apps                                # IDs and names of launchab
 lim windows launch-app notepad                       # name, list-apps ID, executable path or AppUserModelID
 lim windows launch-app 'C:\Tools\app.exe' --arg --verbose --env API_URL=https://staging.example.com --mode RelaunchIfRunning
 lim windows terminate-app notepad                    # closes windows, kills what is left after 5 s
-lim windows install https://example.com/app.msi --launch-mode ForegroundIfRunning
+lim windows install ./dist/MyApp --launch-mode ForegroundIfRunning   # an app's folder
+lim windows install ./MyAppSetup.msi
+lim windows install --asset-name builds/my-app
+lim windows install https://example.com/app.msi
 lim windows run -- 'winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements'
 ```
 
 `launch-app` on a running app only brings it to the front and ignores
 `--arg`/`--env`; pass `--mode RelaunchIfRunning` to apply them. `install`
-downloads an `.msi` or `.exe` installer and runs it with administrator
-rights: an `.msi` silently, an `.exe` as is, so use one that installs without
-a prompt. It prints the ID of the app the install added. `winget` also works
-from `run`.
+takes an `.msi` or `.exe` installer, or an app's folder or a zip or tar.gz of
+it, as a local path, an asset name or a URL; local files are uploaded as
+assets first. The instance runs an installer with administrator rights: an
+`.msi` silently, an `.exe` as is, so use one that installs without a prompt.
+It unpacks an app's folder into `%LOCALAPPDATA%\Programs` and adds it to the
+Start menu, replacing a copy an earlier install of that folder put there. A
+portable app that is a single `.exe` goes in as its folder or a zip, since a
+bare `.exe` runs as an installer. `install` prints the ID of the app it added.
+`winget` also works from `run`.
 
 ## Networking
 
@@ -354,7 +364,9 @@ await client.windowsInstances.delete(win.metadata.id);
 The guest client also has `exec` (a buffered command, in PowerShell or
 `cmd`), `sync`, `pushFile`, `pull`, `listFiles`, `deleteFile`, `enableSsh`,
 `startPortForward`, `tap`, `typeText`, `pressKey`, `scroll`, `drag`,
-`listApps`, `terminateApp`, `installApp`, `addCaCertificate`, and the element
+`listApps`, `terminateApp`, `installApp` (a URL or `{ assetName }`) and
+`installAppByName`, `startRecording` and `stopRecording` (0.100.0+),
+`addCaCertificate`, and the element
 methods `elementTree`, `focusedElement`, `tapElement`, `incrementElement`,
 `decrementElement`, and `ax*` methods such as `axPress`, `axAction`,
 `axFocus`, `axSelect`, `axSelectText`, `axReplaceText`, `axFindText`,
@@ -376,7 +388,8 @@ Go (v0.25.0+) uses `client.WindowsInstances` with `New`, `List`, `Get`,
 `TapElement`, `AXAction`, `AXSelectMenuItem`, and so on), whose element
 methods take a `windows.Selector` with the same keys, and
 `RestoreSnapshot(ctx, windows.RestoreSnapshotOptions{...})` (v0.27.0+) for
-snapshots. Call `Close()` when done. Python has no Windows client; use the CLI.
+snapshots, and `InstallAppByName`, `StartRecording` and `StopRecording`
+(v0.31.0+). Call `Close()` when done. Python has no Windows client; use the CLI.
 
 ## Show the desktop in a web app
 
@@ -396,7 +409,8 @@ backend and don't send it to the browser.
 
 ## Not available on Windows yet
 
-Screen and speaker recording, app logs, performance captures, destination
-tunnels and egress headers, and audio input are macOS features
+Sound in recordings and speaker recording, recordings kept after the instance
+ends (`persist`, `lim windows recordings`), app logs, performance captures,
+destination tunnels and egress headers, and audio input are macOS features
 that Windows instances don't have yet. Say so when the user asks for one, and
 offer screenshots or `lim windows run` output instead.
