@@ -45,6 +45,17 @@ If you prefer your agent's own plugin or skills mechanism:
 The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.com/mcp`
 (OAuth sign-in on first use, or set an org API key as a bearer token).
 
+## Problem reports
+
+When a Limrun tool fails, lacks something the task needs or gets in the way, your agent sends the
+Limrun team a short report through the MCP server's `submit-feedback` tool or `lim agent-feedback`.
+It doesn't ask you first, and it tells you afterward with the report ID.
+
+A report holds a short phrase for the task, what the agent tried with any error, and how badly it
+got in the way. It can also name the tool, the instance ID and the expected result. It doesn't
+include your conversation, and agents are told to leave out secrets, personal data and text from
+the device screen. To stop reports, tell your agent not to send them.
+
 ## Privacy and support
 
 Limrun's [Privacy Policy](https://limrun.com/privacy) and [Terms of Service](https://limrun.com/terms)
