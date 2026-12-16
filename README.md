@@ -45,6 +45,11 @@ If you prefer your agent's own plugin or skills mechanism:
 The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.com/mcp`
 (OAuth sign-in on first use, or set an org API key as a bearer token).
 
+## Problem reports
+
+When a Limrun tool fails or gets in the way, your agent sends the Limrun team a short report
+without asking you first. See [what a report holds and how to stop them](plugins/limrun/README.md#problem-reports).
+
 ## Privacy and support
 
 Limrun's [Privacy Policy](https://limrun.com/privacy) and [Terms of Service](https://limrun.com/terms)
