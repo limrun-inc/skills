@@ -17,7 +17,7 @@ Never use the local machine for this; work on the instance. Move files with
 ## Auth and CLI
 
 Install if needed: `npm install --global lim`. These commands need `lim`
-0.82.0 or later; run `npm install --global lim@latest` if a `lim windows`
+0.84.0 or later; run `npm install --global lim@latest` if a `lim windows`
 subcommand is unknown. Auth is `lim login` or `LIM_API_KEY` (it may already be
 set in the user's environment even when `.env` and the shell do not show it;
 check before asking for it). If a flag errors or you need one not shown here,
@@ -152,6 +152,8 @@ lim windows scroll down --amount 600 --coordinate 640,400
 lim windows drag --from 200,300 --to 600,300 --duration 500   # alias: swipe
 lim windows record start             # prints the recording ID
 lim windows record stop -o run.mp4   # stops the latest recording and downloads it
+lim windows record start --persist   # also kept in Limrun storage, after the instance ends too
+lim windows recordings               # persisted recordings with download URLs
 ```
 
 `press-key` takes a letter or digit, `enter`, `tab`, `space`, `backspace`,
@@ -270,14 +272,17 @@ lim windows run -- 'winget install --id Git.Git -e --accept-source-agreements --
 
 `launch-app` on a running app only brings it to the front and ignores
 `--arg`/`--env`; pass `--mode RelaunchIfRunning` to apply them. `install`
-takes an `.msi` or `.exe` installer, or an app's folder or a zip or tar.gz of
-it, as a local path, an asset name or a URL; local files are uploaded as
-assets first. The instance runs an installer with administrator rights: an
-`.msi` silently, an `.exe` as is, so use one that installs without a prompt.
-It unpacks an app's folder into `%LOCALAPPDATA%\Programs` and adds it to the
-Start menu, replacing a copy an earlier install of that folder put there. A
-portable app that is a single `.exe` goes in as its folder or a zip, since a
-bare `.exe` runs as an installer. `install` prints the ID of the app it added.
+takes an `.msi` or `.exe` installer, a portable `.exe`, or an app's folder or a
+zip or tar.gz of it, as a local path, an asset name or a URL; local files are
+uploaded as assets first. The instance runs an installer with administrator
+rights: an `.msi`, or an NSIS, Inno Setup, WiX Burn or Squirrel `.exe`,
+silently; an InstallShield, Advanced Installer or 7-Zip `.exe`, or one named
+like setup or install, as is, so use one that installs without a prompt. Any
+other `.exe` is a portable app. It unpacks an app's folder, or copies a
+portable `.exe`, into `%LOCALAPPDATA%\Programs` and adds it to the Start menu,
+replacing a copy an earlier install put there. An electron-builder portable app
+is an installer in disguise and hangs, so pass its unpacked folder or a zip of
+it instead. `install` prints the ID of the app it added.
 `winget` also works from `run`.
 
 ## Networking
@@ -365,7 +370,9 @@ The guest client also has `exec` (a buffered command, in PowerShell or
 `cmd`), `sync`, `pushFile`, `pull`, `listFiles`, `deleteFile`, `enableSsh`,
 `startPortForward`, `tap`, `typeText`, `pressKey`, `scroll`, `drag`,
 `listApps`, `terminateApp`, `installApp` (a URL or `{ assetName }`) and
-`installAppByName`, `startRecording` and `stopRecording` (0.100.0+),
+`installAppByName`, `startRecording` and `stopRecording` (0.100.0+), with
+`persist` on `startRecording` and `client.windowsInstances.listRecordings(id)`
+(0.102.0+),
 `addCaCertificate`, and the element
 methods `elementTree`, `focusedElement`, `tapElement`, `incrementElement`,
 `decrementElement`, and `ax*` methods such as `axPress`, `axAction`,
@@ -389,7 +396,8 @@ Go (v0.25.0+) uses `client.WindowsInstances` with `New`, `List`, `Get`,
 methods take a `windows.Selector` with the same keys, and
 `RestoreSnapshot(ctx, windows.RestoreSnapshotOptions{...})` (v0.27.0+) for
 snapshots, and `InstallAppByName`, `StartRecording` and `StopRecording`
-(v0.31.0+). Call `Close()` when done. Python has no Windows client; use the CLI.
+(v0.31.0+), with `RecordingOptions.Persist` and
+`client.WindowsInstances.ListRecordings` (v0.33.0+). Call `Close()` when done. Python has no Windows client; use the CLI.
 
 ## Show the desktop in a web app
 
@@ -409,8 +417,7 @@ backend and don't send it to the browser.
 
 ## Not available on Windows yet
 
-Sound in recordings and speaker recording, recordings kept after the instance
-ends (`persist`, `lim windows recordings`), app logs, performance captures,
+Sound in recordings and speaker recording, app logs, performance captures,
 destination tunnels and egress headers, and audio input are macOS features
 that Windows instances don't have yet. Say so when the user asks for one, and
 offer screenshots or `lim windows run` output instead.
