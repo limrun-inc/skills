@@ -1,6 +1,6 @@
 ---
 name: limrun-macos
-description: "Create and drive Limrun macOS instances (full macOS virtual machines in the cloud) with `lim macos` or the SDKs: run shell commands, sync folders and push or pull files, open SSH, list, launch and stop apps, read app logs, check app CPU and memory, screenshot, click, type and scroll on the desktop, read the accessibility element tree and act on elements, windows and menu bar items by selector, record the screen or speaker, forward ports into the VM, reach local services through a tunnel, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Mac, a macOS VM or desktop, to run something on a remote Mac, test a Mac app's UI, or embed a macOS desktop stream in their own web app. To build an iOS or Mac app, use limrun-xcode (it installs Mac builds on an attached macOS instance); to run an iOS app, use limrun-ios-simulator."
+description: "Create and drive Limrun macOS instances (full macOS virtual machines in the cloud) with `lim macos` or the SDKs: run shell commands, sync folders and push or pull files, open SSH, install Mac apps, list, launch and stop apps, grant apps privacy permissions such as Accessibility and Screen Recording, read app logs, check app CPU and memory, screenshot, click, type and scroll on the desktop, read the accessibility element tree and act on elements, windows and menu bar items by selector, record the screen or speaker, forward ports into the VM, reach local services through a tunnel, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Mac, a macOS VM or desktop, to run something on a remote Mac, test a Mac app's UI, or embed a macOS desktop stream in their own web app. To build an iOS or Mac app, use limrun-xcode (it installs Mac builds on an attached macOS instance); to run an iOS app, use limrun-ios-simulator."
 user-invocable: true
 ---
 
@@ -12,9 +12,9 @@ desktop, record it, and keep its disk between instances, and the user can see
 and control the desktop in a browser.
 
 Never use the local Mac or local macOS tools for this; work on the instance.
-Move files with `lim macos sync`, `push-file` and `pull` ("Files" below). There
-is no app install command: install the user's own Mac app by building it on an
-attached Xcode instance ("Run your Mac app" below). To build iOS apps, use
+Move files with `lim macos sync`, `push-file` and `pull` ("Files" below).
+Install a Mac app with `lim macos install`, or build it on an attached Xcode
+instance ("Install and run your Mac app" below). To build iOS apps, use
 **limrun-xcode**; to run them, use **limrun-ios-simulator**.
 
 ## Auth and CLI
@@ -31,6 +31,13 @@ newer `lim`; if it is unknown, update to the latest.
 Commands that act on one instance default to the last macOS instance created
 in the current workspace. `get` and `delete` take the ID as an argument; the
 others take `--id <ID>`.
+
+To hand one instance to another agent without an API key, give it the
+instance's `status.apiUrl` and `status.token` (from `lim macos create --json`).
+It runs `lim macos set-instance --api-url <url> --token <token>`, or exports
+`LIM_MACOS_INSTANCE_URL` and `LIM_MACOS_INSTANCE_TOKEN`, and later `lim macos`
+commands target that instance. The token controls the instance, so treat it
+as a secret. Needs `lim` 0.69.0 or later.
 
 ## Report Limrun problems
 
@@ -116,6 +123,23 @@ Other flags:
     --egress-header-from-secret 'Authorization=name/api-key' \
     --egress-header 'X-Run-Id: run-4812'
   ```
+- `--install <path>`, `--install-url <url>`, `--install-asset <name>`: install
+  Mac apps once the instance is ready, after any snapshot restore; see
+  [Install and run your Mac app](#install-and-run-your-mac-app). Each flag
+  repeats. `--launch-mode` opens them; `--asset-ttl` sets the expiry of
+  `--install` uploads.
+- `--proxy <name>`: send the domains of a proxy saved with `lim proxy create`
+  through it for the instance's whole life; everything else leaves as usual.
+  A proxy saved with `--all-traffic` carries every TCP connection to a public
+  address. `--residential-proxy` instead sends that traffic through a
+  residential proxy Limrun runs, so sites see a residential address; Limrun
+  enables it per organization and refuses the create elsewhere. With either,
+  UDP other than DNS is dropped, DNS still leaves from Limrun, the Mac has no
+  IPv6, and connections fail when the proxy fails. An instance takes one of
+  `--tunnel`, `--proxy` and `--residential-proxy`. `--proxy` needs `lim`
+  0.80.0 or later, `--residential-proxy` 0.83.0; see `lim proxy create --help`.
+- `--no-open`: don't open the console URL in a browser when the instance is
+  ready.
 - `--record`, `--events`, `--app-logs <bundle-id>`, `--perf`, `--persist-ttl 24h`:
   start persisted captures when ready; see [Record](#record-and-capture).
 - `--json`: print the instance record plus `consoleUrl`.
@@ -334,6 +358,29 @@ lim macos perf --follow
 `perf` reads samples the VM keeps for ten minutes (one per app per second), so
 it answers at once. CPU counts one busy core as 100%.
 
+## Privacy permissions
+
+An app that needs Accessibility, Screen Recording or another permission from
+Privacy & Security in System Settings can get it without clicking through
+System Settings:
+
+```bash
+lim macos grant com.example.App accessibility screen-recording
+lim macos grant Terminal full-disk-access
+lim macos grant /usr/local/bin/agent all
+lim macos revoke com.example.App screen-recording
+```
+
+Name the app by bundle ID, app name, `.app` path, or the absolute path of an
+executable. Permissions are `accessibility`, `screen-recording`,
+`input-monitoring`, `post-events`, `full-disk-access`, `developer-tools` and
+`remote-desktop`, or `all`. All the permissions in one command change together,
+and the output names the bundle ID or path macOS recorded. Camera, microphone
+and other permissions macOS keeps per user aren't covered: answer their prompts
+on the screen with `lim macos tap` or `ax tap`. Grant before the app asks, so
+no prompt appears; an app that already checked may need a relaunch
+(`launch-app --mode RelaunchIfRunning`). Needs `lim` 0.72.1 or later.
+
 ## iOS simulators in the VM
 
 An iOS simulator booted in the VM, with `xcrun simctl`, Xcode or
@@ -407,6 +454,7 @@ lim macos ca add ./proxy-ca.pem
 lim macos create --snapshot-key my-mac                     # restore my-mac if saved, save on exit
 lim macos create --snapshot-key mac/feature --snapshot-restore-keys "mac/feature,mac/main"
 lim macos create --snapshot-key my-mac --snapshot-exclude-paths "~/**/node_modules,~/MyApp/.env"
+lim macos create --snapshot-key my-mac --snapshot-encryption-key "$KEY"   # or LIM_SNAPSHOT_ENCRYPTION_KEY
 lim macos delete --wait-snapshot                           # wait until the save publishes
 lim macos snapshot list --prefix mac/
 lim macos snapshot get my-mac
@@ -420,7 +468,12 @@ restores, the instance starts clean and `create` prints why. The CLI grants
 the instance the asset permissions it needs. `--snapshot-exclude-paths` leaves
 files or folders out of the save (absolute or home-relative; `*`, `?`, `[...]`
 within a segment, `**` for any depth; case-insensitive); a restore leaves those
-paths as the new instance has them.
+paths as the new instance has them. `--snapshot-encryption-key` is a base64 key
+of 32 bytes, such as `openssl rand -base64 32`; Limrun keeps no copy, so the
+same key must come with every restore of that snapshot, and a lost key makes it
+unreadable. A restore without the key or with another one fails (`key_missing`,
+`key_mismatch`), and the instance then skips its save, so the encrypted
+snapshot stays as it was. Encryption needs `lim` 0.79.0 or later.
 
 ## List, get, and delete
 
@@ -436,12 +489,28 @@ Deleting discards the instance's disk unless it has a snapshot key, so delete
 only when the user is done, and confirm first if they may have unsaved work on
 the desktop.
 
-## Run your Mac app
+## Install and run your Mac app
 
-To run the user's own Mac app, attach the macOS instance to an Xcode sandbox.
-Every successful `lim xcode build --sdk macosx` then installs the app in the
-instance's `~/Applications` and launches it, sending only the files that
-changed:
+To install a Mac app you already have, a `.app` folder or a tar.gz or zip of
+one:
+
+```bash
+lim macos install ./build/Hello.app                     # uploads it to asset storage first
+lim macos install https://example.com/Hello.app.zip --md5 <digest>
+lim macos install --asset-name preview/my-app/pr-12-macos --launch-mode ForegroundIfRunning
+```
+
+The app goes into the guest's `~/Applications` and prints its bundle ID. It
+stays closed unless you pass `--launch-mode ForegroundIfRunning` or
+`RelaunchIfRunning`, so you can open it with `launch-app --env` or `--arg`
+instead. A local upload has no expiry unless you pass `--asset-ttl 24h`.
+`lim xcode build --sdk macosx --upload <name>` publishes an asset this takes.
+Needs `lim` 0.67.0 or later.
+
+To build and run the user's app from source, attach the macOS instance to an
+Xcode sandbox. Every successful `lim xcode build --sdk macosx` then installs
+the app in the instance's `~/Applications` and launches it, sending only the
+files that changed:
 
 ```bash
 lim xcode create                            # if there is no Xcode sandbox yet
@@ -473,14 +542,19 @@ await client.macosInstances.delete(mac.metadata.id);
 ```
 
 The guest client also has `sync`, `pushFile`, `pull`, `listFiles`,
-`deleteFile`, `listApps`, `enableSsh`, `startPortForward`, `pressKey`,
+`deleteFile`, `listApps`, `installApp(url, { md5, launchMode })`,
+`installAppByName(assetName, options)` (the instance's role needs read on
+the asset), `setPermissions([{ permission, app,
+allowed }])` (camelCase names such as `screenRecording`; `allowed: false`
+revokes; `@limrun/api` 0.87.0 or later), `enableSsh`, `startPortForward`, `pressKey`,
 `scroll`, `drag`, `launchApp`, `terminateApp`, `appLogTail`, `streamAppLog`,
 `streamPerformance`, `startRecording`/`stopRecording`,
 `startSpeakerRecording`/`stopSpeakerRecording`, `startTunnel`,
 `addCaCertificate`, `listSimulators` and `simulatorConnection(udid)` (a
 simulator's `apiUrl` and `token`, for `Ios.createInstanceClient`), and
-`restoreSnapshot` (the instance's role then needs
-`asset:name/<key>*:read` and create, upload and update on `asset:name/<key>`).
+`restoreSnapshot({ key, restoreKeys, excludePaths, encryptionKey, onProgress })`
+(the instance's role then needs `asset:name/<key>*:read` and create, upload
+and update on `asset:name/<key>`).
 
 Element methods match the CLI: `elementTree`, `focusedElement`, `tapElement`,
 `setElementValue`, `incrementElement`, `decrementElement`, and `ax*` methods
@@ -499,7 +573,8 @@ await guest.axWaitForElement({ type: 'Sheet' }, { gone: true, timeoutMs: 20_000 
 Go (v0.15.0+) uses `client.MacosInstances` with `New`, `List`, `Get`,
 `Update`, `Delete`, and `CreateClient(instance)`, which returns a
 `macos.Client` with the same calls in Go style (`Run`, `Sync`, `PushFile`,
-`Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `RestoreSnapshot`,
+`Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `InstallApp`,
+`InstallAppByName` (v0.16.0+), `SetPermissions` (v0.20.0+), `RestoreSnapshot`,
 `ElementTree`, `TapElement`, `AXAction`, `AXSelectMenuItem`, and so on; the
 element methods need the latest release), except speaker recording and listing apps. Call `Close()` when done. Python has no macOS client; use the CLI.
 

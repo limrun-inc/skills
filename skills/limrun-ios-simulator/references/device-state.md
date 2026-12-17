@@ -154,6 +154,40 @@ so the previous snapshot stays. With `--xcode`, `--snapshot-key` still names the
 simulator snapshot; the Xcode sandbox's disk snapshot takes
 `--xcode-snapshot-key`.
 
+A snapshot saved under `<key>` is the asset `shared/<key>`. With an access
+token or a limited API key, `lim ios create --snapshot-key` returns 403 unless
+the credential can create every iOS instance (`ios:*:create`) and holds
+`read`, `upload`, and `create` or `update` on `asset:name/shared/<key>`.
+
+To encrypt the snapshot, pass a key of 32 random bytes in standard base64,
+such as the output of `openssl rand -base64 32`, with the snapshot key:
+
+```bash
+lim ios create --snapshot-key myapp-signed-in --snapshot-encryption-key "$KEY"
+```
+
+- Pass the same key on every create from that snapshot. Limrun keeps no copy,
+  so a lost key makes the snapshot unreadable.
+- `lim ios create` reads the key only from the flag, never from
+  `LIM_SNAPSHOT_ENCRYPTION_KEY`.
+- The restore runs after the simulator is ready, so the CLI refuses the key
+  with `--install*`, `--keychain*`, and `--reuse-if-exists`. Install apps after
+  it with `lim ios install`.
+- A wrong key ends the restore as `failed` with `key_mismatch`. The CLI warns,
+  the simulator keeps running without the snapshot, and it does not save, so
+  the stored snapshot stays as it was. Recreate with the right key.
+- Without the key, `lim ios create` refuses an encrypted snapshot before it
+  creates anything.
+- An unencrypted snapshot restored with a key is saved encrypted, and from then
+  on every create from that key, by anyone in the organization, needs the key.
+
+In the TypeScript SDK, create the instance without a snapshot in its spec, with
+read, create, upload, and update on `asset:name/shared/<key>` in
+`spec.role.permissions`, then call `restoreSnapshot({ key, encryptionKey })` on
+the `Ios.createInstanceClient` client before changing anything. After
+`key_missing` or `key_mismatch`, call it again with the right key. Encryption
+needs `lim` 0.80.0, `@limrun/api` 0.99.0, or Go SDK v0.29.0, or later.
+
 Manage saved snapshots:
 
 ```bash
