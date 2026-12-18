@@ -89,6 +89,15 @@ folder that holds `manifest.json`; the CLI refuses a folder. Create waits until
 the browser runs with all of them, and fails with the reason when an extension
 does not load.
 
+To keep a login between instances, pass `--snapshot-key <key>`. Before the
+instance turns ready it restores the browser profile saved under the key, and
+on delete it saves the profile there again: cookies, site storage, saved
+logins, service workers and preferences, but not the cache, history or tabs.
+`--snapshot-restore-keys a,b/` restores from other keys first (exact key, then
+the newest key that starts with it). No match, or a profile saved by a newer
+Chrome, starts the browser with an empty profile. The CLI adds the asset
+permissions the role needs.
+
 ## Get the CDP URL and token
 
 A CDP client needs the CDP URL and the instance token. The token appears only
@@ -240,9 +249,12 @@ lim chrome get [ID]                    # details and CDP URL
 lim chrome delete [ID]
 ```
 
-Deleting discards the browser and everything in it. Nothing is kept between
-instances, so save what the user needs, such as screenshots or page content,
-before deleting. Delete the instance when the task is done.
+Deleting discards the browser and everything in it, apart from the profile of
+an instance created with `--snapshot-key`. Save what the user needs, such as
+screenshots or page content, before deleting. Delete the instance when the
+task is done. `lim chrome delete --wait-snapshot` waits until the profile is
+saved and prints each phase; the browser is closed while it saves.
+`lim chrome snapshot list|get|delete` manages saved profiles.
 
 ## SDKs
 
@@ -305,6 +317,6 @@ lists persisted recordings. Other languages call the REST endpoints under
 ## Not available on Chrome instances
 
 Chrome instances have no shell (`lim chrome run` or `exec`), no folder sync,
-no element tree, no sound in recordings, no snapshots, no app
+no element tree, no sound in recordings, no app
 install, no tunnel, and no GPU. Say so when the user asks for one, and do the
 work through Playwright over CDP where that covers it.
