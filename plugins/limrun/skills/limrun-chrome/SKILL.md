@@ -177,6 +177,32 @@ lim chrome recordings                    # persisted recordings; --json adds dow
 recordings can run at once. Persisted recordings outlive the instance until
 their TTL expires.
 
+## Files: uploads and downloads
+
+Each instance has a folder, `/var/lib/limchrome/files`, holding `uploads` and
+`downloads`. The browser saves every download in `downloads` under the file's
+own name. Paths in the file commands are relative to the folder, or absolute
+inside it. Everything in it goes away with the instance.
+
+```bash
+lim chrome push-file ./invoice.pdf uploads/invoice.pdf   # prints /var/lib/limchrome/files/uploads/invoice.pdf
+lim chrome ls downloads
+lim chrome pull downloads/report.csv                      # a folder comes down whole
+lim chrome delete-file downloads/report.csv               # uploads/ and downloads/ themselves stay
+```
+
+To fill a page's `<input type="file">`, Playwright's `setInputFiles` with a
+local path works for files under 50 MB and needs no upload. For a larger file
+or another CDP client, `push-file` it and pass the printed path to
+`DOM.setFileInputFiles`.
+
+For a download, Playwright's `download` event fires, but `download.path()` and
+`download.saveAs()` fail because the file stays in the instance. Take
+`download.suggestedFilename()` and `lim chrome pull downloads/<name>`.
+
+Uploads may fill 7 GiB of the folder; past that the upload fails with `413`
+and files must be deleted first.
+
 ## Show the browser in a web app
 
 To let the user watch and control the browser in their own React app, render `RemoteControl` from
@@ -251,22 +277,25 @@ screen.disconnect();
 ```
 
 `startRecording` takes `persist`, and `client.chromeInstances.listRecordings(id)`
-lists persisted recordings.
+lists persisted recordings. The same client has `pushFile(localPath, remotePath)`,
+`pull(remotePath, localPath?)`, `listFiles(path?)`, and `deleteFile(path)` for
+the instance's files.
 
 Go uses `client.ChromeInstances` with `New`, `Get`, `List`, `ListAutoPaging`,
 `Update`, and `Delete`. The CDP URL is `Status.APIURL` followed by `/cdp`, with
 `wss` in place of `https`, and the token is `Status.Token`.
 `client.ChromeInstances.CreateClient(instance)` (or `chrome.NewClient(apiURL,
 token)` from the `chrome` package) returns a client with `Screenshot`, `Tap`,
-`TypeText`, `PressKey`, `Scroll`, `Drag`, `StartRecording`, `StopRecording`
-and `OpenURL`; call `Close()` when done. `client.ChromeInstances.ListRecordings`
+`TypeText`, `PressKey`, `Scroll`, `Drag`, `StartRecording`, `StopRecording`,
+`OpenURL`, `PushFile`, `Pull`, `ListFiles` and `DeleteFile`; call `Close()`
+when done. `client.ChromeInstances.ListRecordings`
 lists persisted recordings. Other languages call the REST endpoints under
 `/v1/chrome_instances`. If an SDK lacks the Chrome resource or
 `createClient`, update it to the latest release.
 
 ## Not available on Chrome instances
 
-Chrome instances have no shell (`lim chrome run` or `exec`), no file
-transfer, no element tree, no sound in recordings, no snapshots, no app
+Chrome instances have no shell (`lim chrome run` or `exec`), no folder sync,
+no element tree, no sound in recordings, no snapshots, no app
 install, no tunnel, and no GPU. Say so when the user asks for one, and do the
 work through Playwright over CDP where that covers it.
