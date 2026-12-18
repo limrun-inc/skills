@@ -80,6 +80,28 @@ short). Both take durations like `10m` or `3h`. Other flags:
 labels instead of creating one), and `--json` for the instance record plus
 `cdpUrl`.
 
+`--proxy <name>` sends the browser's traffic for that saved proxy's domains
+through it (`lim proxy list` shows the organization's proxies), and
+`--proxy managed` uses the residential proxy Limrun runs, where Limrun enabled
+it for the organization. The browser restarts once before the instance turns
+ready. A connection the proxy cannot carry fails; nothing falls back to a
+direct one. While a proxy is on, Playwright's `newContext({ proxy })` fails:
+the instance's proxy is the only way out. An instance with a proxy takes no
+tunnel.
+
+## Reach a dev server on this machine
+
+```bash
+lim chrome tunnel --selector localhost:3000 --detach
+lim chrome tunnel status
+lim chrome tunnel stop
+```
+
+With the tunnel up, `http://localhost:3000` in the browser opens the server on
+this machine. A domain selector such as `"*.corp.example"` sends those names
+to this machine, which dials them. The tunnel relays traffic untouched.
+Connections the browser opened before the tunnel started keep their route.
+
 ## Get the CDP URL and token
 
 A CDP client needs the CDP URL and the instance token. The token appears only
@@ -268,5 +290,5 @@ lists persisted recordings. Other languages call the REST endpoints under
 
 Chrome instances have no shell (`lim chrome run` or `exec`), no file
 transfer, no element tree, no sound in recordings, no snapshots, no app
-install, no tunnel, and no GPU. Say so when the user asks for one, and do the
+install, and no GPU. Say so when the user asks for one, and do the
 work through Playwright over CDP where that covers it.
