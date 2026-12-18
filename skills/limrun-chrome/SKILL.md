@@ -1,6 +1,6 @@
 ---
 name: limrun-chrome
-description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives."
+description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
 user-invocable: true
 ---
 
@@ -203,6 +203,30 @@ For a download, Playwright's `download` event fires, but `download.path()` and
 Uploads may fill 7 GiB of the folder; past that the upload fails with `413`
 and files must be deleted first.
 
+## Console and network
+
+Read what the pages log and request. Pages can notice a capture, so the
+browser runs without one until a command starts it, and each command stops
+its capture when it exits.
+
+```bash
+lim chrome console-log                   # last 100 lines the open pages kept, then exits
+lim chrome console-log -n 20             # last 20
+lim chrome console-log --follow          # keeps printing until Ctrl-C
+lim chrome har --har ./capture.har       # one line per request until Ctrl-C, then the HAR
+lim chrome har --persist                 # also keeps the HAR as a session artifact, 72h unless --ttl
+lim chrome console-logs                  # persisted console captures; --json adds download URLs
+```
+
+Each console line starts with its level, such as `[error]`, and covers every
+page, frame and worker, uncaught errors, and the browser's own messages,
+such as a blocked request. `har` reads requests from the browser itself, so
+HTTPS needs no certificate. `--har-body-limit` caps the bytes kept of each
+body (10 MiB by default); a response body larger than that is left out and
+marked `responseBodyTruncated`. Without `--har` or `--persist`, no bodies are
+kept. `har` and `console-log --follow` block until interrupted, so run them in
+the background while driving the browser, then stop them with SIGINT.
+
 ## Show the browser in a web app
 
 To let the user watch and control the browser in their own React app, render `RemoteControl` from
@@ -277,7 +301,12 @@ screen.disconnect();
 ```
 
 `startRecording` takes `persist`, and `client.chromeInstances.listRecordings(id)`
-lists persisted recordings. The same client has `pushFile(localPath, remotePath)`,
+lists persisted recordings. `startAppLogCapture({ persist })`,
+`streamAppLogCapture({ onLine })` and `stopAppLogCapture()` capture the
+console; `startNetworkCapture({ persist, bodyLimit })`,
+`streamNetworkCapture({ onEvent })` and `stopNetworkCapture()` capture HAR
+entries, which arrive as `complete` events. `listAppLogs(id)` and
+`listNetworkLogs(id)` on `client.chromeInstances` list persisted captures. The same client has `pushFile(localPath, remotePath)`,
 `pull(remotePath, localPath?)`, `listFiles(path?)`, and `deleteFile(path)` for
 the instance's files.
 
@@ -287,9 +316,10 @@ Go uses `client.ChromeInstances` with `New`, `Get`, `List`, `ListAutoPaging`,
 `client.ChromeInstances.CreateClient(instance)` (or `chrome.NewClient(apiURL,
 token)` from the `chrome` package) returns a client with `Screenshot`, `Tap`,
 `TypeText`, `PressKey`, `Scroll`, `Drag`, `StartRecording`, `StopRecording`,
-`OpenURL`, `PushFile`, `Pull`, `ListFiles` and `DeleteFile`; call `Close()`
-when done. `client.ChromeInstances.ListRecordings`
-lists persisted recordings. Other languages call the REST endpoints under
+`OpenURL`, `PushFile`, `Pull`, `ListFiles`, `DeleteFile`, and the
+`StartAppLogCapture` and `StartNetworkCapture` families; call `Close()`
+when done. `client.ChromeInstances.ListRecordings`, `ListAppLogs` and
+`ListNetworkLogs` list persisted captures. Other languages call the REST endpoints under
 `/v1/chrome_instances`. If an SDK lacks the Chrome resource or
 `createClient`, update it to the latest release.
 
