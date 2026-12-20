@@ -120,8 +120,9 @@ lim android install --asset-name releases/app.apk
 lim android install https://example.com/app.apk
 ```
 
-Add `--progress` to `lim android install ./app-debug.apk` to see upload
-progress on stderr. Wait for the command to finish before launching the app.
+To follow a local upload on stderr, run `lim android install ./app-debug.apk --progress`.
+Omit `--json` and `--quiet`, which suppress progress. At 100%, the emulator
+still needs to install the APK.
 
 A local path is uploaded to Limrun Asset Storage first; a URL is fetched by
 the instance itself, which is much faster for large APKs than uploading from
