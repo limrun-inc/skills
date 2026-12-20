@@ -145,6 +145,10 @@ lim ios sync <path to .ipa file or .app folder>
 You can run the same command every time you need to install a new version of the
 bundle. It will patch with the difference and reload it in the simulator.
 
+For a one-time install, run `lim ios install ./MyApp.app.zip --progress`
+to see upload progress on stderr. Wait for the command to finish before
+launching the app.
+
 ### Install by asset name
 
 Run `lim ios install --asset-name releases/app.zip`. The CLI adds missing
