@@ -73,7 +73,7 @@ Evals in `evals/` check that a realistic request loads the right skill and not i
 Run them with your own Claude sign-in (`claude auth login` first):
 
 ```bash
-claude plugin eval . --tag triggers --ablation none --trust-plugin -j 4
+claude plugin eval . --tag triggers --ablation none --scaffold --trust-plugin -j 4
 ```
 
 CI fails if a manifest is stale, and PRs that change skills or manifests must bump the
