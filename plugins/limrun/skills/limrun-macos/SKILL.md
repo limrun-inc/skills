@@ -88,8 +88,8 @@ Other flags:
   instead of creating a new one. Its permissions stay unchanged.
 - `--permission <permission>`: repeatable permission for the instance, such as
   an asset grant.
-- `--enable-identity-token`: see [Reach the user's cloud](#reach-the-users-cloud).
-- `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
+- `--enable-identity-token`: see [Reach the user's cloud](references/network.md#reach-the-users-cloud).
+- `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](references/snapshots.md#keep-the-disk-between-instances).
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
   the instance becomes ready; headers go on every inspected request.

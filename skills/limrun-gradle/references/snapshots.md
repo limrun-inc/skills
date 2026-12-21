@@ -1,7 +1,5 @@
 # Disk snapshots
 
-## Disk snapshots
-
 Reuse the synced project, Gradle caches, ccache, and installed SDK packages
 across Gradle sandboxes. When the CLI creates a sandbox, it derives the key
 from the Git origin and project directory. Pass `--snapshot-key` to choose a

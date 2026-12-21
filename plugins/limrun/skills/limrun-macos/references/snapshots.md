@@ -1,7 +1,5 @@
 # Keep the disk between instances
 
-## Keep the disk between instances
-
 ```bash
 lim macos create --snapshot-key my-mac                     # restore my-mac if saved, save on exit
 lim macos create --snapshot-key mac/feature --snapshot-restore-keys "mac/feature,mac/main"
