@@ -111,6 +111,15 @@ function main() {
         `skills/${dir}/SKILL.md description is ${frontmatter.description.length} characters; the limit is 1024`,
       );
     }
+    // Antigravity reads only the first 24,000 bytes of a SKILL.md body and
+    // silently drops the rest. Move sections into references/ to stay under it.
+    const body = fs.readFileSync(skillMdPath, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '');
+    const bodyBytes = Buffer.byteLength(body, 'utf8');
+    if (bodyBytes > 24000) {
+      fail(
+        `skills/${dir}/SKILL.md body is ${bodyBytes} bytes; the limit is 24000. Move sections into references/`,
+      );
+    }
     if (frontmatter.name !== dir) {
       fail(`skills/${dir}/SKILL.md frontmatter name must match directory name`);
     }
