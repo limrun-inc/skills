@@ -145,9 +145,10 @@ lim ios sync <path to .ipa file or .app folder>
 You can run the same command every time you need to install a new version of the
 bundle. It will patch with the difference and reload it in the simulator.
 
-To follow a local upload on stderr, run `lim ios install ./MyApp.app.zip --progress`.
-Omit `--json` and `--quiet`, which suppress progress. At 100%, the simulator
-still needs to install the app.
+Run `lim ios install ./MyApp.app.zip --json` for the final result on stdout.
+For live updates, add `--progress` and summarize the progress on stderr.
+`--quiet` suppresses progress. At 100%, storage has accepted the upload.
+Wait for exit code 0 before launching the app.
 
 ### Install by asset name
 
