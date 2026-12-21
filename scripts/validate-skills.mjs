@@ -111,8 +111,8 @@ function main() {
         `skills/${dir}/SKILL.md description is ${frontmatter.description.length} characters; the limit is 1024`,
       );
     }
-    // Antigravity reads only the first 24,000 bytes of a SKILL.md body and
-    // silently drops the rest.
+    // Antigravity loads only the first 24,000 bytes of a SKILL.md body and
+    // silently drops the rest; `agy plugin validate` reports the same limit.
     const bodyBytes = Buffer.byteLength(body, 'utf8');
     if (bodyBytes > 24000) {
       fail(
