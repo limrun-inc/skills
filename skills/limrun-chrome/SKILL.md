@@ -86,8 +86,17 @@ through it (`lim proxy list` shows the organization's proxies), and
 it for the organization. The browser restarts once before the instance turns
 ready. A connection the proxy cannot carry fails; nothing falls back to a
 direct one. While a proxy is on, Playwright's `newContext({ proxy })` fails:
-the instance's proxy is the only way out. An instance with a proxy takes no
-tunnel.
+the instance's proxy is the only way out. An instance takes a proxy or a
+private tunnel, not both.
+
+`--tunnel <name>` attaches a private tunnel (created in the console under
+Network and run with `lim tunnel run`) before the instance becomes ready.
+`--tunnel-header 'Name: value'` adds a header to every inspected request
+through a tunnel. Limrun stores those values with the instance, and captures
+show every added header's value as `[redacted]`. For a credential, use
+`--tunnel-header-from-secret 'Name=name/<secret>'`, which reads the value from
+an organization secret so Limrun doesn't store it. The CLI grants the instance
+read on the secret.
 
 ## Reach a dev server on this machine
 
@@ -99,7 +108,9 @@ lim chrome tunnel stop
 
 With the tunnel up, `http://localhost:3000` in the browser opens the server on
 this machine. A domain selector such as `"*.corp.example"` sends those names
-to this machine, which dials them. The tunnel relays traffic untouched.
+to this machine, which dials them. HTTP and HTTPS through the tunnel is
+inspected by default, with a CA the browser already trusts; `--har <file>`
+writes the requests to a HAR file, and `--no-inspect` relays traffic untouched.
 Connections the browser opened before the tunnel started keep their route.
 
 ## Get the CDP URL and token
