@@ -20,7 +20,7 @@ function readJson(filePath) {
   }
 }
 
-function readSkillFrontmatter(skillMdPath) {
+function readSkill(skillMdPath) {
   const text = fs.readFileSync(skillMdPath, 'utf8');
   const match = text.match(/^---\n([\s\S]*?)\n---\n/);
   if (!match) {
@@ -32,7 +32,7 @@ function readSkillFrontmatter(skillMdPath) {
     if (!frontmatter || typeof frontmatter !== 'object' || Array.isArray(frontmatter)) {
       fail(`${path.relative(repoRoot, skillMdPath)} frontmatter must be a YAML object`);
     }
-    return frontmatter;
+    return { frontmatter, body: text.slice(match[0].length) };
   } catch (err) {
     fail(`Invalid YAML frontmatter in ${path.relative(repoRoot, skillMdPath)}: ${err.message}`);
   }
@@ -101,7 +101,7 @@ function main() {
       fail(`skills/${dir}/SKILL.md is missing`);
     }
 
-    const frontmatter = readSkillFrontmatter(skillMdPath);
+    const { frontmatter, body } = readSkill(skillMdPath);
     assertString(frontmatter.name, `skills/${dir}/SKILL.md frontmatter name`);
     assertString(frontmatter.description, `skills/${dir}/SKILL.md frontmatter description`);
     // The Agent Skills spec caps descriptions at 1,024 characters, and hosts
@@ -109,6 +109,14 @@ function main() {
     if (frontmatter.description.length > 1024) {
       fail(
         `skills/${dir}/SKILL.md description is ${frontmatter.description.length} characters; the limit is 1024`,
+      );
+    }
+    // Antigravity loads only the first 24,000 bytes of a SKILL.md body and
+    // silently drops the rest; `agy plugin validate` reports the same limit.
+    const bodyBytes = Buffer.byteLength(body, 'utf8');
+    if (bodyBytes > 24000) {
+      fail(
+        `skills/${dir}/SKILL.md body is ${bodyBytes} bytes; the limit is 24000. Move sections into references/`,
       );
     }
     if (frontmatter.name !== dir) {

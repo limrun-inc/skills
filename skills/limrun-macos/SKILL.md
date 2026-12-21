@@ -54,6 +54,14 @@ lim agent-feedback "What you tried, including commands and errors, and what went
 `--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
 `worked_around` or `friction`.
 
+## More procedures
+
+Read the matching file when the task needs it:
+
+- [Network, secrets and cloud access](references/network.md): Forward ports into the VM, reach local or private services through a tunnel, trust a CA, read a stored secret, and reach the user's cloud without a stored key.
+- [Keep the disk between instances](references/snapshots.md): Save and restore the VM's disk with snapshot keys, exclude paths, and encrypt snapshots.
+- [SDKs and embedding](references/sdks.md): Drive macOS instances from the TypeScript and Go SDKs, and embed the desktop in a React app with `@limrun/ui`.
+
 ## Create
 
 ```bash
@@ -80,8 +88,8 @@ Other flags:
   instead of creating a new one. Its permissions stay unchanged.
 - `--permission <permission>`: repeatable permission for the instance, such as
   an asset grant.
-- `--enable-identity-token`: see [Reach the user's cloud](#reach-the-users-cloud).
-- `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](#keep-the-disk-between-instances).
+- `--enable-identity-token`: see [Reach the user's cloud](references/network.md#reach-the-users-cloud).
+- `--snapshot-key`, `--snapshot-restore-keys`, `--snapshot-exclude-paths`: see [Keep the disk](references/snapshots.md#keep-the-disk-between-instances).
 - `--tunnel <name>`, `--tunnel-header 'Name: value'`: attach a private tunnel
   (created in the console under Network and run with `lim tunnel run`) before
   the instance becomes ready; headers go on every inspected request.
@@ -183,31 +191,6 @@ ssh -p 2222 limrun@localhost
 It uses the first of `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub`
 (or creates a key in `~/.lim/ssh`) unless you pass `--public-key`. Stop the
 forward with `kill <pid>`; `--no-detach` keeps it in the foreground.
-
-## Read a secret inside the instance
-
-Grant only the secret the command needs. With `lim` 0.78.4 or later installed
-in the guest, save the value to a new private file so it stays out of logs.
-
-```bash
-lim macos create --permission 'secret:name/packages/npm-token:read'
-lim macos run -- lim secret read packages/npm-token --output npm-token
-```
-
-The guest uses its instance role without a login. An explicit `--api-key` or
-`LIM_API_KEY` inside the guest overrides that role. Remove the file after use.
-
-## Reach the user's cloud
-
-To reach the user's AWS, Google Cloud or Azure without a stored key, create the
-instance with `--enable-identity-token` (it can't be added later), then
-point the cloud SDK at its token. The instance fills in the quoted reference:
-
-```bash
-lim macos setenv AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME AWS_WEB_IDENTITY_TOKEN_FILE='$LIMRUN_IDENTITY_TOKEN_FILE'
-```
-
-Setup: [Identity tokens](https://docs.limrun.com/access/identity-tokens).
 
 ## Files
 
@@ -426,55 +409,6 @@ lim macos recordings     # also: events, app-logs, perf-captures
 
 With `--json`, each listed capture has a short-lived download URL.
 
-## Networking
-
-```bash
-lim macos forward 3000              # localhost:3000 -> port 3000 in the VM
-lim macos forward 8080:3000
-lim macos tunnel --selector localhost:8000 --selector "*.corp.example" --detach
-lim macos tunnel status
-lim macos tunnel stop
-lim macos ca add ./proxy-ca.pem
-```
-
-- `forward` reaches a server inside the VM. The server must listen on
-  `127.0.0.1`, `::1` or all interfaces. It backgrounds and prints a PID; TCP only.
-- `tunnel` lets code in the VM reach services on this machine: `localhost:port`
-  and `IPv4:port` selectors keep their addresses in the VM, domain selectors are
-  dialed from here. HTTP(S) is inspected by default (`--no-inspect` relays
-  untouched; `--har <path>` saves traffic). The first inspected tunnel shows a
-  trust dialog on the screen for a few seconds. Start the tunnel before the app
-  connects; earlier connections keep their route.
-- `ca add` trusts a PEM CA system-wide; macOS's confirmation dialog is answered
-  automatically and shows briefly.
-
-## Keep the disk between instances
-
-```bash
-lim macos create --snapshot-key my-mac                     # restore my-mac if saved, save on exit
-lim macos create --snapshot-key mac/feature --snapshot-restore-keys "mac/feature,mac/main"
-lim macos create --snapshot-key my-mac --snapshot-exclude-paths "~/**/node_modules,~/MyApp/.env"
-lim macos create --snapshot-key my-mac --snapshot-encryption-key "$KEY"   # or LIM_SNAPSHOT_ENCRYPTION_KEY
-lim macos delete --wait-snapshot                           # wait until the save publishes
-lim macos snapshot list --prefix mac/
-lim macos snapshot get my-mac
-lim macos snapshot delete my-mac
-```
-
-A snapshot keeps every file the VM changed (home directory, installed apps and
-tools). Restore keys are tried in order, exact name first, then the newest name
-with that prefix; a snapshot from another macOS build is skipped. If nothing
-restores, the instance starts clean and `create` prints why. The CLI grants
-the instance the asset permissions it needs. `--snapshot-exclude-paths` leaves
-files or folders out of the save (absolute or home-relative; `*`, `?`, `[...]`
-within a segment, `**` for any depth; case-insensitive); a restore leaves those
-paths as the new instance has them. `--snapshot-encryption-key` is a base64 key
-of 32 bytes, such as `openssl rand -base64 32`; Limrun keeps no copy, so the
-same key must come with every restore of that snapshot, and a lost key makes it
-unreadable. A restore without the key or with another one fails (`key_missing`,
-`key_mismatch`), and the instance then skips its save, so the encrypted
-snapshot stays as it was. Encryption needs `lim` 0.79.0 or later.
-
 ## List, get, and delete
 
 ```bash
@@ -520,78 +454,3 @@ lim xcode build . --sdk macosx
 
 The build workflow, its options, and its limits are covered by
 **`limrun-xcode`** ("Run a Mac app on a macOS instance").
-
-## SDKs
-
-TypeScript (`@limrun/api` 0.80.0+) uses `client.macosInstances` with `create`,
-`list`, `get`, `update`, and `delete`, and `createClient({ instance })` for a
-guest client:
-
-```ts
-import Limrun from '@limrun/api';
-
-const client = new Limrun(); // Reads LIM_API_KEY.
-const mac = await client.macosInstances.create({ wait: true, spec: { inactivityTimeout: '30m' } });
-const guest = await client.macosInstances.createClient({ instance: mac });
-const { exitCode } = await guest.run('sw_vers');
-await guest.tap({ x: 640, y: 360 });
-await guest.typeText('hello');
-const shot = await guest.screenshot(); // JPEG Buffer
-guest.disconnect();
-await client.macosInstances.delete(mac.metadata.id);
-```
-
-The guest client also has `sync`, `pushFile`, `pull`, `listFiles`,
-`deleteFile`, `listApps`, `installApp(url, { md5, launchMode })`,
-`installAppByName(assetName, options)` (the instance's role needs read on
-the asset), `setPermissions([{ permission, app,
-allowed }])` (camelCase names such as `screenRecording`; `allowed: false`
-revokes; `@limrun/api` 0.87.0 or later), `enableSsh`, `startPortForward`, `pressKey`,
-`scroll`, `drag`, `launchApp`, `terminateApp`, `appLogTail`, `streamAppLog`,
-`streamPerformance`, `startRecording`/`stopRecording`,
-`startSpeakerRecording`/`stopSpeakerRecording`, `startTunnel`,
-`addCaCertificate`, `listSimulators` and `simulatorConnection(udid)` (a
-simulator's `apiUrl` and `token`, for `Ios.createInstanceClient`), and
-`restoreSnapshot({ key, restoreKeys, excludePaths, encryptionKey, onProgress })`
-(the instance's role then needs `asset:name/<key>*:read` and create, upload
-and update on `asset:name/<key>`).
-
-Element methods match the CLI: `elementTree`, `focusedElement`, `tapElement`,
-`setElementValue`, `incrementElement`, `decrementElement`, and `ax*` methods
-such as `axPress`, `axAction`, `axCustom`, `axFocus`, `axSelect`,
-`axSelectText`, `axReplaceText`, `axFindText`, `axSetFrame`,
-`axSetWindowState`, `axSelectMenuItem`, `axListMenuItems` and
-`axWaitForElement`. They need a newer `@limrun/api` than 0.80.0; update to
-the latest:
-
-```ts
-await guest.tapElement({ type: 'Button', AXLabel: 'Save' });
-await guest.axSelectMenuItem(['File', 'Export as PDF…']);
-await guest.axWaitForElement({ type: 'Sheet' }, { gone: true, timeoutMs: 20_000 });
-```
-
-Go (v0.15.0+) uses `client.MacosInstances` with `New`, `List`, `Get`,
-`Update`, `Delete`, and `CreateClient(instance)`, which returns a
-`macos.Client` with the same calls in Go style (`Run`, `Sync`, `PushFile`,
-`Pull`, `Tap`, `TypeText`, `Screenshot`, `LaunchApp`, `InstallApp`,
-`InstallAppByName` (v0.16.0+), `SetPermissions` (v0.20.0+), `RestoreSnapshot`,
-`ElementTree`, `TapElement`, `AXAction`, `AXSelectMenuItem`, and so on; the
-element methods need the latest release), except speaker recording and listing apps. Call `Close()` when done. Python has no macOS client; use the CLI.
-
-## Show the desktop in a web app
-
-To embed the desktop in the user's own React app, render `RemoteControl` from
-`@limrun/ui` with the instance's WebSocket URL and stream token:
-
-```tsx
-import { RemoteControl } from '@limrun/ui';
-
-<RemoteControl url={mac.status.endpointWebSocketUrl!} token={mac.status.streamToken!} />;
-```
-
-`@limrun/ui` 0.22.0+ draws the stream in a MacBook Pro frame with a 3D view;
-`showFrame={false}` shows the screen alone. `speakerMuted={false}` plays the
-VM's sound. `status.streamToken` opens the stream with input, so the browser
-can see and control the desktop, but it can't reach the instance API or change
-the instance record. `status.token` is the control token: keep it on the
-user's backend and don't send it to the browser.
