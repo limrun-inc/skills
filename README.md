@@ -69,8 +69,8 @@ npm run generate   # regenerate manifests after editing distribution.json or ski
 npm run validate   # skills + catalog validation
 ```
 
-Evals in `evals/` check that a realistic request loads the right skill, that it leaves alone a sibling
-skill it is easy to confuse with, and that unrelated work loads no Limrun skill.
+Evals in `evals/` check that a realistic request loads the right skill and skips a similar skill it
+could be mistaken for, and that unrelated work loads no Limrun skill.
 Run them with your own Claude sign-in (`claude auth login` first):
 
 ```bash
