@@ -121,7 +121,8 @@ lim android install https://example.com/app.apk
 ```
 
 Run `lim android install ./app-debug.apk --json` for the final result on stdout.
-For live updates, add `--progress` and summarize the progress on stderr.
+Local installs show progress automatically in an interactive terminal.
+In scripts, CI or JSON mode, add `--progress` to follow updates on stderr.
 `--quiet` suppresses progress. At 100%, storage has accepted the upload.
 Wait for exit code 0 before launching the app.
 

@@ -146,7 +146,8 @@ You can run the same command every time you need to install a new version of the
 bundle. It will patch with the difference and reload it in the simulator.
 
 Run `lim ios install ./MyApp.app.zip --json` for the final result on stdout.
-For live updates, add `--progress` and summarize the progress on stderr.
+Local installs show progress automatically in an interactive terminal.
+In scripts, CI or JSON mode, add `--progress` to follow updates on stderr.
 `--quiet` suppresses progress. At 100%, storage has accepted the upload.
 Wait for exit code 0 before launching the app.
 
