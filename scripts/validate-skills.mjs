@@ -132,6 +132,23 @@ function main() {
     fail(`duplicate frontmatter names: ${[...new Set(duplicateFrontmatterNames)].join(', ')}`);
   }
 
+  // A grader that names a renamed or deleted skill or agent no longer tests
+  // anything: a "skips" check then always passes.
+  const knownNames = new Set([
+    ...frontmatterNames,
+    ...fs.readdirSync(path.join(repoRoot, 'agents')).map((file) => path.basename(file, '.md')),
+  ]);
+  const evalsDir = path.join(repoRoot, 'evals');
+  for (const file of fs.readdirSync(evalsDir, { recursive: true })) {
+    if (!/(^|\/)graders\/[^/]+\.md$/.test(file)) continue;
+    const text = fs.readFileSync(path.join(evalsDir, file), 'utf8');
+    for (const [name] of text.matchAll(/limrun-[a-z][a-z-]*[a-z]/g)) {
+      if (!knownNames.has(name)) {
+        fail(`evals/${file} names ${name}, which is not a skill or agent in this repo`);
+      }
+    }
+  }
+
   process.stdout.write(`Validated ${skillDirs.length} skills.\n`);
 }
 
