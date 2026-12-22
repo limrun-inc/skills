@@ -1,6 +1,6 @@
 ---
 name: limrun-chrome
-description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
+description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, set its screen size, locale, time zone and extensions, push and pull files, keep a logged-in profile between instances, route it through a proxy or reach a dev server on this machine, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
 user-invocable: true
 ---
 
@@ -21,11 +21,19 @@ Never launch a local browser for this; work on the instance. Two ways in:
   a CDP script ("Look and click from the CLI" below). Use them to check what
   the page shows, or to work one step at a time.
 
+With the Limrun MCP server connected, `create-chrome-instance` creates a
+browser, `chrome-open-url`, `chrome-page-text`, `chrome-tabs`,
+`chrome-screenshot` and `chrome-use` drive it by instance ID, and
+`delete-instance` ends it.
+
 ## Auth and CLI
 
-Install if needed: `npm install --global lim`. Run
-`npm install --global lim@latest` if `lim chrome` or a subcommand such as
-`lim chrome screenshot` is unknown. Auth is
+Install if needed: `npm install --global lim`. `create`, `list`, `get` and
+`delete` need `lim` 0.82.0 or later, `set-instance` and the screen and
+recording commands 0.86.0, and files, session setup, saved
+profiles, proxies, tunnels, console and HAR 0.87.0. Run
+`npm install --global lim@latest` if `lim chrome` or a subcommand is unknown.
+Auth is
 `lim login` or `LIM_API_KEY` (it may already be set in the user's environment
 even when `.env` and the shell do not show it; check before asking for it). If
 a flag errors or you need one not shown here, check
@@ -77,10 +85,12 @@ short). Both take durations like `10m` or `3h`. Other flags:
 `--jurisdiction us|eu`, `--name team/preview`, `--display-name`, repeatable
 `--label key=value`, repeatable `--permission` for the instance's role,
 `--reuse-if-exists` (returns a running instance with the same `--name` or
-labels instead of creating one), and `--json` for the instance record plus
-`cdpUrl`.
+labels instead of creating one), `--enable-identity-token` (short-lived
+identity tokens for the user's own cloud), `--no-open` (don't open the console
+URL in a local browser when the instance is ready), and `--json` for the
+instance record plus `cdpUrl`.
 
-To change the browser from its 1280x800, English, UTC start, pass
+To change the browser from its 1280x800, `en-US`, UTC start, pass
 `--screen 1920x1080` (even sides, 320 to 3840), `--locale de-DE` and
 `--timezone Europe/Berlin`. To load extensions, pass a zip of an unpacked
 Manifest V3 extension with repeatable `--install-extension ./ext.zip`, or
@@ -93,17 +103,22 @@ To keep a login between instances, pass `--snapshot-key <key>`. Before the
 instance turns ready it restores the browser profile saved under the key, and
 on delete it saves the profile there again: cookies, site storage, saved
 logins, service workers and preferences, but not the cache, history or tabs.
-`--snapshot-restore-keys a,b/` restores from other keys first (exact key, then
-the newest key that starts with it). No match, or a profile saved by a newer
-Chrome, starts the browser with an empty profile. The CLI adds the asset
-permissions the role needs.
+`--snapshot-restore-keys a,b/` restores from those keys instead, tried in
+order: exact name first, then the newest name that starts with it. A profile
+saved by a newer Chrome is skipped for the next key, and no match starts the
+browser with an empty profile. The CLI adds the asset permissions the role
+needs.
 
-`--proxy <name>` sends the browser's traffic for that saved proxy's domains
-through it (`lim proxy list` shows the organization's proxies), and
-`--proxy managed` uses the residential proxy Limrun runs, where Limrun enabled
-it for the organization. The browser restarts once before the instance turns
-ready. A connection the proxy cannot carry fails; nothing falls back to a
-direct one. While a proxy is on, Playwright's `newContext({ proxy })` fails:
+`--proxy <name>` sends the browser's requests for that saved proxy's domains
+through it (`lim proxy create` saves one, `lim proxy list` shows them).
+`--proxy managed`, or `--residential-proxy`, uses the residential proxy Limrun
+runs, where Limrun enabled it for the organization; `--proxy-country DE` picks
+its exit country, and a country not offered there is refused. Without it,
+Limrun picks the country nearest the instance and `lim chrome get` shows
+which. The managed proxy, and a proxy saved with `--all-traffic`, carry every
+request, and WebRTC then sends no UDP outside the proxy. The browser restarts
+once before the instance turns ready. A request the proxy cannot carry fails;
+nothing falls back to a direct connection. While a proxy is on, Playwright's `newContext({ proxy })` fails:
 the instance's proxy is the only way out. An instance takes a proxy or a
 private tunnel, not both.
 
@@ -126,10 +141,16 @@ lim chrome tunnel stop
 
 With the tunnel up, `http://localhost:3000` in the browser opens the server on
 this machine. A domain selector such as `"*.corp.example"` sends those names
-to this machine, which dials them. HTTP and HTTPS through the tunnel is
-inspected by default, with a CA the browser already trusts; `--har <file>`
-writes the requests to a HAR file, and `--no-inspect` relays traffic untouched.
-Connections the browser opened before the tunnel started keep their route.
+to this machine, which dials them, even when public DNS doesn't know them.
+Repeat `--selector` for more. HTTP and HTTPS through the tunnel is inspected by
+default, with a CA only this instance holds and its browser trusts, and the
+tunnel prints one line per request. `--har <file>` writes the requests to a
+HAR file, `--persist` keeps them as a session artifact (72 hours unless
+`--ttl <seconds>`), and `--no-inspect` relays traffic untouched. Connections
+the browser opened before the tunnel started keep their route until they
+close. Tunnel traffic does not count as activity, so the inactivity timeout
+still runs; pass `--reset-inactivity-timeout` when the tunnel alone should keep
+the instance alive. An instance created with a proxy takes no tunnel.
 
 ## Get the CDP URL and token
 
@@ -265,7 +286,7 @@ lim chrome console-log                   # last 100 lines the open pages kept, t
 lim chrome console-log -n 20             # last 20
 lim chrome console-log --follow          # keeps printing until Ctrl-C
 lim chrome har --har ./capture.har       # one line per request until Ctrl-C, then the HAR
-lim chrome har --persist                 # also keeps the HAR as a session artifact, 72h unless --ttl
+lim chrome har --persist --ttl 86400     # keeps the HAR as a session artifact; --ttl in seconds, default 72h, at most 30 days
 lim chrome console-logs                  # persisted console captures; --json adds download URLs
 ```
 
@@ -311,7 +332,9 @@ an instance created with `--snapshot-key`. Save what the user needs, such as
 screenshots or page content, before deleting. Delete the instance when the
 task is done. `lim chrome delete --wait-snapshot` waits until the profile is
 saved and prints each phase; the browser is closed while it saves.
-`lim chrome snapshot list|get|delete` manages saved profiles.
+`lim chrome snapshot list [--prefix <p>]`, `snapshot get <key>` and
+`snapshot delete <key>` manage saved profiles. Deleting a profile is
+permanent, and a running instance with that key saves it again when it ends.
 
 ## SDKs
 
