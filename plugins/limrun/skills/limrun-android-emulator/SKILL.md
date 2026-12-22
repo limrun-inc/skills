@@ -120,6 +120,12 @@ lim android install --asset-name releases/app.apk
 lim android install https://example.com/app.apk
 ```
 
+Run `lim android install ./app-debug.apk --json` for the final result on stdout.
+Local installs show progress automatically in an interactive terminal.
+In scripts, CI or JSON mode, add `--progress` to follow updates on stderr.
+`--quiet` suppresses progress. At 100%, storage has accepted the upload.
+Wait for exit code 0 before launching the app.
+
 A local path is uploaded to Limrun Asset Storage first; a URL is fetched by
 the instance itself, which is much faster for large APKs than uploading from
 your machine. Local uploads and `--asset-name` install by name after the CLI
