@@ -80,6 +80,15 @@ short). Both take durations like `10m` or `3h`. Other flags:
 labels instead of creating one), and `--json` for the instance record plus
 `cdpUrl`.
 
+To change the browser from its 1280x800, English, UTC start, pass
+`--screen 1920x1080` (even sides, 320 to 3840), `--locale de-DE` and
+`--timezone Europe/Berlin`. To load extensions, pass a zip of an unpacked
+Manifest V3 extension with repeatable `--install-extension ./ext.zip`, or
+`--install-extension-asset <name>` or `--install-extension-url <url>`. Zip the
+folder that holds `manifest.json`; the CLI refuses a folder. Create waits until
+the browser runs with all of them, and fails with the reason when an extension
+does not load.
+
 ## Get the CDP URL and token
 
 A CDP client needs the CDP URL and the instance token. The token appears only
