@@ -18,6 +18,7 @@ Sign up at [Limrun](https://limrun.com) to get an API key. Agents read it from `
 - `limrun-access-tokens`
 - `limrun-macos`
 - `limrun-windows`
+- `limrun-chrome`
 - `limrun-app-store-connect`
 - `limrun-play-console`
 

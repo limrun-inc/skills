@@ -50,6 +50,10 @@
       "defaultSelected": false
     },
     {
+      "name": "limrun-chrome",
+      "defaultSelected": false
+    },
+    {
       "name": "limrun-app-store-connect",
       "defaultSelected": false
     },
