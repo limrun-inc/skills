@@ -50,10 +50,6 @@ It runs `lim chrome set-instance --api-url <url> --token <token>`, or exports
 `lim chrome` commands target that instance. The token controls the browser,
 so treat it as a secret.
 
-Chrome instances are enabled per organization and are not generally available
-yet. When `create` answers that they are not enabled, tell the user; there is
-no workaround.
-
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
