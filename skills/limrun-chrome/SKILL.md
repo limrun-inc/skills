@@ -245,9 +245,10 @@ lim chrome recordings                    # persisted recordings; --json adds dow
 ```
 
 `--quality 5-10` on `start` trades file size for quality (default 5).
-`--presigned-url <url>` on `stop` also uploads the MP4 there. Up to eight
-recordings can run at once. Persisted recordings outlive the instance until
-their TTL expires.
+`--presigned-url <url>` on `stop` also uploads the MP4 there. Chrome records
+one recording at a time: `start` fails while one is running or finishing, and
+a new one starts after the previous one stops. Persisted recordings outlive
+the instance until their TTL expires.
 
 ## Files: uploads and downloads
 
