@@ -127,6 +127,13 @@ show every added header's value as `[redacted]`. For a credential, use
 an organization secret so Limrun doesn't store it. The CLI grants the instance
 read on the secret.
 
+The proxy choice stays fixed for the instance. For per-instance sessions,
+use `{instance}` in the session part of the username secret if the provider
+supports it. If create returns `ProxyFailed`, read `error.message` in
+`--json` output or run `lim chrome get ID` if you have an ID. Check the
+saved credentials and whether the provider allows `CONNECT limrun.com:443`.
+Never print secret values or silently retry without the requested proxy.
+
 ## Reach a dev server on this machine
 
 ```bash

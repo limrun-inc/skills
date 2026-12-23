@@ -71,6 +71,27 @@ same `--name` or labels instead of creating one), and `--json` for the instance 
 WIN_ID=$(lim windows create --inactivity-timeout 30m --json | jq -r .metadata.id)
 ```
 
+## Choose a proxy at creation
+
+Use `lim windows create --proxy managed` for a residential exit when the
+organization has access. Add `--proxy-country DE` only for a managed exit
+when the user requests Germany. Omit the country for a nearby exit.
+A saved proxy named `managed` takes precedence. In that case use
+`--residential-proxy` for Limrun's exit.
+
+For the user's provider, choose a name from `lim proxy list` and pass
+`--proxy NAME`. The saved domains determine which sites use the proxy.
+
+Managed and saved `--all-traffic` proxies carry TCP to public IPv4
+addresses. DNS still leaves from Limrun. Other UDP and IPv6 are unavailable.
+
+The proxy choice stays fixed for the instance. For per-instance sessions,
+use `{instance}` in the session part of the username secret if the provider
+supports it. If create returns `ProxyFailed`, read `error.message` in
+`--json` output or run `lim windows get ID` if you have an ID. Check the
+saved credentials and whether the provider allows `CONNECT limrun.com:443`.
+Never print secret values or silently retry without the requested proxy.
+
 ## Run commands
 
 ```bash
