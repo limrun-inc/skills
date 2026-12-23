@@ -65,6 +65,28 @@ Read the matching file when the task needs it:
 - [Network and traffic](references/network.md): Shape bandwidth, tunnel app traffic, reach private services, proxy or block traffic, and trust a CA certificate.
 - [Device tools](references/device.md): App performance, battery estimate, full logcat and interactive adb, and simulating the microphone.
 
+## Choose a proxy at creation
+
+Use `lim android create --proxy managed` for a residential exit when the
+organization has access. Add `--proxy-country DE` only for a managed exit
+when the user requests Germany. Omit the country for a nearby exit.
+A saved proxy named `managed` takes precedence. In that case use
+`--residential-proxy` for Limrun's exit.
+
+For the user's provider, choose a name from `lim proxy list` and pass
+`--proxy NAME`. The saved domains determine which sites use the proxy.
+Choose either a proxy or a private tunnel for an instance.
+
+Managed and saved `--all-traffic` proxies carry TCP to public IPv4
+addresses. DNS still leaves from Limrun. Other UDP and IPv6 are unavailable.
+
+The proxy choice stays fixed for the instance. For per-instance sessions,
+use `{instance}` in the session part of the username secret if the provider
+supports it. If create returns `ProxyFailed`, read `error.message` in
+`--json` output or run `lim android get ID` if you have an ID. Check the
+saved credentials and whether the provider allows `CONNECT limrun.com:443`.
+Never print secret values or silently retry without the requested proxy.
+
 ## Installing an app
 
 You can build with Limrun's remote Gradle service and have the APK installed
