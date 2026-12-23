@@ -136,16 +136,6 @@ Other flags:
   [Install and run your Mac app](#install-and-run-your-mac-app). Each flag
   repeats. `--launch-mode` opens them; `--asset-ttl` sets the expiry of
   `--install` uploads.
-- `--proxy <name>`: send the domains of a proxy saved with `lim proxy create`
-  through it for the instance's whole life; everything else leaves as usual.
-  A proxy saved with `--all-traffic` carries every TCP connection to a public
-  address. `--residential-proxy` instead sends that traffic through a
-  residential proxy Limrun runs, so sites see a residential address; Limrun
-  enables it per organization and refuses the create elsewhere. With either,
-  UDP other than DNS is dropped, DNS still leaves from Limrun, the Mac has no
-  IPv6, and connections fail when the proxy fails. An instance takes one of
-  `--tunnel`, `--proxy` and `--residential-proxy`. `--proxy` needs `lim`
-  0.80.0 or later, `--residential-proxy` 0.83.0; see `lim proxy create --help`.
 - `--no-open`: don't open the console URL in a browser when the instance is
   ready.
 - `--record`, `--events`, `--app-logs <bundle-id>`, `--perf`, `--persist-ttl 24h`:
@@ -155,6 +145,28 @@ Other flags:
 ```bash
 MAC_ID=$(lim macos create --inactivity-timeout 30m --json | jq -r .metadata.id)
 ```
+
+## Choose a proxy at creation
+
+Use `lim macos create --proxy managed` for a residential exit when the
+organization has access. Add `--proxy-country DE` only for a managed exit
+when the user requests Germany. Omit the country for a nearby exit.
+A saved proxy named `managed` takes precedence. In that case use
+`--residential-proxy` for Limrun's exit.
+
+For the user's provider, choose a name from `lim proxy list` and pass
+`--proxy NAME`. The saved domains determine which sites use the proxy.
+Choose either a proxy or a private tunnel for an instance.
+
+Managed and saved `--all-traffic` proxies carry TCP to public IPv4
+addresses. DNS still leaves from Limrun. Other UDP and IPv6 are unavailable.
+
+The proxy choice stays fixed for the instance. For per-instance sessions,
+use `{instance}` in the session part of the username secret if the provider
+supports it. If create returns `ProxyFailed`, read `error.message` in
+`--json` output or run `lim macos get ID` if you have an ID. Check the
+saved credentials and whether the provider allows `CONNECT limrun.com:443`.
+Never print secret values or silently retry without the requested proxy.
 
 ## Run commands
 
