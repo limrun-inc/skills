@@ -206,6 +206,15 @@ The PID column identifies apps running at query time. `lim ios list-apps --json`
 and TypeScript `listApps()` include `pid` only for running apps, including
 background apps. A PID does not indicate that the app is responsive.
 
+To find when an app was installed, read `installedAt` from `lim ios list-apps --json`
+or TypeScript `listApps()`. It is the current build's install time in epoch
+milliseconds; installing an update or restoring a snapshot resets it. System apps
+have none, and it is absent when the simulator recorded no install time.
+
+```bash
+lim ios list-apps --json | jq '.[] | select(.installType == "user") | {bundleId, installedAt}'
+```
+
 `--env KEY=VALUE` is repeatable and restarts the app so the variables take effect.
 An explicit `--mode ForegroundIfRunning` with variables is rejected. Use `KEY=`
 for an empty value; the last occurrence of a key wins. Managed Detox launches
