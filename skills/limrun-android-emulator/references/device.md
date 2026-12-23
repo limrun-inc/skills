@@ -25,6 +25,24 @@ To keep the samples of a whole test run, create the instance with
 `lim android create --perf` and list the saved files with
 `lim android perf-captures`.
 
+The janky-frames column reads `3/30 (max 101ms)`: 3 of 30 frames were late, and
+the slowest took 101 ms. It counts frames that Views and Compose draw, not those
+of Flutter or games, and only while the app is on screen.
+
+When memory grows, ask the running app where it went. Both commands take the app
+on screen when `--app` is left out:
+
+```bash
+lim android perf-memory --app com.example.app                 # footprint, Java and native heaps, activities and views held
+lim android perf-heap --app com.example.app -o leak.hprof     # the Java heap, for Android Studio or LeakCanary's shark-cli
+```
+
+To check for leaked activities, open and close the suspect screen a few times,
+then compare "held" with "open" in `perf-memory`. More held than open suggests a
+leak; confirm it with `perf-heap`, which collects garbage before it writes.
+`perf-heap` works on debuggable apps only and stops the app while it writes. The
+file holds the app's tokens and user data, so don't attach it to a pull request.
+
 ## Battery estimate
 
 `lim android perf --battery` estimates how much of a reference phone's battery
