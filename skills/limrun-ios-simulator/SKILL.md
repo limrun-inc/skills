@@ -85,6 +85,29 @@ on the models that run only 27.
 lim ios create --model ipad --os-version 27
 ```
 
+## Choose a proxy at creation
+
+Use `lim ios create --proxy managed` for a residential exit when the
+organization has access. Add `--proxy-country DE` only for a managed exit
+when the user requests Germany. Omit the country for a nearby exit.
+A saved proxy named `managed` takes precedence. In that case use
+`--residential-proxy` for Limrun's exit.
+
+For the user's provider, choose a name from `lim proxy list` and pass
+`--proxy NAME`. The saved domains determine which sites use the proxy.
+Choose either a proxy or a private tunnel for an instance.
+
+Managed and saved `--all-traffic` proxies cover HTTP and HTTPS from
+Safari and apps that follow the system proxy. Raw sockets and UDP can
+leave directly. Don't use `lim ios proxy set` or `clear` on this simulator.
+
+The proxy choice stays fixed for the instance. For per-instance sessions,
+use `{instance}` in the session part of the username secret if the provider
+supports it. If create returns `ProxyFailed`, read `error.message` in
+`--json` output or run `lim ios get ID` if you have an ID. Check the
+saved credentials and whether the provider allows `CONNECT limrun.com:443`.
+Never print secret values or silently retry without the requested proxy.
+
 ## Installing an app bundle
 
 You can either use Limrun remote Bazel or Xcode services to build the app bundle and have
@@ -205,6 +228,15 @@ If you don't know the bundle ID, run `lim ios list-apps`.
 The PID column identifies apps running at query time. `lim ios list-apps --json`
 and TypeScript `listApps()` include `pid` only for running apps, including
 background apps. A PID does not indicate that the app is responsive.
+
+To find when an app was installed, read `installedAt` from `lim ios list-apps --json`
+or TypeScript `listApps()`. It is the current build's install time in epoch
+milliseconds; installing an update or restoring a snapshot resets it. System apps
+have none, and it is absent when the simulator recorded no install time.
+
+```bash
+lim ios list-apps --json | jq '.[] | select(.installType == "user") | {bundleId, installedAt}'
+```
 
 `--env KEY=VALUE` is repeatable and restarts the app so the variables take effect.
 An explicit `--mode ForegroundIfRunning` with variables is rejected. Use `KEY=`

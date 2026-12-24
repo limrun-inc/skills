@@ -29,8 +29,8 @@ The janky-frames column reads `3/30 (max 101ms)`: 3 of 30 frames were late, and
 the slowest took 101 ms. It counts frames that Views and Compose draw, not those
 of Flutter or games, and only while the app is on screen.
 
-When memory grows, ask the running app where it went. Both commands take the app
-on screen when `--app` is left out:
+When memory grows, ask the running app where it went. Both commands need
+`lim` 0.88.0 or later, and take the app on screen when `--app` is left out:
 
 ```bash
 lim android perf-memory --app com.example.app                 # footprint, Java and native heaps, activities and views held
