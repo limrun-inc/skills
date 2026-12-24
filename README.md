@@ -72,3 +72,7 @@ npm run validate   # skills + catalog validation
 CI fails if a manifest is stale, and PRs that change skills or manifests must bump the
 version: `npm run bump` (patch) or `npm run bump minor`. Merges to main tag and release
 the new version automatically.
+
+If the release changes skills or their reference files, also
+[submit the updated ChatGPT plugin](https://developers.openai.com/plugins/deploy/submission#update-your-published-plugin)
+for review and publish it after approval. The ChatGPT directory doesn't sync from GitHub.
