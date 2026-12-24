@@ -63,7 +63,7 @@ lim agent-feedback "What you tried, including commands and errors, and what went
 Read the matching file when the task needs it:
 
 - [Network and traffic](references/network.md): Shape bandwidth, tunnel app traffic, reach private services, proxy or block traffic, and trust a CA certificate.
-- [Device tools](references/device.md): App performance, battery estimate, full logcat and interactive adb, and simulating the microphone.
+- [Device tools](references/device.md): App performance and janky frames, memory reports and heap dumps, battery estimate, full logcat and interactive adb, and simulating the microphone.
 
 ## Choose a proxy at creation
 
@@ -202,7 +202,12 @@ lim android terminate-app com.example.app                        # stop it, e.g.
 Without `--detach`, `launch-app` blocks watching the app: when it crashes,
 ANRs, or is stopped, the command prints the exit reason, crash details with
 the stack trace, and a recent app log tail, then returns. That report is the
-way to see why an app died without adb; for logs while the app is running,
+way to see why an app died without adb. While the app runs, `lim` 0.88.0 or later
+also prints each time the main thread hangs for 1 second or more, with its stack
+and CPU time. Read the stack for the app's own frames: they name the line that
+blocks, or the lock the thread waits for. CPU close to the hang's length means
+the app kept its main thread busy, near zero means it waited. In TypeScript,
+`launchApp` and `monitorApp` take `onHang`. For logs while the app is running,
 use `lim android app-log` (below). There is no `list-apps`; discover package
 names with `lim android adb-shell -- pm list packages`, or take the
 application ID from the build.
