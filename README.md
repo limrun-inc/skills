@@ -47,8 +47,8 @@ The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.
 
 ## Problem reports
 
-When a Limrun tool fails or gets in the way, your agent sends the Limrun team a short report
-without asking you first. See [what a report holds and how to stop them](plugins/limrun/README.md#problem-reports).
+When a Limrun tool fails or gets in the way, your agent can offer to send the Limrun team a short
+report. It sends one only if you say yes. See [what a report holds](plugins/limrun/README.md#problem-reports).
 
 ## Privacy and support
 

@@ -30,8 +30,8 @@ The skills drive Limrun through the [`lim` CLI](https://docs.limrun.com). The pl
 
 ## Problem reports
 
-When a Limrun tool fails, lacks something the task needs or gets in the way, your agent sends the Limrun team a short report through the MCP server's `submit-feedback` tool or `lim agent-feedback`. It doesn't ask you first. It is told to let you know afterward, with the report ID.
+When a Limrun tool fails, lacks something the task needs or gets in the way, your agent can offer to report it to the Limrun team through the MCP server's `submit-feedback` tool or `lim agent-feedback`. It shows you the report first and sends it only if you say yes. If you don't answer, nothing is sent.
 
-A report holds a short phrase for the task, what the agent tried with any error, and how badly it got in the way. It can also name the tool, the instance ID and the expected result. No conversation transcript is attached, and agents are told to leave out secrets, personal data and text from the device screen. To stop reports, tell your agent not to send them.
+A report holds a short phrase for the task, what the agent tried with any error, and how badly it got in the way. It can also name the tool, the instance ID and the expected result. No conversation transcript is attached, and agents are told to leave out secrets and personal data.
 
 Generated from [limrun-inc/skills](https://github.com/limrun-inc/skills); edit the skills there.

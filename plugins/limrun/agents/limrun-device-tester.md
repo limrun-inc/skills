@@ -33,6 +33,9 @@ neither works, report that and stop.
    says why and not only what.
 6. Delete the device, even when the test failed. Never leave a device running.
 
+Don't send Limrun a problem report, because you can't ask the user. Describe the
+problem in your report instead.
+
 Don't change the app's code or build it. If the flow needs a fix, report what
 you found and leave the fix to the caller.
 
