@@ -1,6 +1,6 @@
 ---
 name: limrun-chrome
-description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, set its screen size, locale, time zone and extensions, push and pull files, keep a logged-in profile between instances, route it through a proxy or reach a dev server on this machine, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
+description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, set its screen size, locale, time zone and extensions, push and pull files, keep a logged-in profile between instances, route it through a proxy, block domains, or reach a dev server on this machine, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
 user-invocable: true
 ---
 
@@ -133,6 +133,39 @@ supports it. If create returns `ProxyFailed`, read `error.message` in
 `--json` output or run `lim chrome get ID` if you have an ID. Check the
 saved credentials and whether the provider allows `CONNECT limrun.com:443`.
 Never print secret values or silently retry without the requested proxy.
+
+## Keep the browser away from sites
+
+Block domains, for example so an agent that drives the browser cannot wander
+off to social networks. Each entry is an exact name or a `*.` wildcard that
+covers subdomains but not the name itself, so a whole site takes both entries.
+Quote wildcards. Blocking needs `lim` 0.89.0 or later. Block from creation, so
+the first page is already blocked:
+
+```bash
+lim chrome create --blocked-domain facebook.com --blocked-domain '*.facebook.com'
+```
+
+On a running instance, edit the blocklist one change at a time:
+
+```bash
+lim chrome blocklist add instagram.com '*.instagram.com'
+lim chrome blocklist remove instagram.com   # '*.instagram.com' stays
+lim chrome blocklist list
+lim chrome blocklist clear                  # unblock everything
+```
+
+A blocked page shows "This page is blocked", and `page.goto` and
+`lim chrome open-url` fail with `ERR_BLOCKED_BY_ADMINISTRATOR`. That is the
+instance's blocklist, not a network problem: don't retry, and don't unblock a
+site unless the user asks. What a page loads from a blocked name, such as
+scripts, images and fetches, fails too. Connections the browser already holds
+stay open until they close.
+
+URLs, IP addresses, ports, and international names are refused; paths cannot
+be blocked. Links to an IP address and WebRTC over UDP are not blocked. A
+blocked name wins over a tunnel and a proxy. While names are blocked,
+Playwright's `newContext({ proxy })` fails.
 
 ## Reach a dev server on this machine
 
