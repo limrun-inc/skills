@@ -38,7 +38,7 @@ If you prefer your agent's own plugin or skills mechanism:
 |---|---|
 | `lim` CLI | `lim skills install` |
 | Claude Code | `/plugin marketplace add limrun-inc/skills` then `/plugin install limrun@limrun` |
-| Codex CLI | `codex plugin marketplace add limrun-inc/skills` then `codex plugin install limrun` |
+| Codex CLI | `codex plugin marketplace add limrun-inc/skills` then `codex plugin add limrun@limrun` |
 | Antigravity CLI | `agy plugin install https://github.com/limrun-inc/skills` |
 | Cursor | Copy this repo to `~/.cursor/plugins/local/limrun` |
 
