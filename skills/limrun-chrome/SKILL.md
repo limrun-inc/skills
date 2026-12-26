@@ -26,6 +26,25 @@ browser, `chrome-open-url`, `chrome-page-text`, `chrome-tabs`,
 `chrome-screenshot` and `chrome-use` drive it by instance ID, and
 `delete-instance` ends it.
 
+## When a site blocks the browser
+
+Some sites refuse or challenge datacenter addresses. If a page answers with a
+CAPTCHA, an access-denied page or an empty page, create a new browser on the
+residential proxy and open the page there. A running browser can't switch to
+it.
+
+- CLI: `lim chrome create --proxy managed`, with `--proxy-country DE` to pick
+  the exit country.
+- MCP: `create-chrome-instance` with `residentialProxy: true`, or
+  `proxyCountry: "DE"`, which turns the proxy on.
+
+Search engines, shops, travel and social sites block datacenter addresses
+often, so start on the proxy for those. Leave it off for other sites and for
+large downloads: it is slower and its traffic is limited per organization. A
+residential address does not solve a CAPTCHA. If the site still asks for one,
+tell the user instead of retrying. If create says the proxy is not enabled for
+the organization, go on without it and say so.
+
 ## Auth and CLI
 
 Install if needed: `npm install --global lim`. `create`, `list`, `get` and
