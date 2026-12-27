@@ -31,8 +31,8 @@ browser, `chrome-open-url`, `chrome-page-text`, `chrome-tabs`,
 Many sites block browsers that connect from a datacenter or that a script
 drives. Stealth mode hides both. Use it from the start for search engines,
 shops, travel and social sites, and whenever a page answers with a CAPTCHA, an
-access-denied page or an empty page. A running browser can't switch to it:
-create a new one and delete the old one.
+access-denied page, or nothing at all once it has finished loading. A running
+browser can't switch to it: create a new one and delete the old one.
 
 ```bash
 lim chrome create --stealth --inactivity-timeout 30m
