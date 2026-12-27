@@ -29,52 +29,36 @@ browser, `chrome-open-url`, `chrome-page-text`, `chrome-tabs`,
 ## Stealth mode
 
 Many sites block browsers that connect from a datacenter or that a script
-drives. Stealth mode is a set of create settings that hides both. Use it from
-the start for search engines, shops, travel and social sites, and whenever a
-page answers with a CAPTCHA, an access-denied page or an empty page. A running
-browser can't switch to it: create a new one and delete the old one.
-
-Set all of these together, because an address that disagrees with the time
-zone is itself suspicious:
-
-- A residential address, in a chosen country.
-- That country's time zone and locale. The default, UTC, gets a browser
-  flagged on its own.
-- `hideAutomation`, when Playwright or Puppeteer drives the browser. Pages
-  notice both otherwise.
-
-Without Playwright or Puppeteer, for the `lim chrome` screen commands:
+drives. Stealth mode hides both. Use it from the start for search engines,
+shops, travel and social sites, and whenever a page answers with a CAPTCHA, an
+access-denied page or an empty page. A running browser can't switch to it:
+create a new one and delete the old one.
 
 ```bash
-lim chrome create --residential-proxy --proxy-country DE \
-  --timezone Europe/Berlin --locale de-DE --inactivity-timeout 30m
+lim chrome create --stealth --inactivity-timeout 30m
+lim chrome create --stealth --proxy-country DE --inactivity-timeout 30m
 ```
 
-For a Playwright or Puppeteer script, create it through the REST API, because
-the CLI and SDKs don't have `hideAutomation` yet:
+In the SDKs it is `spec: { stealth: true, proxyCountry: 'DE' }`, or
+`Stealth: true` in Go. It gives the browser a residential address, the time
+zone and language of that address's country (`US` by default; also `DE`, `NL`,
+`FI` and `SG`), and hides Playwright and Puppeteer from pages. `--timezone` and
+`--locale` override its choice. It takes no `--proxy` or `--tunnel`. If the
+CLI doesn't know `--stealth`, run `npm install --global lim@latest`.
 
-```bash
-curl --fail-with-body -X POST 'https://api.limrun.com/v1/chrome_instances?wait=true' \
-  -H "Authorization: Bearer $LIM_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"spec": {"inactivityTimeout": "30m", "proxy": "limrun/residential/DE",
-       "hideAutomation": true, "timezone": "Europe/Berlin", "locale": "de-DE"}}' > chrome.json
-export CDP_URL="$(jq -r '.status.apiUrl | sub("^http"; "ws")' chrome.json)/cdp"
-export CDP_TOKEN="$(jq -r .status.token chrome.json)"
-```
-
-With `hideAutomation`, the script gets no console messages or page errors,
+A script on a stealth browser gets no console messages or page errors,
 Playwright's `page.setContent` times out, and `exposeFunction` and
 `routeWebSocket` fail. Don't run a console capture either: pages can notice it.
 
 With the MCP server, pass `residentialProxy: true`, or `proxyCountry: "DE"`, to
-`create-chrome-instance`. Its tools need no `hideAutomation`, but it can't set
-the time zone, so if a site still blocks the browser, create one with the CLI.
+`create-chrome-instance`. That sets the address only, so if a site still blocks
+the browser, create one with the CLI.
 
 Stealth mode doesn't solve CAPTCHAs. If a site still asks for one, tell the
 user instead of retrying. Leave it off for sites that don't block the browser
 and for large downloads: residential traffic is slower and limited per
 organization. If create says the residential proxy is not enabled for the
-organization, create the browser with the other settings and say so.
+organization, create the browser without `--stealth` and say so.
 
 ## Auth and CLI
 
