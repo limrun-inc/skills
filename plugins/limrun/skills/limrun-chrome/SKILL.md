@@ -50,9 +50,8 @@ A script on a stealth browser gets no console messages or page errors,
 Playwright's `page.setContent` times out, and `exposeFunction` and
 `routeWebSocket` fail. Don't run a console capture either: pages can notice it.
 
-With the MCP server, pass `residentialProxy: true`, or `proxyCountry: "DE"`, to
-`create-chrome-instance`. That sets the address only, so if a site still blocks
-the browser, create one with the CLI.
+With the MCP server, pass `stealth: true`, or `proxyCountry: "DE"`, to
+`create-chrome-instance`.
 
 Stealth mode doesn't solve CAPTCHAs. If a site still asks for one, tell the
 user instead of retrying. Leave it off for sites that don't block the browser
