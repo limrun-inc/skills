@@ -1,6 +1,6 @@
 ---
 name: limrun-chrome
-description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, set its screen size, locale, time zone and extensions, push and pull files, keep a logged-in profile between instances, route it through a proxy or reach a dev server on this machine, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
+description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, set its screen size, locale, time zone and extensions, push and pull files, keep a logged-in profile between instances, run it in stealth mode for sites that block bots, route it through a proxy or reach a dev server on this machine, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
 user-invocable: true
 ---
 
@@ -26,24 +26,55 @@ browser, `chrome-open-url`, `chrome-page-text`, `chrome-tabs`,
 `chrome-screenshot` and `chrome-use` drive it by instance ID, and
 `delete-instance` ends it.
 
-## When a site blocks the browser
+## Stealth mode
 
-Some sites refuse or challenge datacenter addresses. If a page answers with a
-CAPTCHA, an access-denied page or an empty page, create a new browser on the
-residential proxy and open the page there. A running browser can't switch to
-it.
+Many sites block browsers that connect from a datacenter or that a script
+drives. Stealth mode is a set of create settings that hides both. Use it from
+the start for search engines, shops, travel and social sites, and whenever a
+page answers with a CAPTCHA, an access-denied page or an empty page. A running
+browser can't switch to it: create a new one and delete the old one.
 
-- CLI: `lim chrome create --proxy managed`, with `--proxy-country DE` to pick
-  the exit country.
-- MCP: `create-chrome-instance` with `residentialProxy: true`, or
-  `proxyCountry: "DE"`, which turns the proxy on.
+Set all of these together, because an address that disagrees with the time
+zone is itself suspicious:
 
-Search engines, shops, travel and social sites block datacenter addresses
-often, so start on the proxy for those. Leave it off for other sites and for
-large downloads: it is slower and its traffic is limited per organization. A
-residential address does not solve a CAPTCHA. If the site still asks for one,
-tell the user instead of retrying. If create says the proxy is not enabled for
-the organization, go on without it and say so.
+- A residential address, in a chosen country.
+- That country's time zone and locale. The default, UTC, gets a browser
+  flagged on its own.
+- `hideAutomation`, when Playwright or Puppeteer drives the browser. Pages
+  notice both otherwise.
+
+Without Playwright or Puppeteer, for the `lim chrome` screen commands:
+
+```bash
+lim chrome create --residential-proxy --proxy-country DE \
+  --timezone Europe/Berlin --locale de-DE --inactivity-timeout 30m
+```
+
+For a Playwright or Puppeteer script, create it through the REST API, because
+the CLI and SDKs don't have `hideAutomation` yet:
+
+```bash
+curl --fail-with-body -X POST 'https://api.limrun.com/v1/chrome_instances?wait=true' \
+  -H "Authorization: Bearer $LIM_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"spec": {"inactivityTimeout": "30m", "proxy": "limrun/residential/DE",
+       "hideAutomation": true, "timezone": "Europe/Berlin", "locale": "de-DE"}}' > chrome.json
+export CDP_URL="$(jq -r '.status.apiUrl | sub("^http"; "ws")' chrome.json)/cdp"
+export CDP_TOKEN="$(jq -r .status.token chrome.json)"
+```
+
+With `hideAutomation`, the script gets no console messages or page errors,
+Playwright's `page.setContent` times out, and `exposeFunction` and
+`routeWebSocket` fail. Don't run a console capture either: pages can notice it.
+
+With the MCP server, pass `residentialProxy: true`, or `proxyCountry: "DE"`, to
+`create-chrome-instance`. Its tools need no `hideAutomation`, but it can't set
+the time zone, so if a site still blocks the browser, create one with the CLI.
+
+Stealth mode doesn't solve CAPTCHAs. If a site still asks for one, tell the
+user instead of retrying. Leave it off for sites that don't block the browser
+and for large downloads: residential traffic is slower and limited per
+organization. If create says the residential proxy is not enabled for the
+organization, create the browser with the other settings and say so.
 
 ## Auth and CLI
 
