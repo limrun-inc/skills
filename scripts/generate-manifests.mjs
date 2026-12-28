@@ -65,6 +65,12 @@ ${skillNames.map((name) => `- \`${name}\``).join('\n')}
 
 The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at \`${dist.mcpUrl}\`, which signs in with OAuth on first use.
 
+## What it can reach
+
+- Commands, taps, typing and browsing run on the Limrun instances your agent creates in your account. That includes \`lim macos run\`, \`lim windows run\` and the MCP server's run and use tools. They don't control the browser or desktop on your computer.
+- A cloud Chrome browser or desktop can open any site your agent is asked to use, and act as you on sites you sign in to there.
+- The \`lim\` CLI itself runs on your computer. It uploads the code and apps you build or install, downloads results, and can open a tunnel so an instance reaches a local server.
+
 ## Problem reports
 
 When a Limrun tool fails, lacks something the task needs or gets in the way, your agent sends the Limrun team a short report through the MCP server's \`submit-feedback\` tool or \`lim agent-feedback\`. It doesn't ask you first. It is told to let you know afterward, with the report ID.
