@@ -2,7 +2,7 @@
   "name": "limrun",
   "displayName": "Limrun",
   "version": "0.5.28",
-  "description": "Cloud iOS simulators, Android emulators, Chrome browsers, and macOS and Windows machines your agent can create, drive, and throw away.",
+  "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
   "author": {
     "name": "Limrun",
     "url": "https://limrun.com"
@@ -32,9 +32,9 @@
   "mcpServerName": "limrun",
   "mcpUrl": "https://mcp.limrun.com/mcp",
   "interface": {
-    "shortDescription": "Build, test and automate apps on cloud simulators, emulators, browsers and desktops",
-    "tagline": "Cloud devices, browsers and desktops for agents",
-    "longDescription": "Limrun gives agents instant cloud machines: iOS simulators, Android emulators, Chrome browsers, and macOS and Windows virtual machines. Create one in seconds, drive it through screenshots, taps and typing, run commands on the macOS and Windows machines, and delete it when done. Remote Xcode and Gradle build services compile your code, and the bundled skills teach the exact CLI procedures.",
+    "shortDescription": "Build, test and automate apps on cloud simulators, emulators, desktops and browsers",
+    "tagline": "Cloud devices, desktops and browsers for agents",
+    "longDescription": "Limrun gives agents instant cloud machines: iOS simulators, Android emulators, macOS and Windows virtual machines, and Chrome browsers. Create one in seconds, drive it through screenshots, taps and typing, run commands on the macOS and Windows machines, and delete it when done. Remote Xcode and Gradle build services compile your code, and the bundled skills teach the exact CLI procedures.",
     "suggestedPrompts": [
       "Create a cloud iOS simulator or Android emulator, build my app for it, install it, and drive it through a test flow",
       "Open my Expo app in Expo Go on a cloud iPhone and check the login screen",

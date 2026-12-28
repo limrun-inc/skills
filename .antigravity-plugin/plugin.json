@@ -3,7 +3,7 @@
   "name": "limrun",
   "displayName": "Limrun",
   "version": "0.5.28",
-  "description": "Cloud iOS simulators, Android emulators, Chrome browsers, and macOS and Windows machines your agent can create, drive, and throw away.",
+  "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
     "Create a cloud iOS simulator or Android emulator, build my app for it, install it, and drive it through a test flow",

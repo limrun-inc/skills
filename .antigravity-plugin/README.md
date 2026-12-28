@@ -1,6 +1,6 @@
 # Limrun
 
-Limrun gives agents instant cloud machines: iOS simulators, Android emulators, Chrome browsers, and macOS and Windows virtual machines. Create one in seconds, drive it through screenshots, taps and typing, run commands on the macOS and Windows machines, and delete it when done. Remote Xcode and Gradle build services compile your code, and the bundled skills teach the exact CLI procedures.
+Limrun gives agents instant cloud machines: iOS simulators, Android emulators, macOS and Windows virtual machines, and Chrome browsers. Create one in seconds, drive it through screenshots, taps and typing, run commands on the macOS and Windows machines, and delete it when done. Remote Xcode and Gradle build services compile your code, and the bundled skills teach the exact CLI procedures.
 
 Sign up at [Limrun](https://limrun.com) to get an API key. Agents read it from `LIM_API_KEY`, or run `lim login`.
 
@@ -30,8 +30,9 @@ The skills drive Limrun through the [`lim` CLI](https://docs.limrun.com). The pl
 
 ## What it can reach
 
-- Commands, taps, typing and browsing run on the Limrun instances your agent creates in your account. That includes `lim macos run`, `lim windows run` and the MCP server's run and use tools. They don't control the browser or desktop on your computer.
-- A cloud Chrome browser or desktop can open any site your agent is asked to use, and act as you on sites you sign in to there.
+- Commands, taps, typing and browsing run on the Limrun instances your agent creates in your account. That includes `lim macos run`, `lim windows run` and the MCP server's run and use tools. They don't control the desktop or browser on your computer.
+- A cloud desktop or Chrome browser can open any site your agent is asked to use, and act as you on sites you sign in to there.
+- A Chrome browser can run in stealth mode, which gives it a residential address and hides automation from sites that block it. It doesn't solve CAPTCHAs.
 - The `lim` CLI itself runs on your computer. It uploads the code and apps you build or install, downloads results, and can open a tunnel so an instance reaches a local server.
 
 ## Problem reports

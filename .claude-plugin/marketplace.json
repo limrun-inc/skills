@@ -1,6 +1,6 @@
 {
   "name": "limrun",
-  "description": "Cloud iOS simulators, Android emulators, Chrome browsers, and macOS and Windows machines your agent can create, drive, and throw away.",
+  "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
   "owner": {
     "name": "Limrun",
     "url": "https://limrun.com"
@@ -10,7 +10,7 @@
       "name": "limrun",
       "source": "./",
       "displayName": "Limrun",
-      "description": "Cloud iOS simulators, Android emulators, Chrome browsers, and macOS and Windows machines your agent can create, drive, and throw away.",
+      "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
       "version": "0.5.28",
       "homepage": "https://limrun.com",
       "license": "MIT",

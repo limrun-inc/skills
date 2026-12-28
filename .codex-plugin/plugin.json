@@ -1,7 +1,7 @@
 {
   "name": "limrun",
   "version": "0.5.28",
-  "description": "Cloud iOS simulators, Android emulators, Chrome browsers, and macOS and Windows machines your agent can create, drive, and throw away.",
+  "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
   "author": {
     "name": "Limrun",
     "url": "https://limrun.com"
@@ -29,8 +29,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Limrun",
-    "shortDescription": "Build, test and automate apps on cloud simulators, emulators, browsers and desktops",
-    "longDescription": "Limrun gives agents instant cloud machines: iOS simulators, Android emulators, Chrome browsers, and macOS and Windows virtual machines. Create one in seconds, drive it through screenshots, taps and typing, run commands on the macOS and Windows machines, and delete it when done. Remote Xcode and Gradle build services compile your code, and the bundled skills teach the exact CLI procedures. Included skills: limrun-xcode, limrun-ios-simulator, limrun-expo-development, limrun-detox-testing, limrun-maestro-testing, limrun-xcode-bazel, limrun-bazel, limrun-gradle, limrun-android-emulator, limrun-access-tokens, limrun-macos, limrun-windows, limrun-chrome, limrun-app-store-connect, limrun-play-console.",
+    "shortDescription": "Build, test and automate apps on cloud simulators, emulators, desktops and browsers",
+    "longDescription": "Limrun gives agents instant cloud machines: iOS simulators, Android emulators, macOS and Windows virtual machines, and Chrome browsers. Create one in seconds, drive it through screenshots, taps and typing, run commands on the macOS and Windows machines, and delete it when done. Remote Xcode and Gradle build services compile your code, and the bundled skills teach the exact CLI procedures. Included skills: limrun-xcode, limrun-ios-simulator, limrun-expo-development, limrun-detox-testing, limrun-maestro-testing, limrun-xcode-bazel, limrun-bazel, limrun-gradle, limrun-android-emulator, limrun-access-tokens, limrun-macos, limrun-windows, limrun-chrome, limrun-app-store-connect, limrun-play-console.",
     "developerName": "Limrun",
     "category": "Coding",
     "capabilities": [
