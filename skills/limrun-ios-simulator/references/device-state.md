@@ -143,8 +143,14 @@ key when it terminates:
 ```bash
 lim ios create --snapshot-key myapp-signed-in   # prints the restore result: empty, restored or failed
 # install the app, sign in, set up data
-lim ios delete                                   # saves the snapshot
+lim ios delete --wait-snapshot                   # saves the snapshot and waits until it is saved
 ```
+
+Without `--wait-snapshot` the delete returns while the save still runs, and a
+create with the same key then restores the previous snapshot. The command fails
+when the snapshot was not saved, and prints `skipped` when nothing was saved. If
+the CLI refuses the flag, update it, or run `lim ios get <ID>` until the state
+is `terminated`.
 
 The next `lim ios create --snapshot-key myapp-signed-in` starts with the app
 installed and signed in. Keys are shared by the organization and the last save
