@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "limrun",
   "version": "0.6.0",
-  "description": "Cloud iOS simulators and Android emulators your agent can create, drive, and throw away.",
+  "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
   "author": {
     "name": "Limrun",
     "url": "https://limrun.com"
@@ -16,6 +16,10 @@
     "simulator",
     "emulator",
     "mobile",
+    "macos",
+    "windows",
+    "chrome",
+    "browser-automation",
     "testing",
     "xcode",
     "gradle",

@@ -2,7 +2,7 @@
   "name": "limrun",
   "displayName": "Limrun",
   "version": "0.6.0",
-  "description": "Cloud iOS simulators and Android emulators your agent can create, drive, and throw away.",
+  "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
   "author": {
     "name": "Limrun",
     "url": "https://limrun.com"
@@ -16,6 +16,10 @@
     "simulator",
     "emulator",
     "mobile",
+    "macos",
+    "windows",
+    "chrome",
+    "browser-automation",
     "testing",
     "xcode",
     "gradle",
@@ -28,13 +32,13 @@
   "mcpServerName": "limrun",
   "mcpUrl": "https://mcp.limrun.com/mcp",
   "interface": {
-    "shortDescription": "Build and test mobile apps on cloud iOS simulators and Android emulators",
-    "tagline": "Cloud iOS simulators and Android emulators",
-    "longDescription": "Limrun gives agents instant iOS simulators and Android emulators in the cloud. Create a device in seconds, pre-install apps by name or URL, drive it through screenshots and the accessibility tree, and delete it when done. Remote Xcode and Gradle build services compile your code for the cloud devices, and the bundled skills teach the exact CLI procedures.",
+    "shortDescription": "Build, test and automate apps on cloud simulators, emulators, desktops and browsers",
+    "tagline": "Cloud devices, desktops and browsers for agents",
+    "longDescription": "Limrun gives agents instant cloud machines: iOS simulators, Android emulators, macOS and Windows virtual machines, and Chrome browsers. Create one in seconds, drive it through screenshots, taps and typing, run commands on the macOS and Windows machines, and delete it when done. Remote Xcode and Gradle build services compile your code, and the bundled skills teach the exact CLI procedures.",
     "suggestedPrompts": [
       "Create a cloud iOS simulator or Android emulator, build my app for it, install it, and drive it through a test flow",
       "Open my Expo app in Expo Go on a cloud iPhone and check the login screen",
-      "Run my Android app on a cloud emulator and screenshot the home screen"
+      "Create a cloud Chrome browser, open my staging site, and check that the sign-up form works"
     ],
     "capabilities": [
       "Interactive",
