@@ -172,8 +172,8 @@ Never print secret values or silently retry without the requested proxy.
 Block domains, for example so an agent that drives the browser cannot wander
 off to social networks. Each entry is an exact name or a `*.` wildcard that
 covers subdomains but not the name itself, so a whole site takes both entries.
-Quote wildcards. Blocking needs `lim` 0.89.0 or later. Block from creation, so
-the first page is already blocked:
+Quote wildcards. Block from creation, so the first page is already blocked. If
+the CLI doesn't know `--blocked-domain`, run `npm install --global lim@latest`:
 
 ```bash
 lim chrome create --blocked-domain facebook.com --blocked-domain '*.facebook.com'
@@ -192,11 +192,13 @@ A blocked page shows "This page is blocked", and `page.goto` and
 `lim chrome open-url` fail with `ERR_BLOCKED_BY_ADMINISTRATOR`. That is the
 instance's blocklist, not a network problem: don't retry, and don't unblock a
 site unless the user asks. What a page loads from a blocked name, such as
-scripts, images and fetches, fails too. Connections the browser already holds
-stay open until they close.
+scripts, images and fetches, fails too. After a change on a running instance,
+connections the browser already holds stay open until they close, and a page it
+has cached can still show.
 
 URLs, IP addresses, ports, and international names are refused; paths cannot
-be blocked. Links to an IP address and WebRTC over UDP are not blocked. A
+be blocked. Links to an IP address are not blocked, nor is WebRTC over UDP
+unless the browser is in stealth mode or its proxy carries all traffic. A
 blocked name wins over a tunnel and a proxy. While names are blocked,
 Playwright's `newContext({ proxy })` fails.
 
