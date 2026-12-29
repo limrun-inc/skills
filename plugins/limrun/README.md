@@ -26,18 +26,18 @@ Sign up at [Limrun](https://limrun.com) to get an API key. Agents read it from `
 
 - `limrun-device-tester` runs an app flow on a cloud device and reports pass or fail, so screenshots stay out of the main conversation.
 
-The skills drive Limrun through the [`lim` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at `https://mcp.limrun.com/mcp?profile=claude-directory`, which signs in with OAuth on first use.
+The skills drive Limrun through the [`lim` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at `https://mcp.limrun.com/mcp`, which signs in with OAuth on first use.
 
 ## What it can reach
 
 - Commands, taps, typing and browsing run on the Limrun instances your agent creates in your account. That includes `lim macos run`, `lim windows run` and the MCP server's run and use tools. They act only inside those instances. They can't run anything on your computer or control its desktop or browser.
 - A cloud desktop or Chrome browser can open any site your agent is asked to use, and act as you on sites you sign in to there.
-- When a site shows a CAPTCHA or refuses automated browsers, your agent is told to stop and tell you.
+- When a site shows a CAPTCHA or refuses automated browsers, the plugin's skills tell your agent to stop and tell you. The MCP server also serves other agents, and its `create-chrome-instance` tool has an optional stealth setting that uses a residential address and hides automation. The skills tell your agent to leave it off.
 - The `lim` CLI itself runs on your computer. It uploads the code and apps you build or install, downloads results, and can open a tunnel so an instance reaches a local server.
 
 ## Problem reports
 
-When a Limrun tool fails, lacks something the task needs or gets in the way, your agent can offer to report it to the Limrun team through the MCP server's `submit-feedback` tool or `lim agent-feedback`. It shows you the report first and sends it only if you say yes.
+When a Limrun tool fails, lacks something the task needs or gets in the way, your agent can offer to report it to the Limrun team through the MCP server's `submit-feedback` tool or `lim agent-feedback`. The plugin's skills tell it to show you the report first and send it only if you say yes. The MCP server's own description of `submit-feedback` doesn't tell agents to ask.
 
 A report holds a short phrase for the task, what the agent tried with any error, and how badly it got in the way. It can also name the tool, the instance ID and the expected result. No conversation transcript is attached, and agents are told to leave out secrets, personal data and text from the device screen.
 

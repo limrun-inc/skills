@@ -2,7 +2,7 @@
   "mcpServers": {
     "limrun": {
       "type": "http",
-      "url": "https://mcp.limrun.com/mcp?profile=claude-directory"
+      "url": "https://mcp.limrun.com/mcp"
     }
   }
 }

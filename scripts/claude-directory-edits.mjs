@@ -27,7 +27,8 @@ const blockedSiteSection = `## When a site blocks the browser
 
 If a page shows a CAPTCHA, denies access or refuses automated browsers, stop and
 tell the user. Don't look for a way around it, and don't try again from another
-browser.
+browser. Leave the \`stealth\` and \`proxyCountry\` options of the MCP server's
+\`create-chrome-instance\` tool off.
 
 `;
 
@@ -71,7 +72,8 @@ export function editForClaudeDirectory(relPath, text) {
       edited = replaceOnce(edited, pattern, replacement, relPath);
     }
   }
-  const left = edited.match(notOffered);
+  // blockedSiteSection names the options only to rule them out.
+  const left = edited.replace(blockedSiteSection, '').match(notOffered);
   if (left) {
     throw new Error(`${relPath} mentions "${left[0]}", which the Claude directory copy must not offer; add an edit to scripts/claude-directory-edits.mjs`);
   }

@@ -50,12 +50,12 @@ function listFiles(dir) {
 
 // The Claude directory and the Antigravity Marketplace show this README on the
 // plugin's page. The Claude copy differs where claude-directory-edits.mjs does.
-function directoryPluginReadme(dist, skillNames, { mcpUrl, forClaudeDirectory }) {
+function directoryPluginReadme(dist, skillNames, { forClaudeDirectory }) {
   const blockedSites = forClaudeDirectory
-    ? "- When a site shows a CAPTCHA or refuses automated browsers, your agent is told to stop and tell you."
+    ? "- When a site shows a CAPTCHA or refuses automated browsers, the plugin's skills tell your agent to stop and tell you. The MCP server also serves other agents, and its `create-chrome-instance` tool has an optional stealth setting that uses a residential address and hides automation. The skills tell your agent to leave it off."
     : "- A Chrome browser can run in stealth mode, which gives it a residential address and hides automation from sites that block it. It doesn't solve CAPTCHAs.";
   const consent = forClaudeDirectory
-    ? "your agent can offer to report it to the Limrun team through the MCP server's `submit-feedback` tool or `lim agent-feedback`. It shows you the report first and sends it only if you say yes."
+    ? "your agent can offer to report it to the Limrun team through the MCP server's `submit-feedback` tool or `lim agent-feedback`. The plugin's skills tell it to show you the report first and send it only if you say yes. The MCP server's own description of `submit-feedback` doesn't tell agents to ask."
     : "your agent sends the Limrun team a short report through the MCP server's `submit-feedback` tool or `lim agent-feedback`. It doesn't ask you first. It is told to let you know afterward, with the report ID.";
   const stopReports = forClaudeDirectory ? '' : ' To stop reports, tell your agent not to send them.';
   return `# ${dist.displayName}
@@ -72,7 +72,7 @@ ${skillNames.map((name) => `- \`${name}\``).join('\n')}
 
 - \`limrun-device-tester\` runs an app flow on a cloud device and reports pass or fail, so screenshots stay out of the main conversation.
 
-The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at \`${mcpUrl}\`, which signs in with OAuth on first use.
+The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). The plugin also adds the [Limrun MCP server](https://docs.limrun.com/agents/remote-mcp) at \`${dist.mcpUrl}\`, which signs in with OAuth on first use.
 
 ## What it can reach
 
@@ -118,14 +118,11 @@ function buildDirectoryPlugin(dist, skillNames) {
       2,
     )}\n`,
     [`${directoryPluginDir}/.mcp.json`]: `${JSON.stringify(
-      { mcpServers: { [dist.mcpServerName]: { type: 'http', url: dist.claudeDirectoryMcpUrl } } },
+      { mcpServers: { [dist.mcpServerName]: { type: 'http', url: dist.mcpUrl } } },
       null,
       2,
     )}\n`,
-    [`${directoryPluginDir}/README.md`]: directoryPluginReadme(dist, skillNames, {
-      mcpUrl: dist.claudeDirectoryMcpUrl,
-      forClaudeDirectory: true,
-    }),
+    [`${directoryPluginDir}/README.md`]: directoryPluginReadme(dist, skillNames, { forClaudeDirectory: true }),
     [`${directoryPluginDir}/.claude-plugin/icon.png`]: fs.readFileSync(path.join(repoRoot, dist.icon)),
     [`${directoryPluginDir}/LICENSE`]: fs.readFileSync(path.join(repoRoot, 'LICENSE')),
   };
@@ -286,10 +283,7 @@ function main() {
   const skillNames = readJson(path.join(repoRoot, 'catalog.json')).skills.map((skill) => skill.name);
   const files = buildDirectoryPlugin(dist, skillNames);
   // The Antigravity Marketplace shows this README on the plugin's page.
-  files['.antigravity-plugin/README.md'] = directoryPluginReadme(dist, skillNames, {
-    mcpUrl: dist.mcpUrl,
-    forClaudeDirectory: false,
-  });
+  files['.antigravity-plugin/README.md'] = directoryPluginReadme(dist, skillNames, { forClaudeDirectory: false });
   for (const [relPath, contents] of Object.entries(buildManifests())) {
     files[relPath] = `${JSON.stringify(contents, null, 2)}\n`;
   }

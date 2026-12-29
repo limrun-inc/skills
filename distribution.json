@@ -31,7 +31,6 @@
   "icon": "./assets/icon.png",
   "mcpServerName": "limrun",
   "mcpUrl": "https://mcp.limrun.com/mcp",
-  "claudeDirectoryMcpUrl": "https://mcp.limrun.com/mcp?profile=claude-directory",
   "interface": {
     "shortDescription": "Build, test and automate apps on cloud simulators, emulators, desktops and browsers",
     "tagline": "Cloud devices, desktops and browsers for agents",

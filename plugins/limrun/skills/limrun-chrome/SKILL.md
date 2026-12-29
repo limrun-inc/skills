@@ -30,7 +30,8 @@ browser, `chrome-open-url`, `chrome-page-text`, `chrome-tabs`,
 
 If a page shows a CAPTCHA, denies access or refuses automated browsers, stop and
 tell the user. Don't look for a way around it, and don't try again from another
-browser.
+browser. Leave the `stealth` and `proxyCountry` options of the MCP server's
+`create-chrome-instance` tool off.
 
 ## Auth and CLI
 
