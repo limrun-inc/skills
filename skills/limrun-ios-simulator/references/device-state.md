@@ -146,6 +146,10 @@ lim ios create --snapshot-key myapp-signed-in   # prints the restore result: emp
 lim ios delete                                   # saves the snapshot
 ```
 
+The delete returns right away and the save continues in the background.
+`lim ios delete --wait-snapshot` is an option that waits until the save ends.
+Use it only when the next step creates an instance from the same key.
+
 The next `lim ios create --snapshot-key myapp-signed-in` starts with the app
 installed and signed in. Keys are shared by the organization and the last save
 wins. A restore needs the same iOS major version; leave `--os-version` unset to
