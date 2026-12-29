@@ -30,7 +30,7 @@ The skills drive Limrun through the [`lim` CLI](https://docs.limrun.com). The pl
 
 ## What it can reach
 
-- Commands, taps, typing and browsing run on the Limrun instances your agent creates in your account. That includes `lim macos run`, `lim windows run` and the MCP server's run and use tools. They don't control the desktop or browser on your computer.
+- Commands, taps, typing and browsing run on the Limrun instances your agent creates in your account. That includes `lim macos run`, `lim windows run` and the MCP server's run and use tools. They act only inside those instances. They can't run anything on your computer or control its desktop or browser.
 - A cloud desktop or Chrome browser can open any site your agent is asked to use, and act as you on sites you sign in to there.
 - A Chrome browser can run in stealth mode, which gives it a residential address and hides automation from sites that block it. It doesn't solve CAPTCHAs.
 - The `lim` CLI itself runs on your computer. It uploads the code and apps you build or install, downloads results, and can open a tunnel so an instance reaches a local server.
