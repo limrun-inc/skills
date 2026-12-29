@@ -440,6 +440,7 @@ when done. `client.ChromeInstances.ListRecordings`, `ListAppLogs` and
 ## Not available on Chrome instances
 
 Chrome instances have no shell (`lim chrome run` or `exec`), no folder sync,
-no element tree, no sound in recordings, no app install, and no GPU. Say so
-when the user asks for one, and do the
-work through Playwright over CDP where that covers it.
+no element tree, no sound in recordings, and no app install. Say so when the
+user asks for one, and do the work through Playwright over CDP where that
+covers it. They have no GPU either: WebGL pages work, but the CPU draws them,
+so a heavy 3D scene runs at a low frame rate.
