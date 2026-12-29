@@ -2,13 +2,12 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "limrun",
   "displayName": "Limrun",
-  "version": "0.5.28",
+  "version": "0.5.29",
   "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
     "Create a cloud iOS simulator or Android emulator, build my app for it, install it, and drive it through a test flow",
     "Open my Expo app in Expo Go on a cloud iPhone and check the login screen",
-    "Run my Android app on a cloud emulator and screenshot the home screen",
     "Create a cloud Chrome browser, open my staging site, and check that the sign-up form works"
   ],
   "author": {

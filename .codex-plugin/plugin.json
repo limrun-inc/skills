@@ -1,6 +1,6 @@
 {
   "name": "limrun",
-  "version": "0.5.28",
+  "version": "0.5.29",
   "description": "Cloud iOS simulators, Android emulators, macOS and Windows machines, and Chrome browsers your agent can create, drive, and throw away.",
   "author": {
     "name": "Limrun",
