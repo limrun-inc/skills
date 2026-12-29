@@ -1,6 +1,6 @@
 ---
 name: limrun-chrome
-description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, set its screen size, locale, time zone and extensions, push and pull files, keep a logged-in profile between instances, run it in stealth mode for sites that block bots, route it through a proxy or reach a dev server on this machine, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
+description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, set its screen size, locale, time zone and extensions, push and pull files, keep a logged-in profile between instances, reach a dev server on this machine, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
 user-invocable: true
 ---
 
@@ -26,45 +26,18 @@ browser, `chrome-open-url`, `chrome-page-text`, `chrome-tabs`,
 `chrome-screenshot` and `chrome-use` drive it by instance ID, and
 `delete-instance` ends it.
 
-## Stealth mode
+## When a site blocks the browser
 
-Many sites block browsers that connect from a datacenter or that a script
-drives. Stealth mode hides both. Use it from the start for search engines,
-shops, travel and social sites, and whenever a page answers with a CAPTCHA, an
-access-denied page, or nothing at all once it has finished loading. A running
-browser can't switch to it: create a new one and delete the old one.
-
-```bash
-lim chrome create --stealth --inactivity-timeout 30m
-lim chrome create --stealth --proxy-country DE --inactivity-timeout 30m
-```
-
-In the SDKs it is `spec: { stealth: true, proxyCountry: 'DE' }`, or
-`Stealth: true` in Go. It gives the browser a residential address, the time
-zone and language of that address's country (`US` by default; also `DE`, `NL`,
-`FI` and `SG`), and hides Playwright and Puppeteer from pages. `--timezone` and
-`--locale` override its choice. It takes no `--proxy` or `--tunnel`. If the
-CLI doesn't know `--stealth`, run `npm install --global lim@latest`.
-
-A script on a stealth browser gets no console messages or page errors,
-Playwright's `page.setContent` times out, and `exposeFunction` and
-`routeWebSocket` fail. Don't run a console capture either: pages can notice it.
-
-With the MCP server, pass `stealth: true`, or `proxyCountry: "DE"`, to
-`create-chrome-instance`.
-
-Stealth mode doesn't solve CAPTCHAs. If a site still asks for one, tell the
-user instead of retrying. Leave it off for sites that don't block the browser
-and for large downloads: residential traffic is slower and limited per
-organization. If create says the residential proxy is not enabled for the
-organization, create the browser without `--stealth` and say so.
+If a page shows a CAPTCHA, denies access or refuses automated browsers, stop and
+tell the user. Don't look for a way around it, and don't try again from another
+browser.
 
 ## Auth and CLI
 
 Install if needed: `npm install --global lim`. `create`, `list`, `get` and
 `delete` need `lim` 0.82.0 or later, `set-instance` and the screen and
 recording commands 0.86.0, and files, session setup, saved
-profiles, proxies, tunnels, console and HAR 0.87.0. Run
+profiles, tunnels, console and HAR 0.87.0. Run
 `npm install --global lim@latest` if `lim chrome` or a subcommand is unknown.
 Auth is
 `lim login` or `LIM_API_KEY` (it may already be set in the user's environment
@@ -86,17 +59,19 @@ so treat it as a secret.
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
-the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
-`submit-feedback` tool; they send the same report. Skip it when the task went fine
-or the problem is in the user's own app or code.
+the way, offer to report it to Limrun. Send only after the user has seen the text
+and said yes; if they can't answer, don't send. Describe the fault in your own
+words, and leave out the user's messages, secrets and personal data. Then continue
+the task. Skip it when the problem is in the user's own app or code.
 
 ```bash
-lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
-  --task "What the user asked for" --kind broken --impact blocked
+lim agent-feedback "What you tried, any error, and what went wrong." \
+  --task "Short name for the task" --kind broken --impact blocked
 ```
 
-`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
-`worked_around` or `friction`.
+The MCP `submit-feedback` tool sends the same report. `--kind` is `missing`,
+`broken`, `confusing` or `idea`. `--impact` is `blocked`, `worked_around` or
+`friction`.
 
 ## Create
 
@@ -138,19 +113,6 @@ saved by a newer Chrome is skipped for the next key, and no match starts the
 browser with an empty profile. The CLI adds the asset permissions the role
 needs.
 
-`--proxy <name>` sends the browser's requests for that saved proxy's domains
-through it (`lim proxy create` saves one, `lim proxy list` shows them).
-`--proxy managed`, or `--residential-proxy`, uses the residential proxy Limrun
-runs, where Limrun enabled it for the organization; `--proxy-country DE` picks
-its exit country, and a country not offered there is refused. Without it,
-Limrun picks the country nearest the instance and `lim chrome get` shows
-which. The managed proxy, and a proxy saved with `--all-traffic`, carry every
-request, and WebRTC then sends no UDP outside the proxy. The browser restarts
-once before the instance turns ready. A request the proxy cannot carry fails;
-nothing falls back to a direct connection. While a proxy is on, Playwright's `newContext({ proxy })` fails:
-the instance's proxy is the only way out. An instance takes a proxy or a
-private tunnel, not both.
-
 `--tunnel <name>` attaches a private tunnel (created in the console under
 Network and run with `lim tunnel run`) before the instance becomes ready.
 `--tunnel-header 'Name: value'` adds a header to every inspected request
@@ -159,13 +121,6 @@ show every added header's value as `[redacted]`. For a credential, use
 `--tunnel-header-from-secret 'Name=name/<secret>'`, which reads the value from
 an organization secret so Limrun doesn't store it. The CLI grants the instance
 read on the secret.
-
-The proxy choice stays fixed for the instance. For per-instance sessions,
-use `{instance}` in the session part of the username secret if the provider
-supports it. If create returns `ProxyFailed`, read `error.message` in
-`--json` output or run `lim chrome get ID` if you have an ID. Check the
-saved credentials and whether the provider allows `CONNECT limrun.com:443`.
-Never print secret values or silently retry without the requested proxy.
 
 ## Reach a dev server on this machine
 
@@ -186,7 +141,7 @@ HAR file, `--persist` keeps them as a session artifact (72 hours unless
 the browser opened before the tunnel started keep their route until they
 close. Tunnel traffic does not count as activity, so the inactivity timeout
 still runs; pass `--reset-inactivity-timeout` when the tunnel alone should keep
-the instance alive. An instance created with a proxy takes no tunnel.
+the instance alive.
 
 ## Get the CDP URL and token
 
