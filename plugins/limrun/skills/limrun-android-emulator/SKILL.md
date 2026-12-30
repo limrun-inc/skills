@@ -43,6 +43,16 @@ overrides appear when supplied.
 background ADB tunnel. Use `--no-connect` to skip the tunnel, not to fix JSON.
 Read the instance ID from `.metadata.id`.
 
+## Label the instances you create
+
+The console's [Usage](https://console.limrun.com/usage) page splits usage by label, so labels
+show the user what each instance was for. Follow the project's own labels when it has them.
+Otherwise choose labels that fit the task, and keep one key for one meaning:
+
+```bash
+lim android create --label repo=shop-app --label purpose=checkout-test
+```
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -86,7 +96,7 @@ latest retained APK, and later successful APK builds install automatically:
 
 ```bash
 lim gradle build .
-lim android create --no-open --no-connect
+lim android create --no-open --no-connect --label purpose=<task>
 lim gradle attach-emulator <android-instance-id> --id <gradle-instance-id>
 ```
 
@@ -116,7 +126,7 @@ same labels), `--rm` (delete when the CLI exits), `--jurisdiction us|eu|as`
 Create a new emulator, then install a local file or a URL:
 
 ```bash
-lim android create --no-open --no-connect
+lim android create --no-open --no-connect --label purpose=<task>
 lim android install ./app-debug.apk
 lim android install --asset-name releases/app.apk
 lim android install https://example.com/app.apk

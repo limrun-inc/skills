@@ -47,6 +47,23 @@ leave remote work running. CLI diagnostics stay on stderr. Detached builds
 still return one acknowledgement object.
 `run`, `tools`, and mise `use` include captured `stdout` and `stderr`.
 
+## Label the instances you create
+
+The console's [Usage](https://console.limrun.com/usage) page splits usage by label, so labels
+show the user what each instance was for. Follow the project's own labels when it has them.
+Otherwise choose labels that fit the task, and keep one key for one meaning:
+
+```bash
+lim xcode create --label repo=shop-app --label issue=142
+lim xcode build . --no-create
+```
+
+`build`, `sync` and `run` create an unlabeled sandbox when the workspace has none, and they have no
+flag for instance labels. When there is no sandbox yet, run `lim xcode create` with labels
+first (add `--ios` for `--ios` builds). Pass `--tunnel`, `--inactivity-timeout` and permission flags to that `create`. Then
+pass `--no-create` to later commands, so they fail instead of starting an unlabeled sandbox. When a
+sandbox already exists, keep using it.
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -299,7 +316,7 @@ Check the existing attachment before creating a simulator:
 
 ```bash
 lim xcode get             # is a simulator already attached?
-lim ios create --attach   # attach one (installs the last build immediately)
+lim ios create --attach --label purpose=<task>   # attach one (installs the last build immediately)
 ```
 
 Creation prints a Console URL and opens it by default. Use `--no-open` to skip

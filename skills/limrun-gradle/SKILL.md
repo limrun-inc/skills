@@ -51,6 +51,23 @@ leave remote work running. CLI diagnostics stay on stderr. Detached builds
 still return one acknowledgement object.
 `run`, `tools`, and mise `use` include captured `stdout` and `stderr`.
 
+## Label the instances you create
+
+The console's [Usage](https://console.limrun.com/usage) page splits usage by label, so labels
+show the user what each instance was for. Follow the project's own labels when it has them.
+Otherwise choose labels that fit the task, and keep one key for one meaning:
+
+```bash
+lim gradle create --label repo=shop-app --label purpose=release-build
+lim gradle build . --no-create
+```
+
+`build`, `sync` and `run` create an unlabeled sandbox when the workspace has none, and they have no
+flag for instance labels. When there is no sandbox yet, run `lim gradle create` with labels
+first. Pass `--tunnel`, `--inactivity-timeout` and permission flags to that `create`. Then
+pass `--no-create` to later commands, so they fail instead of starting an unlabeled sandbox. When a
+sandbox already exists, keep using it.
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
@@ -203,7 +220,7 @@ installs the latest retained APK, and later successful APK builds install automa
 
 ```bash
 lim gradle build .
-lim android create --no-open --no-connect
+lim android create --no-open --no-connect --label purpose=<task>
 lim gradle attach-emulator <android-instance-id> --id <gradle-instance-id>
 ```
 

@@ -45,6 +45,16 @@ such as `x`/`y` for taps and app identifiers for launch/terminate. Text entry
 reports `textLength` without echoing input. Optional selectors and display
 overrides appear when supplied.
 
+## Label the instances you create
+
+The console's [Usage](https://console.limrun.com/usage) page splits usage by label, so labels
+show the user what each instance was for. Follow the project's own labels when it has them.
+Otherwise choose labels that fit the task, and keep one key for one meaning:
+
+```bash
+lim ios create --label repo=shop-app --label issue=142
+```
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
