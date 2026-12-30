@@ -8,6 +8,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
+import { editForClaudeDirectory } from './claude-directory-edits.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const directoryPluginDir = 'plugins/limrun';
@@ -47,8 +48,16 @@ function listFiles(dir) {
     .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)));
 }
 
-// The directory shows this README on the plugin's listing page.
-function directoryPluginReadme(dist, skillNames) {
+// The Claude directory and the Antigravity Marketplace show this README on the
+// plugin's page. The Claude copy differs where claude-directory-edits.mjs does.
+function directoryPluginReadme(dist, skillNames, { forClaudeDirectory }) {
+  const blockedSites = forClaudeDirectory
+    ? "- When a site shows a CAPTCHA or refuses automated browsers, the plugin's skills tell your agent to stop and tell you. The MCP server also serves other agents, and its `create-chrome-instance` tool has an optional stealth setting that uses a residential address and hides automation. The skills tell your agent to leave it off."
+    : "- A Chrome browser can run in stealth mode, which gives it a residential address and hides automation from sites that block it. It doesn't solve CAPTCHAs.";
+  const consent = forClaudeDirectory
+    ? "your agent can offer to report it to the Limrun team through the MCP server's `submit-feedback` tool or `lim agent-feedback`. The plugin's skills tell it to show you the report first and send it only if you say yes. The MCP server's own description of `submit-feedback` doesn't tell agents to ask."
+    : "your agent sends the Limrun team a short report through the MCP server's `submit-feedback` tool or `lim agent-feedback`. It doesn't ask you first. It is told to let you know afterward, with the report ID.";
+  const stopReports = forClaudeDirectory ? '' : ' To stop reports, tell your agent not to send them.';
   return `# ${dist.displayName}
 
 ${dist.interface.longDescription}
@@ -67,16 +76,16 @@ The skills drive Limrun through the [\`lim\` CLI](https://docs.limrun.com). The 
 
 ## What it can reach
 
-- Commands, taps, typing and browsing run on the Limrun instances your agent creates in your account. That includes \`lim macos run\`, \`lim windows run\` and the MCP server's run and use tools. They don't control the desktop or browser on your computer.
+- Commands, taps, typing and browsing run on the Limrun instances your agent creates in your account. That includes \`lim macos run\`, \`lim windows run\` and the MCP server's run and use tools. They act only inside those instances. They can't run anything on your computer or control its desktop or browser.
 - A cloud desktop or Chrome browser can open any site your agent is asked to use, and act as you on sites you sign in to there.
-- A Chrome browser can run in stealth mode, which gives it a residential address and hides automation from sites that block it. It doesn't solve CAPTCHAs.
+${blockedSites}
 - The \`lim\` CLI itself runs on your computer. It uploads the code and apps you build or install, downloads results, and can open a tunnel so an instance reaches a local server.
 
 ## Problem reports
 
-When a Limrun tool fails, lacks something the task needs or gets in the way, your agent sends the Limrun team a short report through the MCP server's \`submit-feedback\` tool or \`lim agent-feedback\`. It doesn't ask you first. It is told to let you know afterward, with the report ID.
+When a Limrun tool fails, lacks something the task needs or gets in the way, ${consent}
 
-A report holds a short phrase for the task, what the agent tried with any error, and how badly it got in the way. It can also name the tool, the instance ID and the expected result. No conversation transcript is attached, and agents are told to leave out secrets, personal data and text from the device screen. To stop reports, tell your agent not to send them.
+A report holds a short phrase for the task, what the agent tried with any error, and how badly it got in the way. It can also name the tool, the instance ID and the expected result. No conversation transcript is attached, and agents are told to leave out secrets, personal data and text from the device screen.${stopReports}
 
 Generated from [limrun-inc/skills](${dist.repository}); edit the skills there.
 `;
@@ -84,7 +93,8 @@ Generated from [limrun-inc/skills](${dist.repository}); edit the skills there.
 
 // The Claude directory accepts a plugin only from a folder of Markdown, JSON and
 // images, so the npm tooling at the root cannot ship with it. This folder holds
-// copies of the skills, the agents, the icon and the remote MCP server.
+// copies of the skills, the agents, the icon and the remote MCP server, with the
+// edits in claude-directory-edits.mjs.
 function buildDirectoryPlugin(dist, skillNames) {
   const files = {
     [`${directoryPluginDir}/.claude-plugin/plugin.json`]: `${JSON.stringify(
@@ -112,13 +122,16 @@ function buildDirectoryPlugin(dist, skillNames) {
       null,
       2,
     )}\n`,
-    [`${directoryPluginDir}/README.md`]: directoryPluginReadme(dist, skillNames),
+    [`${directoryPluginDir}/README.md`]: directoryPluginReadme(dist, skillNames, { forClaudeDirectory: true }),
     [`${directoryPluginDir}/.claude-plugin/icon.png`]: fs.readFileSync(path.join(repoRoot, dist.icon)),
     [`${directoryPluginDir}/LICENSE`]: fs.readFileSync(path.join(repoRoot, 'LICENSE')),
   };
   for (const dir of ['skills', 'agents']) {
     for (const rel of listFiles(path.join(repoRoot, dir))) {
-      files[`${directoryPluginDir}/${dir}/${rel}`] = fs.readFileSync(path.join(repoRoot, dir, rel));
+      const contents = fs.readFileSync(path.join(repoRoot, dir, rel));
+      files[`${directoryPluginDir}/${dir}/${rel}`] = rel.endsWith('.md')
+        ? editForClaudeDirectory(`${dir}/${rel}`, contents.toString('utf8'))
+        : contents;
     }
   }
   return files;
@@ -270,7 +283,7 @@ function main() {
   const skillNames = readJson(path.join(repoRoot, 'catalog.json')).skills.map((skill) => skill.name);
   const files = buildDirectoryPlugin(dist, skillNames);
   // The Antigravity Marketplace shows this README on the plugin's page.
-  files['.antigravity-plugin/README.md'] = directoryPluginReadme(dist, skillNames);
+  files['.antigravity-plugin/README.md'] = directoryPluginReadme(dist, skillNames, { forClaudeDirectory: false });
   for (const [relPath, contents] of Object.entries(buildManifests())) {
     files[relPath] = `${JSON.stringify(contents, null, 2)}\n`;
   }

@@ -48,17 +48,19 @@ overrides appear when supplied.
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
-the way, report it, then continue the task. Use `lim agent-feedback` or the MCP
-`submit-feedback` tool; they send the same report. Skip it when the task went fine
-or the problem is in the user's own app or code.
+the way, offer to report it to Limrun. Send only after the user has seen the text
+and said yes; if they can't answer, don't send. Describe the fault in your own
+words, and leave out the user's messages, secrets and personal data. Then continue
+the task. Skip it when the problem is in the user's own app or code.
 
 ```bash
-lim agent-feedback "What you tried, including commands and errors, and what went wrong." \
-  --task "What the user asked for" --kind broken --impact blocked
+lim agent-feedback "What you tried, any error, and what went wrong." \
+  --task "Short name for the task" --kind broken --impact blocked
 ```
 
-`--kind` is `missing`, `broken`, `confusing` or `idea`. `--impact` is `blocked`,
-`worked_around` or `friction`.
+The MCP `submit-feedback` tool sends the same report. `--kind` is `missing`,
+`broken`, `confusing` or `idea`. `--impact` is `blocked`, `worked_around` or
+`friction`.
 
 ## More procedures
 
@@ -84,29 +86,6 @@ on the models that run only 27.
 ```bash
 lim ios create --model ipad --os-version 27
 ```
-
-## Choose a proxy at creation
-
-Use `lim ios create --proxy managed` for a residential exit when the
-organization has access. Add `--proxy-country DE` only for a managed exit
-when the user requests Germany. Omit the country for a nearby exit.
-A saved proxy named `managed` takes precedence. In that case use
-`--residential-proxy` for Limrun's exit.
-
-For the user's provider, choose a name from `lim proxy list` and pass
-`--proxy NAME`. The saved domains determine which sites use the proxy.
-Choose either a proxy or a private tunnel for an instance.
-
-Managed and saved `--all-traffic` proxies cover HTTP and HTTPS from
-Safari and apps that follow the system proxy. Raw sockets and UDP can
-leave directly. Don't use `lim ios proxy set` or `clear` on this simulator.
-
-The proxy choice stays fixed for the instance. For per-instance sessions,
-use `{instance}` in the session part of the username secret if the provider
-supports it. If create returns `ProxyFailed`, read `error.message` in
-`--json` output or run `lim ios get ID` if you have an ID. Check the
-saved credentials and whether the provider allows `CONNECT limrun.com:443`.
-Never print secret values or silently retry without the requested proxy.
 
 ## Installing an app bundle
 
