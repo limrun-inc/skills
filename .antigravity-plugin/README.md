@@ -8,7 +8,6 @@ Sign up at [Limrun](https://limrun.com) to get an API key. Agents read it from `
 
 - `limrun-xcode`
 - `limrun-ios-simulator`
-- `limrun-ios-preview`
 - `limrun-expo-development`
 - `limrun-detox-testing`
 - `limrun-maestro-testing`
