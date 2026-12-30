@@ -10,6 +10,10 @@
       "defaultSelected": true
     },
     {
+      "name": "limrun-ios-preview",
+      "defaultSelected": false
+    },
+    {
       "name": "limrun-expo-development",
       "defaultSelected": true
     },
