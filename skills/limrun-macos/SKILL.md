@@ -2,6 +2,9 @@
 name: limrun-macos
 description: "Create and drive Limrun macOS instances (full macOS virtual machines in the cloud) with `lim macos` or the SDKs: run shell commands, sync folders and push or pull files, open SSH, install Mac apps, list, launch and stop apps, grant apps privacy permissions such as Accessibility and Screen Recording, read app logs, check app CPU and memory, screenshot, click, type and scroll on the desktop, read the accessibility element tree and act on elements, windows and menu bar items by selector, record the screen or speaker, forward ports into the VM, reach local services through a tunnel, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Mac, a macOS VM or desktop, to run something on a remote Mac, test a Mac app's UI, or embed a macOS desktop stream in their own web app. To build an iOS or Mac app, use limrun-xcode (it installs Mac builds on an attached macOS instance); to run an iOS app, use limrun-ios-simulator."
 user-invocable: true
+metadata:
+  version: "1"
+  digest: "3d573064e34c4b84"
 ---
 
 # Limrun macOS instances

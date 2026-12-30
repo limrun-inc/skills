@@ -1,6 +1,9 @@
 ---
 name: limrun-app-store-connect
 description: "Manage Apple Developer and App Store Connect accounts with lim ios apple: check saved credentials, sign in, manage bundle IDs, capabilities, certificates, provisioning profiles, API keys and app records, and set up App Store uploads. Use for Apple store login, signing credentials or App Store Connect resources, not simulator account login or ordinary lim login."
+metadata:
+  version: "1"
+  digest: "355333e326d3a93a"
 ---
 
 # Manage App Store Connect with Limrun

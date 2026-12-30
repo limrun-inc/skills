@@ -2,6 +2,9 @@
 name: limrun-detox-testing
 description: Configure, run, or debug Detox on Limrun iOS simulators. Use when attaching the Limrun Detox runtime to an app, wiring Detox mediator connectivity, or validating app/tester connections over destination tunnels.
 user-invocable: true
+metadata:
+  version: "1"
+  digest: "a6bf0dd7bb6f36dd"
 ---
 
 # Limrun Detox

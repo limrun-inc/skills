@@ -2,6 +2,9 @@
 name: limrun-maestro-testing
 description: "Run Maestro YAML flows against a Limrun cloud iOS simulator with `lim ios maestro`, from any environment (Linux, Windows, macOS, VM, container). Use when the user wants to run, write, or debug Maestro flows or `maestro test` on iOS, migrate an existing Maestro suite to remote simulators, or asks for UI testing with Maestro. iOS simulators only today. For Detox suites use limrun-detox-testing; for driving the simulator without a test framework use limrun-ios-simulator."
 user-invocable: true
+metadata:
+  version: "1"
+  digest: "39d769b4585e29d0"
 ---
 
 # Maestro on Limrun iOS

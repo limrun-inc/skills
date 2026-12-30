@@ -1,6 +1,9 @@
 ---
 name: limrun-play-console
 description: "Manage Google Play Console publishing with lim android play: check saved credentials, sign in to Google Play, manage upload keys and Play App Signing, and publish existing AABs. Use for Google Play login, Play publishing credentials, upload keys or publishing an asset, not emulator Google account login or ordinary lim login."
+metadata:
+  version: "1"
+  digest: "10e82de95e0d13c3"
 ---
 
 # Manage Google Play Console with Limrun

@@ -2,6 +2,9 @@
 name: limrun-windows
 description: "Create and drive Limrun Windows instances (full Windows virtual machines in the cloud) with `lim windows` or the SDKs: run PowerShell commands, sync folders and push or pull files, open SSH, forward ports into the VM, install apps from installers, app folders or uploaded assets, list, launch and stop apps, screenshot, record, click, type and scroll on the desktop, read the UI Automation element tree and act on elements, windows and menu bar items by selector, trust a CA, keep the disk between instances with snapshots, and show or embed the desktop in a browser. Use when the user wants a cloud Windows machine, a Windows VM or desktop, to run something on Windows, or to test a Windows app's UI."
 user-invocable: true
+metadata:
+  version: "1"
+  digest: "2b9a0211514e6a62"
 ---
 
 # Limrun Windows instances

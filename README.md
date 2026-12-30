@@ -36,11 +36,14 @@ If you prefer your agent's own plugin or skills mechanism:
 
 | Agent | Command |
 |---|---|
-| `lim` CLI | `lim skills install` |
+| `lim` CLI | `lim skills install`, then `lim skills sync` to update |
 | Claude Code | `/plugin marketplace add limrun-inc/skills` then `/plugin install limrun@limrun` |
 | Codex CLI | `codex plugin marketplace add limrun-inc/skills` then `codex plugin add limrun@limrun` |
 | Antigravity CLI | `agy plugin install https://github.com/limrun-inc/skills` |
 | Cursor | Copy this repo to `~/.cursor/plugins/local/limrun` |
+
+Claude Code doesn't update plugins from this marketplace by itself. To turn that on, run `/plugin`, open
+**Marketplaces**, select `limrun` and choose **Enable auto-update**.
 
 The plugin bundles all skills plus the remote MCP server at `https://mcp.limrun.com/mcp`
 (OAuth sign-in on first use, or set an org API key as a bearer token).
@@ -65,9 +68,12 @@ or open an issue in this repository.
 skills and the remote MCP server with no npm files, since the directory refuses them.
 
 ```bash
-npm run generate   # regenerate manifests after editing distribution.json or skills
+npm run generate   # regenerate manifests and skill versions after editing distribution.json or skills
 npm run validate   # skills + catalog validation
 ```
+
+`npm run generate` also stamps each changed `SKILL.md` with its next `metadata.version` and a digest
+of its files. `lim skills sync` reads them to update old copies and leave edited ones alone.
 
 CI fails if a manifest is stale, and PRs that change skills or manifests must bump the
 version: `npm run bump` (patch) or `npm run bump minor`. Merges to main tag and release

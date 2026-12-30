@@ -6,6 +6,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readStamp } from './stamp-skills.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const baseRef = process.argv[2] ?? 'origin/main';
@@ -49,5 +50,17 @@ const existingTag = git('tag', '--list', `v${headVersion}`);
 if (existingTag) {
   process.stderr.write(`v${headVersion} is already released; run: npm run bump again\n`);
   process.exit(1);
+}
+// `lim skills sync` updates only copies with a lower version, so a changed skill
+// whose version did not rise, such as after a revert, would never reach anyone.
+for (const file of changed.filter((f) => /^skills\/[^/]+\/SKILL\.md$/.test(f))) {
+  if (!fs.existsSync(path.join(repoRoot, file))) continue;
+  const head = readStamp(fs.readFileSync(path.join(repoRoot, file), 'utf8'));
+  const inBase = git('ls-tree', '--name-only', baseRef, file);
+  const base = inBase ? readStamp(`${git('show', `${baseRef}:${file}`)}\n`) : undefined;
+  if (base && !(head?.version > base.version)) {
+    process.stderr.write(`${file} changed but its version is not above ${base.version}; raise it by hand\n`);
+    process.exit(1);
+  }
 }
 process.stdout.write(`Version bumped ${baseVersion} -> ${headVersion}.\n`);
