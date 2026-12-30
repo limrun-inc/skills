@@ -18,7 +18,7 @@ Edit SwiftUI, look at the result, and use the app like a person would. The comma
 
 ## Set up once
 
-1. Look for `swiftui-web` on the `PATH`, and for a checkout at `~/.lim-preview`. If you find one, go to the next section.
+1. Run `swiftui-web --help`, then `~/.lim-preview/preview/.build/bin/swiftui-web --help`. If one prints the commands, use that one below and go to the next section. If neither does but `~/.lim-preview` exists, an earlier setup did not finish: skip the clone in step 3 and run the two scripts again.
 2. Tell the user that the setup downloads 1.7 GB and takes 5.2 GB on disk, and wait for their yes. It needs a Mac with Xcode, and Chrome, Edge, Brave or Chromium.
 3. Set it up outside their project:
 
@@ -30,7 +30,7 @@ Edit SwiftUI, look at the result, and use the app like a person would. The comma
 
 Open only projects the user trusts: the app you preview can read files that its project points to.
 
-Setup is done when `~/.lim-preview/preview/.build/bin/swiftui-web --help` prints the commands. Below, `swiftui-web` stands for that path.
+Setup is done when `~/.lim-preview/preview/.build/bin/swiftui-web --help` prints the commands. Below, `swiftui-web` stands for that path, or for the command you found in step 1.
 
 ## The loop
 
