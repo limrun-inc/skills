@@ -1,7 +1,7 @@
 {
   "name": "limrun",
   "displayName": "Limrun",
-  "version": "0.5.31",
+  "version": "0.6.1",
   "description": "Build, test and automate apps on cloud simulators, emulators, desktops and browsers",
   "shortDescription": "Cloud devices, desktops and browsers for agents",
   "homepage": "https://limrun.com",
