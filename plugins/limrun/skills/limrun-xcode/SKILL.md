@@ -1,6 +1,6 @@
 ---
 name: limrun-xcode
-description: "Build an iOS / Apple app on remote Xcode with `lim xcode build` instead of local xcodebuild, run project commands with `lim xcode run`, or run its XCTest suites with `lim xcode test`, from any environment (Linux, Windows, macOS, VM, container). Use for non-Bazel projects (an `.xcodeproj` / `.xcworkspace`, an XcodeGen `project.yml` with a gitignored project, React Native / Expo native build) when the user wants to build, compile, run code generation or Make targets, test, inspect build logs, reload, produce a preview build, reach private Git servers or package mirrors through a private tunnel, or ship a signed device IPA, or to build a Mac app and run it on a Limrun macOS instance. To run, tap, screenshot, or otherwise interact with the result on a simulator, use limrun-ios-simulator. For Bazel workspaces, use limrun-bazel."
+description: "Build an iOS / Apple app on remote Xcode with `lim xcode build` instead of local xcodebuild, run project commands with `lim xcode run`, or run its XCTest suites with `lim xcode test`, from any environment (Linux, Windows, macOS, VM, container). Use for non-Bazel projects (an `.xcodeproj` / `.xcworkspace`, an XcodeGen `project.yml` with a gitignored project, React Native / Expo native build) when the user wants to build, compile, run code generation or Make targets, test, inspect build logs, reload, produce a preview build, reach private Git servers or package mirrors through a private tunnel, ship a signed device IPA, or send the app to a real iPhone as an install link, or to build a Mac app and run it on a Limrun macOS instance. To run, tap, screenshot, or otherwise interact with the result on a simulator, use limrun-ios-simulator. For Bazel workspaces, use limrun-bazel."
 user-invocable: true
 effort: high
 ---
@@ -68,7 +68,7 @@ The MCP `submit-feedback` tool sends the same report. `--kind` is `missing`,
 
 Read the matching file when the task needs it:
 
-- [Signing and upload](references/signing-and-upload.md): Signed device builds (IPA) and uploads to App Store Connect.
+- [Signing and upload](references/signing-and-upload.md): Signed device builds (IPA), a link that installs one on a real iPhone, and uploads to App Store Connect.
 - [Tests](references/tests.md): Run XCTest suites.
 - [Project setup](references/project-setup.md): Disk snapshots, private dependency credentials, developer tool versions, downloading sandbox files and XcodeGen projects.
 

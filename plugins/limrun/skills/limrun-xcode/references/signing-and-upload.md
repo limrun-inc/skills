@@ -105,6 +105,40 @@ Failure strings to recognize in the build output:
 - p12 password errors: `--certificate-password` doesn't match the file; the
   user corrects the value on their machine.
 
+## Install on a real iPhone from a link
+
+To put a build on the user's iPhone without a cable or TestFlight:
+
+1. The iPhone must be registered with the Apple team **before** the build is
+   signed. List registered phones with `lim ios apple list-devices --team-id
+   TEAM_ID`, and add one with `lim ios apple register-device --team-id TEAM_ID
+   --name NAME --udid UDID`. Both need the user's Apple sign-in; see the
+   **`limrun-app-store-connect`** skill. Skip this step when an earlier build
+   for the same team already installed on that phone.
+2. Verify the change on a simulator, then raise `CFBundleVersion` and build with
+   `--signing-method release-testing --upload MyApp-<build number>.ipa`. With a
+   key saved for the team, omit the `--asc-*` flags.
+3. Create the link last, because its lifetime starts then:
+
+```bash
+lim ios install-link MyApp-42.ipa --json
+```
+
+Send the user `installPageUrl` in full, as a tappable link: they open it in
+Safari on the iPhone, tap Install, then confirm in iOS. A build with the same
+bundle ID replaces the installed app. `--open-url "myapp://screen"` makes the
+page's Open button launch that URL.
+
+The link holds a token that can download the app, so send it only to the user in
+this conversation. Never put it in a pull request, issue, commit or log. It
+works for 4 hours; `--ttl 30m` shortens that. After it expires, run the command
+again without rebuilding.
+
+To confirm delivery, poll `statusUrl`. `downloaded` means the phone has the
+whole app; iOS still verifies it, so ask the user whether it opened. If iOS
+refuses the install, the phone was most likely not registered when the build was
+signed: register it, rebuild, and create a new link.
+
 ## Upload to App Store Connect
 
 To upload the signed IPA to App Store Connect for TestFlight or App Store
