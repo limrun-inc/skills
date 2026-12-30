@@ -8,20 +8,26 @@ import path from 'node:path';
 
 const stampPattern = /^metadata:\n  version: "(\d+)"\n  digest: "([0-9a-f]+)"\n/m;
 
-function listFiles(dir) {
+// Lists every file under dir as paths relative to dir.
+export function listFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
-    .sort();
+    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)));
 }
 
 // `lim` computes the same digest in packages/cli/src/lib/skill-stamp.ts of
 // limrun-inc/lim, and its release fails when the two disagree. Line endings are
-// normalized because Git can check the files out with CRLF on Windows.
+// normalized because Git can check the files out with CRLF on Windows. Hidden files
+// are left out because systems add their own, such as .DS_Store.
 function skillDigest(skillDir) {
   const hash = crypto.createHash('sha256');
-  for (const file of listFiles(skillDir)) {
+  const files = listFiles(skillDir)
+    .map((file) => file.split(path.sep).join('/'))
+    .filter((file) => !/(^|\/)\./.test(file))
+    .sort();
+  for (const file of files) {
     let text = fs.readFileSync(path.join(skillDir, file), 'latin1').replaceAll('\r\n', '\n');
     if (file === 'SKILL.md') text = text.replace(stampPattern, '');
     hash.update(`${file}\n${text}\0`, 'latin1');

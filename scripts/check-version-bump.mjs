@@ -57,7 +57,7 @@ for (const file of changed.filter((f) => /^skills\/[^/]+\/SKILL\.md$/.test(f))) 
   if (!fs.existsSync(path.join(repoRoot, file))) continue;
   const head = readStamp(fs.readFileSync(path.join(repoRoot, file), 'utf8'));
   const inBase = git('ls-tree', '--name-only', baseRef, file);
-  const base = inBase ? readStamp(`${git('show', `${baseRef}:${file}`)}\n`) : undefined;
+  const base = inBase ? readStamp(git('show', `${baseRef}:${file}`)) : undefined;
   if (base && !(head?.version > base.version)) {
     process.stderr.write(`${file} changed but its version is not above ${base.version}; raise it by hand\n`);
     process.exit(1);
