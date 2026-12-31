@@ -3,8 +3,8 @@ name: limrun-detox-testing
 description: Configure, run, or debug Detox on Limrun iOS simulators. Use when attaching the Limrun Detox runtime to an app, wiring Detox mediator connectivity, or validating app/tester connections over destination tunnels.
 user-invocable: true
 metadata:
-  version: "1"
-  digest: "a6bf0dd7bb6f36dd"
+  version: "2"
+  digest: "b30ca330021aa472"
 ---
 
 # Limrun Detox
@@ -93,7 +93,7 @@ lim ios launch-app <bundle-id> \
   --detox-version <detox-version>
 ```
 
-Prefer starting the tester before the app connects, or use the maintained orchestration in [limrun-inc/typescript-sdk `examples/detox-ios`](https://github.com/limrun-inc/typescript-sdk/tree/main/examples/detox-ios), to avoid benign mediator "cannot forward" noise.
+Prefer starting the tester before the app connects, or use the maintained orchestration in [limrun-inc/lim `examples/detox-ios`](https://github.com/limrun-inc/lim/tree/main/examples/detox-ios), to avoid benign mediator "cannot forward" noise.
 If you manually launch the app before `npx detox test --no-start`, that mediator message is expected until the tester connects.
 
 If tunnel start reports an active session, inspect it with `lim ios tunnel status --id <ios-id> --json`. Stop an obsolete session with `lim ios tunnel stop --id <ios-id>`, then start the declared mediator selector again.
@@ -104,12 +104,12 @@ the simulator's inactivity timeout between test runs.
 
 `npx detox test --no-start` still needs the normal Detox project configuration:
 
-- Pass the Detox config file and configuration name from your project (see [`examples/detox-ios/.detoxrc.cjs` in limrun-inc/typescript-sdk](https://github.com/limrun-inc/typescript-sdk/blob/main/examples/detox-ios/.detoxrc.cjs) for a reference layout).
+- Pass the Detox config file and configuration name from your project (see [`examples/detox-ios/.detoxrc.cjs` in limrun-inc/lim](https://github.com/limrun-inc/lim/blob/main/examples/detox-ios/.detoxrc.cjs) for a reference layout).
 - Use the Limrun third-party driver: `type: '@limrun/detox/driver'`.
 - Keep `DETOX_SERVER` and `DETOX_SESSION_ID` aligned with the mediator and launch command.
 - Provide Limrun driver env such as `LIMRUN_IOS_ID`, `LIMRUN_IOS_API_URL`, and `LIMRUN_IOS_TOKEN` when screenshots or driver calls need the instance API.
 
-Use [limrun-inc/typescript-sdk `examples/detox-ios`](https://github.com/limrun-inc/typescript-sdk/tree/main/examples/detox-ios) as the maintained happy path for exact config/env wiring. Use `-l trace` on `detox run-server` only when verbose logs are not enough.
+Use [limrun-inc/lim `examples/detox-ios`](https://github.com/limrun-inc/lim/tree/main/examples/detox-ios) as the maintained happy path for exact config/env wiring. Use `-l trace` on `detox run-server` only when verbose logs are not enough.
 
 For native SwiftUI apps, a minimal Detox configuration usually looks like:
 
