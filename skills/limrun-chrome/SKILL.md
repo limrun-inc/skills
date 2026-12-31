@@ -53,11 +53,20 @@ Playwright's `page.setContent` times out, and `exposeFunction` and
 With the MCP server, pass `stealth: true`, or `proxyCountry: "DE"`, to
 `create-chrome-instance`.
 
-Stealth mode doesn't solve CAPTCHAs. If a site still asks for one, tell the
-user instead of retrying. Leave it off for sites that don't block the browser
-and for large downloads: residential traffic is slower and limited per
-organization. If create says the residential proxy is not enabled for the
-organization, create the browser without `--stealth` and say so.
+To attempt supported CAPTCHAs automatically, add `--solve-captchas` at creation,
+or `spec.solveCaptchas: true` in TypeScript and REST, or `SolveCaptchas:
+limrun.Bool(true)` in Go. With MCP, pass `solveCaptchas: true` to
+`create-chrome-instance`. This option is separate from stealth and defaults off.
+It attempts checkboxes, image grids, press-and-hold controls and simple sliders.
+Challenge images and instructions go to DeepInfra for recognition. Customer
+pointer and keyboard input interrupt an attempt. Wait for the page to accept
+the challenge before continuing; an answer does not guarantee access. If it
+remains blocked, tell the user and let them complete it in the viewer.
+
+Leave stealth off for sites that don't block the browser and for large
+downloads: residential traffic is slower and limited per organization. If
+create says the residential proxy is not enabled for the organization, create
+the browser without `--stealth` and say so.
 
 ## Auth and CLI
 
