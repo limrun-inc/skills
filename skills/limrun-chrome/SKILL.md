@@ -83,6 +83,16 @@ It runs `lim chrome set-instance --api-url <url> --token <token>`, or exports
 `lim chrome` commands target that instance. The token controls the browser,
 so treat it as a secret.
 
+## Label the instances you create
+
+The console's [Usage](https://console.limrun.com/usage) page splits usage by label, so labels
+show the user what each instance was for. Follow the project's own labels when it has them.
+Otherwise choose labels that fit the task, and keep one key for one meaning:
+
+```bash
+lim chrome create --label repo=storefront --label purpose=signup-test
+```
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in

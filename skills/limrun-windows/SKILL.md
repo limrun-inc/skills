@@ -30,6 +30,16 @@ others take `--id <ID>`.
 Windows is enabled per organization. When `create` answers that Windows is not
 enabled, tell the user; there is no workaround.
 
+## Label the instances you create
+
+The console's [Usage](https://console.limrun.com/usage) page splits usage by label, so labels
+show the user what each instance was for. Follow the project's own labels when it has them.
+Otherwise choose labels that fit the task, and keep one key for one meaning:
+
+```bash
+lim windows create --label repo=notes-app --label purpose=installer-test
+```
+
 ## Report Limrun problems
 
 When a `lim` command or Limrun tool fails, lacks what the task needs, or gets in
