@@ -2,6 +2,9 @@
 name: limrun-chrome
 description: "Create and drive Limrun Chrome instances (one Chrome browser on Linux in the cloud) with `lim chrome` or the SDKs: create a browser, get its Chrome DevTools Protocol (CDP) URL and token, connect Playwright or another CDP client to run a scripted flow, take screenshots, open URLs, click, type, scroll and record the browser from the CLI, set its screen size, locale, time zone and extensions, push and pull files, keep a logged-in profile between instances, run it in stealth mode for sites that block bots, route it through a proxy or reach a dev server on this machine, read its console and capture its network traffic as HAR, hand it to a sandboxed agent, show it in a web app, and delete it. Use when the user wants a cloud browser, a remote Chrome, a browser for an agent, to run Playwright or browser automation against a browser that is not on this machine, or to let someone watch a browser a script drives, or to read a page's console errors or network requests."
 user-invocable: true
+metadata:
+  version: "1"
+  digest: "1143f2f83567d65d"
 ---
 
 # Limrun Chrome instances

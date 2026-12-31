@@ -1,6 +1,9 @@
 ---
 name: limrun-access-tokens
 description: "Create and revoke Limrun access tokens through the CLI or TypeScript SDK. Use when delegating temporary instance control, interactive streaming, asset access, device installation, or service access, or choosing permissions and token lifetimes."
+metadata:
+  version: "1"
+  digest: "c7d4403729a4f726"
 ---
 
 # Limrun access tokens

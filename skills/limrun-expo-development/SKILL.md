@@ -3,6 +3,9 @@ name: limrun-expo-development
 description: "Prepare and run Expo / React Native apps on Limrun with Expo dev-client iteration. Use when the user wants an Expo dev build, Metro tunnel, hot reload, JS/TS iteration without repeated native rebuilds, or to run/test an Expo app on a remote iOS simulator or Android emulator."
 user-invocable: true
 effort: high
+metadata:
+  version: "1"
+  digest: "2070e60ccf3ebc80"
 ---
 
 # Developing Expo Apps on Limrun

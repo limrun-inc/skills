@@ -1,6 +1,7 @@
 // Generates every marketplace manifest from distribution.json + catalog.json +
 // SKILL.md frontmatter, and the plugins/limrun copy for the Claude directory,
-// so the skills stay the single source of truth.
+// so the skills stay the single source of truth. It also stamps each skill that
+// changed with its next version.
 // Usage: node scripts/generate-manifests.mjs [--check]
 // --check regenerates in memory and fails if any committed manifest is stale.
 import fs from 'node:fs';
@@ -9,6 +10,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { editForClaudeDirectory } from './claude-directory-edits.mjs';
+import { listFiles, stampSkills } from './stamp-skills.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const directoryPluginDir = 'plugins/limrun';
@@ -37,15 +39,6 @@ function readSkillDescriptions() {
     descriptions[entry.name] = frontmatter.description;
   }
   return descriptions;
-}
-
-// Lists every file under dir as paths relative to dir.
-function listFiles(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)));
 }
 
 // The Claude directory and the Antigravity Marketplace show this README on the
@@ -279,6 +272,8 @@ function buildManifests() {
 
 function main() {
   const check = process.argv.includes('--check');
+  // The stamps come first, because plugins/limrun copies the stamped skills.
+  const staleStamps = stampSkills(path.join(repoRoot, 'skills'), { check });
   const dist = readJson(path.join(repoRoot, 'distribution.json'));
   const skillNames = readJson(path.join(repoRoot, 'catalog.json')).skills.map((skill) => skill.name);
   const files = buildDirectoryPlugin(dist, skillNames);
@@ -287,7 +282,7 @@ function main() {
   for (const [relPath, contents] of Object.entries(buildManifests())) {
     files[relPath] = `${JSON.stringify(contents, null, 2)}\n`;
   }
-  const stale = [];
+  const stale = check ? staleStamps : [];
   for (const [relPath, contents] of Object.entries(files)) {
     const filePath = path.join(repoRoot, relPath);
     const expected = Buffer.from(contents);

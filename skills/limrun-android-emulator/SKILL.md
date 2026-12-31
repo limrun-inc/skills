@@ -3,6 +3,9 @@ name: limrun-android-emulator
 description: "Drive an app on a Limrun cloud Android emulator: install an APK, launch and terminate apps with crash reports, tap, type, read the UI tree, screenshot, record video, inject microphone audio, shape bandwidth, read app logs, check CPU and memory, estimate battery use, run shell commands, transfer files, tunnel and inspect the app's network traffic with HAR capture, reach a private network, route traffic through a proxy and trust its CA, block domains, and use adb over the CLI's tunnel. Use after a build (from limrun-gradle or any builder) when the user wants to see, test, or interact with their app on an emulator, or says 'show me a screenshot', 'tap', 'run it on the emulator', 'check logcat', 'how much CPU or memory does my app use', 'how much battery does my app drain', 'record a video', 'inspect network traffic', 'route all traffic through my proxy', 'block this site', or 'reach my local server from the emulator'. To build the APK or AAB first, use limrun-gradle."
 user-invocable: true
 effort: high
+metadata:
+  version: "2"
+  digest: "54ccd32370baf902"
 ---
 
 # Limrun Android Emulator
