@@ -37,7 +37,7 @@ Use `--json` on commands that advertise it. Non-streaming commands emit one JSON
 streams and watch modes emit newline-delimited JSON. Diagnostics go to stderr.
 Check the process exit status even when stdout contains JSON. Preserve response
 field names and types, and tolerate additional fields. See the
-[CLI JSON contract](https://github.com/limrun-inc/typescript-sdk/blob/main/packages/cli/JSON_OUTPUT.md).
+[CLI JSON contract](https://github.com/limrun-inc/lim/blob/main/packages/cli/JSON_OUTPUT.md).
 
 `lim xcode build --json` streams NDJSON: `{type:"stdout",line}` and
 `{type:"stderr",line}` events, then one `{type:"result",instanceId,...}`
