@@ -150,7 +150,33 @@ Configure a [provider and binding](https://docs.limrun.com/access/workload-ident
 for the workload's issuer, audience and claims. Grant only the permissions the
 job needs. To let the job delegate tokens, also grant `accesstoken:*:all`.
 
-Run the following in the job with a rotating OIDC token file. Omit
+Run `lim permissions list --json` to find supported resources and actions.
+Check a grant with `lim permissions validate 'ios:*:all' --json`. A workload
+binding accepts explicit resources only. Use `--all-products` only if the job
+needs full access to all seven instance products.
+
+For setup, use a CLI login an organization admin approved with **Manage
+workload identity**. A regular API key cannot configure providers or bindings.
+Use `lim workload-identity setup` to discover providers and `--help` on the
+provider command for inputs. For GitHub Actions, preview the trust and grants.
+
+```bash
+lim workload-identity setup github --repo OWNER/REPO --branch main \
+  --permission 'ios:*:all' --dry-run --json
+```
+
+Check the organization, repository and branch. Remove `--dry-run` to apply.
+Use `--set-github-variable` only when authorized to set or replace the
+repository's `LIMRUN_BINDING_ID` variable. Use `--update` only to replace
+an existing binding's grants or lifetime. Read the returned instructions or
+run `lim workload-identity binding instructions BINDING_ID --json`.
+
+In GitHub Actions, grant `id-token: write` and set
+`LIMRUN_WORKLOAD_IDENTITY_BINDING_ID`. Leave explicit token sources and
+`LIM_API_KEY` unset. The CLI requests and renews GitHub tokens automatically.
+Run `lim whoami --json` in the job to verify the organization and grants.
+
+For a job with a rotating OIDC token file, use the following commands. Omit
 `--api-key` and unset `LIM_API_KEY` because an explicit key takes precedence.
 The CLI exchanges the workload token for short-lived access and reads the
 file again on renewal. Check the organization and permissions before use.
