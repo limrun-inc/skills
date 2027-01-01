@@ -11,7 +11,7 @@ task. Creating a token does not create an instance or asset.
 
 ## Authentication
 
-Use `lim login` or an existing `LIM_API_KEY`. Install the CLI if needed with
+For access token commands use `lim login` or an existing `LIM_API_KEY`. Install the CLI if needed with
 `npm install --global lim`. If a command or flag is unavailable, check
 `lim access-token create --help` or `lim access-token revoke --help` and the
 installed CLI version.
@@ -159,6 +159,10 @@ needs full access to all seven instance products.
 
 For setup, use a CLI login an organization admin approved with **Manage
 workload identity**. A regular API key cannot configure providers or bindings.
+Run setup outside the workload. Omit `--api-key`, unset `LIM_API_KEY` and
+the `LIMRUN_WORKLOAD_IDENTITY_*` variables in the setup shell, and set
+`DOTENV_CONFIG_PATH=/dev/null` on macOS or Linux to skip project `.env` credentials.
+Check the active organization with `lim whoami --json` before making changes.
 Use `lim workload-identity setup` to discover providers and `--help` on the
 provider command for inputs. For GitHub Actions, preview the trust and grants.
 
