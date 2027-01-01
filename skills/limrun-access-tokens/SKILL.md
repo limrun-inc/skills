@@ -1,6 +1,6 @@
 ---
 name: limrun-access-tokens
-description: "Create and revoke Limrun access tokens through the CLI or TypeScript SDK. Use when delegating temporary instance control, interactive streaming, asset access, device installation, or service access, or choosing permissions and token lifetimes."
+description: "Set up CI/CD authentication with Limrun workload identity federation, including GitHub Actions and OIDC. Create and revoke Limrun access tokens through the CLI or TypeScript SDK. Use when delegating temporary instance control, interactive streaming, asset access, device installation, or service access, or choosing permissions and token lifetimes."
 ---
 
 # Limrun access tokens
@@ -10,6 +10,10 @@ organization API key. Use the permission and lifetime needed for the requested
 task. Creating a token does not create an instance or asset.
 
 ## Authentication
+
+For CI/CD, prefer workload identity when the runner can issue OIDC tokens.
+The job gets short-lived access without storing a Limrun API key. Follow
+[Access Limrun from a workload outside Limrun](#access-limrun-from-a-workload-outside-limrun).
 
 For access token commands use `lim login` or an existing `LIM_API_KEY`. Install the CLI if needed with
 `npm install --global lim`. If a command or flag is unavailable, check
@@ -155,8 +159,14 @@ Check a grant with `lim permissions validate 'ios:*:all' --json`. A workload
 binding accepts explicit resources only. Use `--all-products` only if the job
 needs full access to all seven instance products.
 
-For setup, use a CLI login an organization admin approved with **Manage
-workload identity**. A regular API key cannot configure providers or bindings.
+Use an organization admin's approved CLI login for setup. A regular API key
+cannot configure providers or bindings. If you need a new login, run
+`lim login --json` in the setup shell described below. Show the admin the
+link, phrase and workload identity hint together. Explain that **Manage
+workload identity** starts checked and lets this CLI change providers and
+bindings across the organization. Leave it checked for setup and review the
+permissions the job needs. Never copy the admin's login into the workflow.
+
 Run the admin commands outside the workload in a separate shell, from an
 empty directory so the CLI cannot load a project `.env`. In that shell only,
 unset `DOTENV_CONFIG_PATH`, `LIM_API_KEY` and any `LIMRUN_WORKLOAD_IDENTITY_*`

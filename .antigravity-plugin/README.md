@@ -2,7 +2,7 @@
 
 Limrun gives agents instant cloud machines: iOS simulators, Android emulators, macOS and Windows virtual machines, and Chrome browsers. Create one in seconds, drive it through screenshots, taps and typing, run commands on the macOS and Windows machines, and delete it when done. Remote Xcode and Gradle build services compile your code, and the bundled skills teach the exact CLI procedures.
 
-Sign up at [Limrun](https://limrun.com) to get an API key. Agents read it from `LIM_API_KEY`, or run `lim login`.
+Sign up at [Limrun](https://limrun.com) and run `lim login` locally. For CI/CD, use [workload identity](https://docs.limrun.com/access/workload-identity-federation) to give jobs short-lived access without storing an API key.
 
 ## Skills
 
