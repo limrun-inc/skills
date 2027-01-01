@@ -157,10 +157,11 @@ needs full access to all seven instance products.
 
 For setup, use a CLI login an organization admin approved with **Manage
 workload identity**. A regular API key cannot configure providers or bindings.
-Run setup outside the workload. Omit `--api-key`, unset `LIM_API_KEY` and
-the `LIMRUN_WORKLOAD_IDENTITY_*` variables in the setup shell, and set
-`DOTENV_CONFIG_PATH=/dev/null` on macOS or Linux to skip project `.env` credentials.
-Check the active organization with `lim whoami --json` before making changes.
+Run the admin commands outside the workload in a separate shell, from an
+empty directory so the CLI cannot load a project `.env`. In that shell only,
+unset `DOTENV_CONFIG_PATH`, `LIM_API_KEY` and any `LIMRUN_WORKLOAD_IDENTITY_*`
+variables. Omit `--api-key`. Check the active organization with
+`lim whoami --json`. Pass the repository explicitly from this directory.
 Use `lim workload-identity setup` to discover providers and `--help` on the
 provider command for inputs. For GitHub Actions, preview the trust and grants.
 
@@ -174,6 +175,7 @@ Use `--set-github-variable` only when authorized to set or replace the
 repository's `LIMRUN_BINDING_ID` variable. Use `--update` only to replace
 an existing binding's grants or lifetime. Read the returned instructions or
 run `lim workload-identity binding instructions BINDING_ID --json`.
+Close the setup shell when finished.
 
 In GitHub Actions, grant `id-token: write` and set
 `LIMRUN_WORKLOAD_IDENTITY_BINDING_ID`. Leave explicit token sources and
