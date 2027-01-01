@@ -159,19 +159,27 @@ Check a grant with `lim permissions validate 'ios:*:all' --json`. A workload
 binding accepts explicit resources only. Use `--all-products` only if the job
 needs full access to all seven instance products.
 
-Use an organization admin's approved CLI login for setup. A regular API key
-cannot configure providers or bindings. If you need a new login, run
-`lim login --json` in the setup shell described below. Show the admin the
-link, phrase and workload identity hint together. Explain that **Manage
-workload identity** starts checked and lets this CLI change providers and
-bindings across the organization. Leave it checked for setup and review the
-permissions the job needs. Never copy the admin's login into the workflow.
+Setup requires an organization admin's CLI login approved with **Manage
+workload identity**. A regular API key cannot configure providers or bindings.
+Never copy the admin's login into the workflow.
 
-Run the admin commands outside the workload in a separate shell, from an
-empty directory so the CLI cannot load a project `.env`. In that shell only,
-unset `DOTENV_CONFIG_PATH`, `LIM_API_KEY` and any `LIMRUN_WORKLOAD_IDENTITY_*`
-variables. Omit `--api-key`. Check the active organization with
-`lim whoami --json`. Pass the repository explicitly from this directory.
+1. Run setup outside the workload in a separate shell, from an empty
+   directory so the CLI cannot load a project `.env`. In that shell only,
+   unset `DOTENV_CONFIG_PATH`, `LIM_API_KEY` and any
+   `LIMRUN_WORKLOAD_IDENTITY_*` variables. Omit `--api-key`.
+2. To reuse a login, check the organization with `lim whoami --json` and
+   verify management access with `lim workload-identity provider list --json`.
+   If both checks pass for the intended organization, skip the next step.
+3. If the login is missing, expired, for another organization or lacks
+   management access, run `lim login --json`. Keep it running. On
+   `approval_required`, show the admin the link, phrase and
+   `workloadIdentityHint` together. Explain that **Manage workload identity**
+   starts checked and lets the CLI change providers and bindings across the
+   organization. Ask the admin to leave it checked for setup and review the
+   job's permissions. Wait for `logged_in` and a successful exit. Repeat
+   both checks from step 2. Stop if either fails or the organization is wrong.
+
+Pass the repository explicitly from the empty setup directory.
 Use `lim workload-identity setup` to discover providers and `--help` on the
 provider command for inputs. For GitHub Actions, preview the trust and grants.
 
