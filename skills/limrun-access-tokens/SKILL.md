@@ -192,15 +192,28 @@ lim workload-identity setup github --repo OWNER/REPO --branch main \
 `--all-products` grants `ios:*:all`, `android:*:all`, `xcode:*:all`,
 `gradle:*:all`, `macos:*:all`, `windows:*:all` and `chrome:*:all`.
 For a narrower job, replace it with one or more `--permission` flags.
-Check the organization, repository, branch and grants. Remove `--dry-run` to apply.
-Use `--set-github-variable` only when authorized to set or replace the
-repository's `LIMRUN_BINDING_ID` variable. Use `--update` only to replace
-an existing binding's grants or lifetime. Read the returned instructions or
-run `lim workload-identity binding instructions BINDING_ID --json`.
-Close the setup shell when finished.
+Check the organization, repository, branch and grants. Remove `--dry-run` to
+apply. Use `--update` only to replace an existing binding's grants or lifetime.
 
-In GitHub Actions, grant `id-token: write` and set
-`LIMRUN_WORKLOAD_IDENTITY_BINDING_ID`. Leave explicit token sources and
+For GitHub, setup matches exact repository and owner names by default.
+To use immutable IDs, pass both `--owner-id` and `--repo-id`. Keep existing
+ID-based trust intact. Setup reads local Git metadata only when needed.
+
+Show the user both ways to set the repository variable `LIMRUN_BINDING_ID`.
+Do not run `gh` or edit GitHub settings for them.
+
+- **GitHub CLI**. Show the `gh variable set` command from `instructions.step`
+  with the repository and binding ID filled in.
+- **GitHub UI**. In the repository, open **Settings → Secrets and variables →
+  Actions → Variables**. Add or edit `LIMRUN_BINDING_ID` using the binding ID
+  as the value.
+
+Show the workflow from `instructions.code`. To print the steps again, run
+`lim workload-identity binding instructions BINDING_ID`. Close the setup
+shell when finished.
+
+The job needs `id-token: write` and `LIMRUN_WORKLOAD_IDENTITY_BINDING_ID`
+set to `${{ vars.LIMRUN_BINDING_ID }}`. Leave explicit token sources and
 `LIM_API_KEY` unset. The CLI requests and renews GitHub tokens automatically.
 Run `lim whoami --json` in the job to verify the organization and grants.
 
