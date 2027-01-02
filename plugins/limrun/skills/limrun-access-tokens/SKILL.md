@@ -20,6 +20,12 @@ For access token commands use `lim login` or an existing `LIM_API_KEY`. Install 
 `lim access-token create --help` or `lim access-token revoke --help` and the
 installed CLI version.
 
+A current `lim login` saves a session on the machine running the CLI. Let the
+CLI sign and refresh requests. Never copy the session directory or extract a
+token from it for an SDK, another machine, or a CI job. After 14 days without
+a refresh, sign in again. Review or revoke logins in **Settings → Devices &
+sessions**. See [Devices and sessions](https://docs.limrun.com/security/sessions).
+
 The caller needs `accesstoken:*:all` and must hold every permission it delegates.
 An access token cannot expand the caller's permissions. Permission strings use
 `resource:target:action`; the action wildcard is `all`, not `*`.
@@ -232,7 +238,11 @@ Run `lim whoami --json` in the job to verify the organization and grants.
 For a job with a rotating OIDC token file, use the following commands. Omit
 `--api-key` and unset `LIM_API_KEY` because an explicit key takes precedence.
 The CLI exchanges the workload token for short-lived access and reads the
-file again on renewal. Check the organization and permissions before use.
+file again on renewal. The CLI and TypeScript and Go SDKs keep an ephemeral
+signing key in memory and sign each request with DPoP. Let the client perform
+the exchange and renewal. Never copy its access token into `LIM_API_KEY` or log
+the `DPoP` or `Authorization` headers. A job needs no `lim login` or saved session.
+Check the organization and permissions before use.
 
 ```bash
 export LIMRUN_WORKLOAD_IDENTITY_TOKEN_FILE=/var/run/identity/token
