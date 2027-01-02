@@ -69,6 +69,14 @@ npm run generate   # regenerate manifests after editing distribution.json or ski
 npm run validate   # skills + catalog validation
 ```
 
+Evals in `evals/` check that a realistic request loads the right skill and skips a similar skill it
+could be mistaken for, and that unrelated work loads no Limrun skill.
+Run them with your own Claude sign-in (`claude auth login` first):
+
+```bash
+claude plugin eval . --ablation none --scaffold --trust-plugin -j 4 --max-cost-usd 15
+```
+
 CI fails if a manifest is stale, and PRs that change skills or manifests must bump the
 version: `npm run bump` (patch) or `npm run bump minor`. Merges to main tag and release
 the new version automatically.
