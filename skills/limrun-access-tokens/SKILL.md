@@ -179,15 +179,19 @@ Never copy the admin's login into the workflow.
    job's permissions. Wait for `logged_in` and a successful exit. Repeat
    both checks from step 2. Stop if either fails or the organization is wrong.
 
-Pass the repository explicitly from the empty setup directory.
+GitHub setup requires `--repo OWNER/REPO` with the exact case. No checkout is required.
 Use `lim workload-identity setup` to discover providers and `--help` on the
 provider command for inputs. This GitHub Actions example previews full access
-to all seven instance products for the repository's `main` branch.
+to all seven instance products for the repository.
 
 ```bash
-lim workload-identity setup github --repo OWNER/REPO --branch main \
+lim workload-identity setup github --repo OWNER/REPO \
   --all-products --dry-run --json
 ```
+
+Without `--branch`, any ref in the repository can match, including tags and
+pull request refs. Add `--branch main` to both preview and apply to restrict
+access to `refs/heads/main`.
 
 `--all-products` grants `ios:*:all`, `android:*:all`, `xcode:*:all`,
 `gradle:*:all`, `macos:*:all`, `windows:*:all` and `chrome:*:all`.
@@ -197,7 +201,7 @@ apply. Use `--update` only to replace an existing binding's grants or lifetime.
 
 For GitHub, setup matches exact repository and owner names by default.
 To use immutable IDs, pass both `--owner-id` and `--repo-id`. Keep existing
-ID-based trust intact. Setup reads local Git metadata only when needed.
+ID-based trust intact.
 
 Show the user both ways to set the repository variable `LIMRUN_BINDING_ID`.
 Do not run `gh` or edit GitHub settings for them.
