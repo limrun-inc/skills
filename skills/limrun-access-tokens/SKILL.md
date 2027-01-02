@@ -181,14 +181,18 @@ Never copy the admin's login into the workflow.
 
 Pass the repository explicitly from the empty setup directory.
 Use `lim workload-identity setup` to discover providers and `--help` on the
-provider command for inputs. For GitHub Actions, preview the trust and grants.
+provider command for inputs. This GitHub Actions example previews full access
+to all seven instance products for the repository's `main` branch.
 
 ```bash
 lim workload-identity setup github --repo OWNER/REPO --branch main \
-  --permission 'ios:*:all' --dry-run --json
+  --all-products --dry-run --json
 ```
 
-Check the organization, repository and branch. Remove `--dry-run` to apply.
+`--all-products` grants `ios:*:all`, `android:*:all`, `xcode:*:all`,
+`gradle:*:all`, `macos:*:all`, `windows:*:all` and `chrome:*:all`.
+For a narrower job, replace it with one or more `--permission` flags.
+Check the organization, repository, branch and grants. Remove `--dry-run` to apply.
 Use `--set-github-variable` only when authorized to set or replace the
 repository's `LIMRUN_BINDING_ID` variable. Use `--update` only to replace
 an existing binding's grants or lifetime. Read the returned instructions or
