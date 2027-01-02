@@ -205,6 +205,12 @@ For GitHub, setup matches exact repository and owner names by default.
 To use immutable IDs, pass both `--owner-id` and `--repo-id`. Keep existing
 ID-based trust intact.
 
+For custom rules, see `lim workload-identity setup PROVIDER --help` for that
+issuer's claims and examples. `--provider-condition` replaces the tenant rule.
+`--condition` replaces the entire workload rule, including repository and
+branch checks. Keep all intended restrictions in the CEL expressions. Generic
+OIDC requires both rules. Review both conditions in the dry run before saving.
+
 Show the user both ways to set the repository variable `LIMRUN_BINDING_ID`.
 Do not run `gh` or edit GitHub settings for them.
 
