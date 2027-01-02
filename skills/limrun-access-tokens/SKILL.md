@@ -1,6 +1,6 @@
 ---
 name: limrun-access-tokens
-description: "Create and revoke Limrun access tokens through the CLI or TypeScript SDK. Use when delegating temporary instance control, interactive streaming, asset access, device installation, or service access, or choosing permissions and token lifetimes."
+description: "Set up CI/CD authentication with Limrun workload identity federation, including GitHub Actions and OIDC. Create and revoke Limrun access tokens through the CLI or TypeScript SDK. Use when delegating temporary instance control, interactive streaming, asset access, device installation, or service access, or choosing permissions and token lifetimes."
 ---
 
 # Limrun access tokens
@@ -11,7 +11,11 @@ task. Creating a token does not create an instance or asset.
 
 ## Authentication
 
-Use `lim login` or an existing `LIM_API_KEY`. Install the CLI if needed with
+For CI/CD, prefer workload identity when the runner can issue OIDC tokens.
+The job gets short-lived access without storing a Limrun API key. Follow
+[Access Limrun from a workload outside Limrun](#access-limrun-from-a-workload-outside-limrun).
+
+For access token commands use `lim login` or an existing `LIM_API_KEY`. Install the CLI if needed with
 `npm install --global lim`. If a command or flag is unavailable, check
 `lim access-token create --help` or `lim access-token revoke --help` and the
 installed CLI version.
@@ -150,7 +154,57 @@ Configure a [provider and binding](https://docs.limrun.com/access/workload-ident
 for the workload's issuer, audience and claims. Grant only the permissions the
 job needs. To let the job delegate tokens, also grant `accesstoken:*:all`.
 
-Run the following in the job with a rotating OIDC token file. Omit
+Run `lim permissions list --json` to find supported resources and actions.
+Check a grant with `lim permissions validate 'ios:*:all' --json`. A workload
+binding accepts explicit resources only. Use `--all-products` only if the job
+needs full access to all seven instance products.
+
+Setup requires an organization admin's CLI login approved with **Manage
+workload identity**. A regular API key cannot configure providers or bindings.
+Never copy the admin's login into the workflow.
+
+1. Run setup outside the workload in a separate shell, from an empty
+   directory so the CLI cannot load a project `.env`. In that shell only,
+   unset `DOTENV_CONFIG_PATH`, `LIM_API_KEY` and any
+   `LIMRUN_WORKLOAD_IDENTITY_*` variables. Omit `--api-key`.
+2. To reuse a login, check the organization with `lim whoami --json` and
+   verify management access with `lim workload-identity provider list --json`.
+   If both checks pass for the intended organization, skip the next step.
+3. If the login is missing, expired, for another organization or lacks
+   management access, run `lim login --json`. Keep it running. On
+   `approval_required`, show the admin the link, phrase and
+   `workloadIdentityHint` together. Explain that **Manage workload identity**
+   starts checked and lets the CLI change providers and bindings across the
+   organization. Ask the admin to leave it checked for setup and review the
+   job's permissions. Wait for `logged_in` and a successful exit. Repeat
+   both checks from step 2. Stop if either fails or the organization is wrong.
+
+Pass the repository explicitly from the empty setup directory.
+Use `lim workload-identity setup` to discover providers and `--help` on the
+provider command for inputs. This GitHub Actions example previews full access
+to all seven instance products for the repository's `main` branch.
+
+```bash
+lim workload-identity setup github --repo OWNER/REPO --branch main \
+  --all-products --dry-run --json
+```
+
+`--all-products` grants `ios:*:all`, `android:*:all`, `xcode:*:all`,
+`gradle:*:all`, `macos:*:all`, `windows:*:all` and `chrome:*:all`.
+For a narrower job, replace it with one or more `--permission` flags.
+Check the organization, repository, branch and grants. Remove `--dry-run` to apply.
+Use `--set-github-variable` only when authorized to set or replace the
+repository's `LIMRUN_BINDING_ID` variable. Use `--update` only to replace
+an existing binding's grants or lifetime. Read the returned instructions or
+run `lim workload-identity binding instructions BINDING_ID --json`.
+Close the setup shell when finished.
+
+In GitHub Actions, grant `id-token: write` and set
+`LIMRUN_WORKLOAD_IDENTITY_BINDING_ID`. Leave explicit token sources and
+`LIM_API_KEY` unset. The CLI requests and renews GitHub tokens automatically.
+Run `lim whoami --json` in the job to verify the organization and grants.
+
+For a job with a rotating OIDC token file, use the following commands. Omit
 `--api-key` and unset `LIM_API_KEY` because an explicit key takes precedence.
 The CLI exchanges the workload token for short-lived access and reads the
 file again on renewal. Check the organization and permissions before use.

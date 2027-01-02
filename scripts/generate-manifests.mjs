@@ -62,7 +62,7 @@ function directoryPluginReadme(dist, skillNames, { forClaudeDirectory }) {
 
 ${dist.interface.longDescription}
 
-Sign up at [Limrun](https://limrun.com) to get an API key. Agents read it from \`LIM_API_KEY\`, or run \`lim login\`.
+Sign up at [Limrun](https://limrun.com) and run \`lim login\` locally. For CI/CD, use [workload identity](https://docs.limrun.com/access/workload-identity-federation) to give jobs short-lived access without storing an API key.
 
 ## Skills
 
